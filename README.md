@@ -1,23 +1,29 @@
 # FuelTiming
 
-**Should I fill up at my usual servo or wait?** FuelTiming replays the Brisbane petrol cycle. It separates **Fill up** alerts from **Watch** alerts and shows how often the price at your station rose by at least 10¢/L within a week.
+**Should I fill up at my usual servo or wait?** Compare reported E10 and U91 pump prices near a Queensland station. Replay past Brisbane fuel cycles to see when **Fill up** and **Watch** alerts worked.
 
-Phase 1 uses **historical daily closing prices** across 228 stations in a Brisbane sample, from 1 January 2025 to 30 November 2026. Choose E10 or U91. The app includes the archive, so no API key, database or account is needed. There are no live quotes or notifications.
+## Run the Phase 2A demo
 
-![FuelTiming dashboard showing the latest archived E10 price, a comparison with Brisbane and a 45 L fill at Freedom Fuels Mt Gravatt](docs/overview.jpg)
-
-[Fill up example](docs/mobile.jpg) · [Watch example](docs/watch.jpg) · [Backtest screen](docs/backtest.jpg) · [Data coverage](DATA.md) · [Forecast rules](MODEL.md) · [Wallet assumptions](OFFERS.md)
-
-## Run locally
-
-Use Node.js 22.13 or newer and npm. From the repository root, run
+Use Node.js 22.13 or newer. From the repository root, run
 
 ```sh
 npm ci
-npm run dev
+npm run demo
 ```
 
-Open [localhost:3000](http://localhost:3000). For a production build, run `npm run build` followed by `npm start`.
+Open [localhost:3000](http://localhost:3000). Try searching for a suburb or postcode, change the radius or fuel grade and adjust the fill size. The demo runs the Queensland decoder, a local SQLite database and the five-minute update loop using simulated prices at 228 historical Brisbane locations. It works without a token.
+
+![Station price comparison with simulated E10 prices at Freedom Fuels Mt Gravatt](docs/prices.jpg)
+
+[Mobile price board](docs/price-mobile.jpg) · [Setup and operator guide](LIVE.md)
+
+**After publisher approval**, configure the [web service and worker](LIVE.md#deploy-on-one-host) on a shared persistent local disk. Only the worker needs a secret. The dashboard distinguishes the station’s report time from the last successful check and hides expired data. The authenticated feed still needs verification with a real subscription. Live predictions and notifications are outside Phase 2A.
+
+## Historical replay
+
+Choose **Replay** on the board or run `npm run dev` with the default settings for the archive alone. This uses daily closes from 1 January 2025 to 30 November 2026. The replay and backtest stay separate from incoming prices. For a production build, run `npm run build` followed by `npm start`.
+
+[Replay overview](docs/overview.jpg) · [Fill up example](docs/mobile.jpg) · [Watch example](docs/watch.jpg) · [Backtest screen](docs/backtest.jpg) · [Data coverage](DATA.md) · [Forecast rules](MODEL.md) · [Wallet assumptions](OFFERS.md)
 
 ## Try a real price jump
 
@@ -64,7 +70,13 @@ npm run backtest -- --legacy
 python3 -m unittest discover -s tests -p 'test_import.py'
 ```
 
-The optional browser test checks the app at three viewport sizes. With the app running, use a Python virtual environment with Playwright installed, run `python -m playwright install chromium`, then run `python tests/smoke.py http://localhost:3000`. To use an existing Chromium binary, set `CHROMIUM_PATH`.
+With the demo running, the optional browser tests check both screens at three viewport sizes. In a Python virtual environment with Playwright installed, use the following commands. Set `CHROMIUM_PATH` to use an existing Chromium binary.
+
+```sh
+python -m playwright install chromium
+python tests/prices_smoke.py http://localhost:3000
+python tests/smoke.py http://localhost:3000/replay
+```
 
 The Next.js app and command-line evaluator use the same TypeScript engine. The browser loads a static JSON route generated from `data/brisbane.json.gz`. Python 3.10+ is only needed for the importer and Python tests. See [DATA.md](DATA.md) to regenerate the archive from the 23 monthly CSVs and [MODEL.md](MODEL.md) for thresholds, missing data, alert cooldowns and scoring.
 

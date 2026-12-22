@@ -16,3 +16,4 @@ coverage/
 .venv/
 playwright-report/
 test-results/
+qld-notices.txt

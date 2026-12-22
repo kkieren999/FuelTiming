@@ -218,24 +218,31 @@ footer span {
   height: 36px;
   margin-right: 9px;
 }
+nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+}
 nav {
   display: flex;
   align-self: stretch;
-  gap: clamp(18px, 2.8vw, 44px);
+  gap: clamp(16px, 2.1vw, 36px);
 }
-nav button {
+nav :is(button, a) {
   position: relative;
   color: #5b6e69;
   font-weight: 550;
 }
-nav button[aria-current],
-nav button:hover {
+nav :is(button, a)[aria-current],
+nav :is(button, a):hover {
   color: var(--green);
 }
-nav button[aria-current] {
+nav :is(button, a)[aria-current] {
   font-weight: 680;
 }
-nav button[aria-current]:after {
+nav :is(button, a)[aria-current]:after {
   content: "";
   position: absolute;
   inset: auto 0 -1px;
@@ -1165,17 +1172,19 @@ details .method {
     max-width: 90px;
   }
 }
-@media (max-width: 920px) {
+@media (max-width: 990px) {
   nav {
     gap: 16px;
   }
-  nav button {
+  nav :is(button, a) {
     font-size: 13px;
     gap: 5px;
   }
   nav svg {
     display: none;
   }
+}
+@media (max-width: 920px) {
   .header-actions {
     gap: 7px;
   }
@@ -1238,14 +1247,14 @@ details .method {
     gap: 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  nav button {
+  nav :is(button, a) {
     flex: 1;
     min-height: 64px;
     flex-direction: column;
     font-size: 11px;
     gap: 5px;
   }
-  nav button[aria-current]:after {
+  nav :is(button, a)[aria-current]:after {
     inset: 0 26% auto;
     border-radius: 0 0 4px 4px;
   }

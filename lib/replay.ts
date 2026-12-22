@@ -95,7 +95,8 @@ export function restore(m: Market, raw: string | null): Settings {
     return base;
   }
 }
-export function distance(a: Station, b: Station) {
+type Point = Pick<Station, "lat" | "lng">;
+export function distance(a: Point, b: Point) {
   const r = Math.PI / 180;
   const h =
     Math.sin(((a.lat - b.lat) * r) / 2) ** 2 +

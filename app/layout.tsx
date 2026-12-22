@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "FuelTiming · Brisbane",
   description:
-    "Replay Brisbane petrol prices, compare offers and check how a fuel timing signal performed.",
+    "Compare fuel prices near your usual station, replay Brisbane price cycles and check past alerts.",
 };
 export const viewport: Viewport = { themeColor: "#07533e" };
 export default function Layout({ children }: { children: React.ReactNode }) {

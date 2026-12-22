@@ -1,0 +1,97 @@
+import { defaultStation, radii, type Filters, type PriceRow, type Prices } from "../lib/board";
+import { distance } from "../lib/replay";
+import type { Snapshot, Source } from "./feed";
+
+const minute = 60_000;
+export function parseFilters(params: URLSearchParams): Filters | null {
+  const station = params.get("station") ?? defaultStation;
+  const grade = params.get("grade") ?? "E10";
+  const radius = Number(params.get("radius") ?? "5");
+  const sort = params.get("sort") ?? "price";
+  const q = (params.get("q") ?? "").trim();
+  if (
+    !/^\d{1,15}$/.test(station) ||
+    (grade !== "E10" && grade !== "U91") ||
+    !radii.includes(radius) ||
+    (sort !== "price" && sort !== "distance") ||
+    q.length > 80
+  )
+    return null;
+  return { station, grade, radius, sort, q };
+}
+
+export function project(
+  data: Snapshot | null,
+  source: Source,
+  filter: Filters,
+  now: number,
+  notice: string,
+): Prices {
+  if (!data) return { state: "waiting" };
+  const { catalogueAt, checkedAt } = data;
+  const validForMs = Math.min(checkedAt + 30 * minute, catalogueAt + 1440 * minute) - now;
+  if (!Number.isFinite(validForMs) || validForMs <= 0 || checkedAt > now || catalogueAt > now) {
+    return { state: "stale", checkedAt };
+  }
+  if (source === "qld" && !notice.trim()) return { state: "unavailable" };
+
+  const { station, grade, radius, sort, q } = filter;
+  const origin = data.sites.find((s) => s.id === station);
+  const quotes = new Map(data.quotes.filter((p) => p.grade === grade).map((p) => [p.siteId, p]));
+  const normal = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const words = q.split(/\s+/).map(normal).filter(Boolean);
+  const rows: PriceRow[] = [];
+  const prices: number[] = [];
+  let selected: PriceRow | null = null;
+  for (const site of data.sites) {
+    const quote = quotes.get(site.id);
+    const km = origin ? distance(origin, site) : null;
+    const local = km !== null && km <= radius;
+    if (local && quote?.tenths != null) prices.push(quote.tenths);
+    const address = [site.address, site.suburb, site.postcode].filter(Boolean).join(", ");
+    const haystack = q && normal([site.name, site.brand, address].join(" "));
+    const match = q
+      ? words.length > 0 && words.every((word) => haystack.includes(word))
+      : site !== origin && local && !!quote;
+    if (!match && site !== origin) continue;
+    const row = {
+      id: site.id,
+      name: site.name,
+      address,
+      brand: site.brand,
+      km: km === null ? null : Math.round(km * 100) / 100,
+      tenths: quote?.tenths ?? null,
+      reportedAt: quote?.reportedAt ?? null,
+    };
+    if (site === origin) selected = row;
+    if (match) rows.push(row);
+  }
+  rows.sort(
+    (a, b) =>
+      (sort === "price" ? (a.tenths ?? Infinity) - (b.tenths ?? Infinity) : 0) ||
+      (a.km ?? 0) - (b.km ?? 0) ||
+      a.name.localeCompare(b.name),
+  );
+  prices.sort((a, b) => a - b);
+  const n = prices.length;
+  const area = n
+    ? {
+        count: n,
+        low: prices[0],
+        median: (prices[Math.floor((n - 1) / 2)] + prices[Math.floor(n / 2)]) / 2,
+        high: prices[n - 1],
+      }
+    : null;
+  return {
+    state: "ready",
+    source,
+    checkedAt,
+    validForMs,
+    grade,
+    selected,
+    area,
+    matches: rows.length,
+    rows: rows.slice(0, 15),
+    notice,
+  };
+}
