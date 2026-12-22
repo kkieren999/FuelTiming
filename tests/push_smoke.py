@@ -113,7 +113,7 @@ def check(browser, origin, width):
     expect(watch).to_be_checked()
     button("Close alerts").click()
     button("U91").click()
-    expect(page.locator(".price-hero")).to_contain_text("U91 pump price")
+    expect(page.locator(".price-hero")).to_contain_text("Simulated U91 price")
     button("Alerts").click()
     expect(panel).to_contain_text("Currently following")
     button("Switch alerts here").click()

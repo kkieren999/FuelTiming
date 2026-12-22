@@ -98,6 +98,9 @@ def run(browser, url, width, height):
 
     nav("Stations")
     page.get_by_label("Sort stations").select_option("price")
+    page.get_by_label("Search stations").fill("Liberty Oil Annerley")
+    expect(page.locator(".station-row")).to_have_count(1)
+    expect(page.locator(".station-row")).to_contain_text("Liberty Annerley")
     page.get_by_label("Search stations").fill("Mount Gravatt")
     page.locator(".station-row .heart[aria-pressed=false]").first.click()
     page.get_by_label("Search stations").clear()

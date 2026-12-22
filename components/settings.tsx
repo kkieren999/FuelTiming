@@ -23,6 +23,7 @@ import {
   type Vehicle,
 } from "../lib/replay";
 import { offers, isLockActive, lockTerms } from "../lib/discounts";
+import { stationSearch } from "../lib/station-search";
 import type { Grade, Market } from "../lib/types";
 import { StationRow } from "./overview";
 
@@ -45,13 +46,12 @@ export function Directory({
   const [limit, setLimit] = useState(20);
   const [radius, setRadius] = useState("all");
   const selected = rows.find((r) => r.station.id === prefs.station)!;
-  const search = filter.trim().toLowerCase().split(/\s+/);
+  const search = stationSearch(filter);
   const matches = rows
     .filter(({ station: s, km, deal }) => {
-      const haystack = [s.name, s.brand, s.suburb, s.address, s.postcode].join(" ").toLowerCase();
       return (
         (onlyFav ? prefs.favourite.includes(s.id) : !!deal) &&
-        search.every((t) => haystack.includes(t)) &&
+        search(s) &&
         (radius === "all" || km <= Number(radius))
       );
     })

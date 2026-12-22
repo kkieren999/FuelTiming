@@ -1,5 +1,6 @@
 import { defaultStation, radii, type Filters, type PriceRow, type Prices } from "../lib/board";
 import { distance } from "../lib/replay";
+import { stationSearch } from "../lib/station-search";
 import type { Snapshot, Source } from "./feed";
 
 const minute = 60_000;
@@ -38,8 +39,7 @@ export function project(
   const { station, grade, radius, sort, q } = filter;
   const origin = data.sites.find((s) => s.id === station);
   const quotes = new Map(data.quotes.filter((p) => p.grade === grade).map((p) => [p.siteId, p]));
-  const normal = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const words = q.split(/\s+/).map(normal).filter(Boolean);
+  const matches = stationSearch(q);
   const rows: PriceRow[] = [];
   const prices: number[] = [];
   let selected: PriceRow | null = null;
@@ -49,10 +49,7 @@ export function project(
     const local = km !== null && km <= radius;
     if (local && quote?.tenths != null) prices.push(quote.tenths);
     const address = [site.address, site.suburb, site.postcode].filter(Boolean).join(", ");
-    const haystack = q && normal([site.name, site.brand, address].join(" "));
-    const match = q
-      ? words.length > 0 && words.every((word) => haystack.includes(word))
-      : site !== origin && local && !!quote;
+    const match = q ? matches(site) : site !== origin && local && !!quote;
     if (!match && site !== origin) continue;
     const row = {
       id: site.id,

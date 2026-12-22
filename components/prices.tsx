@@ -134,6 +134,7 @@ function PriceSummary({
   setLitres: (n: number) => void;
 }) {
   const { selected, area, grade } = board;
+  const demo = board.source === "demo";
   if (!selected)
     return (
       <div className="panel">
@@ -150,7 +151,7 @@ function PriceSummary({
         <div>
           <span className="badge">
             <Fuel />
-            {grade} pump price
+            {demo ? `Simulated ${grade} price` : `${grade} pump price`}
           </span>
           <h2>
             {amount !== null ? (
@@ -162,7 +163,11 @@ function PriceSummary({
               missing(selected)
             )}
           </h2>
-          {selected.reportedAt && <p>Reported {stamp(selected.reportedAt)} AEST</p>}
+          {demo ? (
+            <p>Generated for testing only.</p>
+          ) : (
+            selected.reportedAt && <p>Reported {stamp(selected.reportedAt)} AEST</p>
+          )}
         </div>
         {area && amount !== null && difference !== null && area.count > 1 && (
           <div className="price-band">
@@ -197,7 +202,7 @@ function PriceSummary({
       </section>
       <section className="panel calculator">
         <div className="between">
-          <h2>Fill cost</h2>
+          <h2>{demo ? "Simulated fill cost" : "Fill cost"}</h2>
           <Fuel size={19} />
         </div>
         <div className="between fill-row">
@@ -222,7 +227,11 @@ function PriceSummary({
           {gap === null || !area || area.count < 2 ? (
             "No price comparison available."
           ) : gap === 0 ? (
-            "Lowest reported price in this area."
+            demo ? (
+              "Lowest simulated price in this area."
+            ) : (
+              "Lowest reported price in this area."
+            )
           ) : (
             <>
               Up to <b>{money(cost(gap / 10, litres))}</b> less within {radius} km.
@@ -267,7 +276,7 @@ function Unavailable({ body }: { body: Exclude<Prices, Board> }) {
   );
 }
 
-function ResultRow({ row, choose }: { row: PriceRow; choose: () => void }) {
+function ResultRow({ row, demo, choose }: { row: PriceRow; demo: boolean; choose: () => void }) {
   return (
     <button className="price-result" onClick={choose}>
       <span className="price-pin">
@@ -280,7 +289,7 @@ function ResultRow({ row, choose }: { row: PriceRow; choose: () => void }) {
       <span className="away">{row.km !== null ? row.km.toFixed(1) + " km" : ""}</span>
       <span className="row-amount">
         <strong>{row.tenths === null ? missing(row) : cents(row.tenths) + "/L"}</strong>
-        {row.reportedAt && <small>{stamp(row.reportedAt)}</small>}
+        {row.reportedAt && <small>{demo ? "Simulated" : stamp(row.reportedAt)}</small>}
       </span>
       <ChevronRight size={16} />
     </button>
@@ -362,7 +371,9 @@ export default function PriceBoard({
                   {demo ? <FlaskConical /> : <Radio />}
                   {demo ? "Demo · Simulated prices" : "Live · Queensland"}
                 </span>
-                <small>Feed checked {stamp(ready.checkedAt)} AEST</small>
+                <small>
+                  {demo ? "Demo updated" : "Feed checked"} {stamp(ready.checkedAt)} AEST
+                </small>
               </>
             ) : (
               <span className="pill">
@@ -475,7 +486,7 @@ export default function PriceBoard({
                         ? `Showing ${ready.rows.length} of ${ready.matches}${query.trim() ? " matches" : " stations"}`
                         : `${ready.matches} ${ready.matches === 1 ? "station" : "stations"}`}
                       {query.trim() ? " · All areas" : " · Within " + filters.radius + " km"} ·
-                      Straight-line distance · AEST
+                      Straight-line distance · {demo ? "Simulated prices" : "AEST"}
                     </p>
                     {ready.rows.length === 0 && (
                       <p className="empty">
@@ -485,7 +496,7 @@ export default function PriceBoard({
                       </p>
                     )}
                     {ready.rows.map((row) => (
-                      <ResultRow key={row.id} row={row} choose={() => choose(row.id)} />
+                      <ResultRow key={row.id} row={row} demo={demo} choose={() => choose(row.id)} />
                     ))}
                   </>
                 )}
