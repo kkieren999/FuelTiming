@@ -21,6 +21,22 @@ A fresh demo seeds 79 synthetic days (indices 0–78). The first sync adds **Day
 
 The live [forecast](MODEL.md) uses only observations from the Queensland worker. Neither [historical replay](http://localhost:3000/replay) nor simulated prices fill gaps. Retailers have up to 30 minutes to report changes. Check the pump before buying.
 
+## Demo push notifications
+
+**Scope.** Only `FUELTIMING_MODE=demo` enables Web Push. Demo price generation works offline. Actual notification delivery needs internet access to the browser’s push service. Each notification says Demo and can appear on a lock screen. A tap opens the relevant station and grade on the current board. The price may have changed since the alert.
+
+**Device setup.** Try a regular browser window on [localhost](http://localhost:3000/prices). For another device, use a trusted HTTPS origin serving both the app and `/sw.js`. A phone’s localhost points to the phone. On iPhone and iPad with iOS or iPadOS 16.4 or newer, open the HTTPS site in Safari, choose Share → Add to Home Screen, then launch the icon. See [WebKit’s installation guidance](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/). If notifications are blocked, check browser site permissions, OS notifications and Focus settings. Reopen Alerts after changing permissions.
+
+**Consent.** Opening the board never prompts. Choose the station and grade, open Alerts, select whether to include Watch, then choose Turn on alerts. Fill up is always included. Only one station and grade are saved per subscription in a demo database. Opening other stations does not move your subscription. Selecting Switch alerts here replaces it. Send test requests a fixed message, limited to one per endpoint every 30 seconds. Acceptance by a push service does not guarantee display.
+
+**Delivery.** Keep the worker running. It checks for newly eligible subscriptions every ten seconds in the regular demo and every two seconds in fast mode, and after a successful price refresh. A new subscription can receive the current day's qualifying signal. The worker skips historical alerts, Wait, Monitor and expired prices. The activation window and push lifetime end at the next scheduled simulated day. The three-day model spacing remains in place.
+
+The worker claims each endpoint, station, grade and simulated day in SQLite before sending. It allows up to three attempts for transient errors while the same signal is current, and removes expired subscriptions on HTTP 404 or 410. A crash after claiming can lose a delivery. Ambiguous provider failures can lead to repeated attempts. Notification tags help the browser replace duplicates. Use the regular demo for device checks because ten seconds is a short delivery window.
+
+**Privacy and operations.** The web app and worker share a generated VAPID key pair in `$FUELTIMING_DIR/demo-vapid.json`. Protect this directory, its backups and the SQLite files, which contain private subscription endpoints and keys. Keep the key pair stable. To change the contact sent to providers, set `FUELTIMING_PUSH_SUBJECT` to a contact URL or mailto URI for both processes. The default is the project GitHub URL. The API exposes the public key and requires the browser subscription to read or change its preference. Preserve the original Host header through a proxy. The demo supports common Google, Mozilla, Apple and Windows push endpoints and caps subscriptions at 500 per database. Keep the demo private.
+
+Choose **Turn off alerts** before changing demo directories, switching modes or discarding the browser profile. This removes the subscription from the active demo database and unsubscribes the browser. A hashed delivery marker can remain until a subsequent cleanup. The fast and regular demos store subscriptions separately. Old databases and backups may retain earlier subscriptions. Deleting only the VAPID key file breaks existing subscriptions. A new installation may require turning off the old browser subscription and opting in again.
+
 ## How live forecasts become results
 
 Forecasts cover only the Brisbane sample rectangle (latitude −27.60 to −27.35, longitude 152.92 to 153.16). Allow at least seven consecutive daily prices per station and grade, plus enough comparable stations. Each successful refresh recalculates the provisional intraday forecast.

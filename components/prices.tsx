@@ -26,6 +26,7 @@ import {
 } from "../lib/board";
 import { cost, money } from "../lib/replay";
 import { TimingPanel } from "./timing";
+import { PushAlerts } from "./push-alerts";
 import "./prices.css";
 
 const initial: Filters = { station: defaultStation, grade: "E10", radius: 5, sort: "price", q: "" };
@@ -286,7 +287,7 @@ function ResultRow({ row, choose }: { row: PriceRow; choose: () => void }) {
   );
 }
 
-export default function PriceBoard() {
+export default function PriceBoard({ demoAlerts }: { demoAlerts: boolean }) {
   const [filters, setFilters] = useState<Filters | null>(null);
   const [query, setQuery] = useState("");
   const [litres, setLitres] = useState(45);
@@ -337,10 +338,13 @@ export default function PriceBoard() {
             <span className="mark" aria-hidden />
             Fuel<span>Timing</span>
           </a>
-          <a className="outline archive-link" href="/replay">
-            <History size={16} />
-            Replay
-          </a>
+          <div className="board-actions">
+            {demoAlerts && <PushAlerts board={ready} />}
+            <a className="outline archive-link" href="/replay" aria-label="Replay">
+              <History size={16} />
+              <span>Replay</span>
+            </a>
+          </div>
         </div>
       </header>
       <main className="container main">

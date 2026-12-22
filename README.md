@@ -2,16 +2,27 @@
 
 **Should I fill up at my usual servo or wait?** Watch the Brisbane fuel cycle, compare nearby E10 and U91 prices and check how often each alert came before a price rise.
 
-## Try Phase 2B in about 70 seconds
+## Try Phase 2C push notifications
 
-Use Node.js 22.13 or newer. From the repository root, run
+Use Node.js 22.13 or newer. From the repository root, start the app and its price worker together.
 
 ```sh
 npm ci
-npm run demo:fast
+npm run demo
 ```
 
-Open the [price board](http://localhost:3000/prices). A new demo starts on simulated Day 80 with 79 days of generated history at 228 Brisbane locations. No API token is needed.
+Open the [price board](http://localhost:3000/prices) in a browser with Web Push. The demo generates prices at 228 Brisbane locations and needs no Queensland token. **Notifications are real and prices are simulated.** Allow notifications only on a device you want to test.
+
+1. Choose your station and grade. Select **Alerts** and optionally tick **Also send Watch alerts**. The default is **Fill up** only.
+2. Select **Turn on alerts**, allow the browser prompt and try **Send test**. Leave the demo process running. You can close the tab.
+3. On the first simulated day, try **Freedom Fuels Mt Gravatt · E10** for Fill up or **BP Tingalpa · E10** for Watch. Each day lasts five minutes. Tap a notification to reopen the matching station and grade.
+4. Choose **Alerts → Turn off alerts** to unsubscribe. Changing the board alone leaves your saved choice in place. **Switch alerts here** replaces it.
+
+[Set up alerts](docs/alerts.jpg) · [Manage alerts](docs/alerts-on.jpg) · [Device support and troubleshooting](LIVE.md#demo-push-notifications)
+
+## Watch a simulated week in about 70 seconds
+
+Stop the regular demo with Ctrl+C and run `npm run demo:fast`. It has its own history and alert preferences. A fresh demo starts on simulated Day 80 with 79 days of generated history. Alerts in fast mode can arrive 30 seconds apart.
 
 1. At **Freedom Fuels Mt Gravatt**, look for **Fill up** on E10 at **169.9¢/L**. Open **Prediction log** and expand the Day 80 alert.
 2. Leave the tab open. One day passes every ten seconds. On Day 83, the price jumps to **202.9¢/L**. On Day 87 the full week is available, so the log marks the alert **Hit** with three days of warning.
@@ -23,7 +34,7 @@ These generated prices demonstrate how the app works. They cannot establish fore
 
 [Mobile Fill up](docs/price-mobile.jpg) · [Mobile Watch](docs/simulated-watch.jpg) · [Prediction log](docs/prediction-log.jpg) · [Setup and operator guide](LIVE.md)
 
-**After publisher approval**, configure the [web service and worker](LIVE.md#deploy-on-one-host) on a shared persistent local disk. Only the worker needs a secret. The dashboard hides expired prices and signals. In Queensland mode, Brisbane forecasts are provisional until the daily close. The authenticated feed and real-world performance still need verification. Alerts appear in the app. Push notifications are outside this phase.
+**After publisher approval**, configure the [web service and worker](LIVE.md#deploy-on-one-host) on a shared persistent local disk. Only the worker needs the Queensland token. The dashboard hides expired prices and signals. In Queensland mode, Brisbane forecasts are provisional until the daily close. The authenticated feed and real-world performance still need verification. Push is disabled in Queensland mode and historical replay.
 
 ## Historical replay
 
@@ -83,6 +94,8 @@ python -m playwright install chromium
 python tests/prices_smoke.py http://localhost:3000
 python tests/smoke.py http://localhost:3000/replay
 ```
+
+Run `npm run build` then `python tests/push_smoke.py` for the isolated push workflow. It starts its own local server, uses a simulated browser subscription and passes a push event through the Chromium service worker. The Node tests exercise encrypted delivery against a mock provider. Neither test sends a notification to a real device.
 
 The Next.js app and command-line evaluator use the same TypeScript engine. The browser loads a static JSON route generated from `data/brisbane.json.gz`. Python 3.10+ is only needed for the importer and Python tests. See [DATA.md](DATA.md) to regenerate the archive from the 23 monthly CSVs and [MODEL.md](MODEL.md) for thresholds, missing data, alert cooldowns and scoring.
 

@@ -5,6 +5,8 @@ import { dataPath, database, fastDemo, mode } from "../server/config";
 import { demoFeed } from "../server/demo";
 import { qldFeed } from "../server/qld";
 import { sync } from "../server/store";
+import { dispatch } from "../server/push-store";
+import { sender } from "../server/web-push";
 
 async function main() {
   const command = process.argv[2];
@@ -34,10 +36,23 @@ async function main() {
   const file = database(source);
   const fast = source === "demo" && fastDemo();
   const feed = source === "demo" ? demoFeed(Date.now, fast) : qldFeed(token ?? "");
+  let sending = false;
+  const notify = async () => {
+    if (source !== "demo" || sending) return;
+    sending = true;
+    try {
+      await dispatch(file, sender());
+    } catch {
+      console.error("Demo notification check failed. Check the private data directory.");
+    } finally {
+      sending = false;
+    }
+  };
   const poll = async () => {
     try {
       const result = await sync(file, source, feed);
       console.log(new Date().toISOString(), source, result);
+      if (result === "updated") await notify();
       return true;
     } catch (error) {
       // Never print response bodies, stack traces or request headers.
@@ -58,6 +73,8 @@ async function main() {
   }
   // The storage lease also covers overlapping ticks and duplicate processes.
   const timer = setInterval(poll, fast ? 10_000 : 300_000);
+  // Handle new opt-ins and retryable push failures without polling for prices.
+  const pushes = source === "demo" ? setInterval(notify, fast ? 2_000 : 10_000) : undefined;
   if (isDemo) {
     const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
     const web = spawn(process.execPath, [next, "dev", ...process.argv.slice(3)], {
@@ -68,6 +85,7 @@ async function main() {
     }
     web.on("exit", (code) => {
       clearInterval(timer);
+      clearInterval(pushes);
       process.exitCode = code ?? 0;
     });
   }
