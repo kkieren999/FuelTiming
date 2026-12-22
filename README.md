@@ -1,6 +1,10 @@
 # FuelTiming
 
+[**Open the private phone demo**](https://fueltiming-brisbane.racingelm2048.chatgpt.site) · [Phone testing guide](HOSTED.md)
+
 **Should I fill up at my usual servo or wait?** Watch the Brisbane fuel cycle, compare nearby E10 and U91 prices and check how often each alert came before a price rise.
+
+The hosted demo uses simulated prices. Sign in as the site owner, then select **Alerts → Turn on alerts**. Choose **Test in 10 seconds** and lock your phone. For iPhone or iPad, first add the site to your Home Screen and launch it from the icon. The web app checks forecast alerts while the board is open. The delayed test runs on the server after you leave the page.
 
 ## Try Phase 2C push notifications
 

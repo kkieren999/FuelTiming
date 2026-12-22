@@ -110,8 +110,32 @@
 .push-controls .link {
   color: #a34336;
 }
+.push-controls.hosted {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8px;
+  text-align: center;
+}
+.push-controls.hosted .outline {
+  min-height: 44px;
+  padding-inline: 5px;
+  gap: 4px;
+}
+.push-controls.hosted :is(.link, small) {
+  grid-column: 1 / -1;
+}
+.push-controls.hosted .link {
+  min-height: 36px;
+}
 .push-feedback {
   font-weight: 560;
+}
+.push-queued {
+  display: block;
+  border-radius: 11px;
+  padding: 10px 12px;
+  background: var(--tint);
+  font-size: 14px;
 }
 @media (max-width: 540px) {
   .board .header-inner,

@@ -287,7 +287,13 @@ function ResultRow({ row, choose }: { row: PriceRow; choose: () => void }) {
   );
 }
 
-export default function PriceBoard({ demoAlerts }: { demoAlerts: boolean }) {
+export default function PriceBoard({
+  demoAlerts,
+  hostedDemo = false,
+}: {
+  demoAlerts: boolean;
+  hostedDemo?: boolean;
+}) {
   const [filters, setFilters] = useState<Filters | null>(null);
   const [query, setQuery] = useState("");
   const [litres, setLitres] = useState(45);
@@ -339,7 +345,7 @@ export default function PriceBoard({ demoAlerts }: { demoAlerts: boolean }) {
             Fuel<span>Timing</span>
           </a>
           <div className="board-actions">
-            {demoAlerts && <PushAlerts board={ready} />}
+            {demoAlerts && <PushAlerts board={ready} hostedDemo={hostedDemo} />}
             <a className="outline archive-link" href="/replay" aria-label="Replay">
               <History size={16} />
               <span>Replay</span>

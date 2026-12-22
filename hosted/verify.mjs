@@ -1,0 +1,27 @@
+// Exercise the packaged module in process, without listening on a port or
+// making any external requests. Browser API tests use the separate test suite.
+import assert from "node:assert/strict";
+import worker from "../dist/server/index.js";
+
+const origin = "https://example.test";
+const get = path => worker.fetch(new Request(origin+path), {}, {});
+const home = await get("/");
+const html = await home.text();
+assert.equal(home.status, 200);
+assert.match(html, /client\.js/);
+assert.match(home.headers.get("set-cookie"), /fuel_demo=/);
+for (const path of ["/prices","/replay","/client.js","/client.css","/manifest.webmanifest","/sw.js","/inter.woff2","/manrope.woff2","/icon.svg","/icon-192.png","/icon-512.png"]) {
+  const r = await get(path);
+  assert.equal(r.status,200,path);
+  assert.ok((await r.arrayBuffer()).byteLength>100,path);
+}
+const demo = await (await get("/api/prices")).json();
+assert.equal(demo.source,"demo");
+assert.equal(demo.timing.current.action,"Fill up");
+assert.equal(demo.selected.name,"Freedom Fuels Mt Gravatt");
+assert.equal((await (await get("/api/prices?station=61401150")).json()).timing.current.action, "Watch");
+const replay = await (await get("/market.json")).json();
+assert.equal(replay.stations.length,228);
+assert.equal((await get("/api/prices?grade=other")).status,400);
+assert.equal((await get("/api/push")).status,503);
+console.log("Verified hosted demo routes, assets, opening forecasts, archive and missing secret guard.");

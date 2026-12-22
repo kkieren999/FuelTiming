@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, BellRing, Check, Eye, Send, X } from "lucide-react";
+import { Bell, BellRing, Check, Clock3, Eye, Send, X } from "lucide-react";
 import type { Board } from "../lib/board";
 import type { Preference } from "../server/push-types";
 import "./push-alerts.css";
 
 type Saved = Preference & { name: string };
 type Device = { registration: ServiceWorkerRegistration; key: Uint8Array<ArrayBuffer> };
-type Action = "status" | "save" | "test" | "remove";
+type Action = "status" | "save" | "test" | "delay" | "remove";
 
 function support() {
   if (!window.isSecureContext)
@@ -48,11 +48,14 @@ async function api(
       throw Error(
         "Couldn’t save this station and grade. Check the demo feed or try another grade.",
       );
-    if (action === "test")
+    if (action === "test" || action === "delay")
       throw Error("The test wasn’t accepted. Check your connection and reopen Alerts.");
     throw Error("Couldn’t update notifications. Reopen Alerts and try again.");
   }
-  return (await response.json()).preference ?? null;
+  const body = await response.json();
+  if (action === "delay" && (response.status !== 202 || body.result !== "queued"))
+    throw Error("Couldn’t confirm the delayed test. Check your notifications before trying again.");
+  return body.preference ?? null;
 }
 
 async function prepare(): Promise<Device> {
@@ -84,7 +87,13 @@ async function prepare(): Promise<Device> {
   }
 }
 
-export function PushAlerts({ board }: { board: Board | null }) {
+export function PushAlerts({
+  board,
+  hostedDemo = false,
+}: {
+  board: Board | null;
+  hostedDemo?: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const version = useRef(0);
   const [device, setDevice] = useState<Device>();
@@ -95,12 +104,24 @@ export function PushAlerts({ board }: { board: Board | null }) {
   const [blocked, setBlocked] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  const cooling = cooldown > 0;
   const selected = board?.selected;
   const same = !!saved && saved.station === selected?.id && saved.grade === board?.grade;
   const changed = !same || saved?.watch !== watch;
   const canSelect = board?.source === "demo" && selected && selected.reportedAt !== null;
   const active = !!saved;
   const fast = board?.timing?.stepSeconds === 10;
+
+  // Use elapsed time so locking the phone doesn't pause the shared test limit.
+  useEffect(() => {
+    if (!cooling) return;
+    const until = Date.now() + 30_000;
+    const timer = window.setInterval(() => {
+      setCooldown(Math.max(0, Math.ceil((until - Date.now()) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooling]);
 
   // Restore a prior choice without registering anything or prompting on page load.
   useEffect(() => {
@@ -119,7 +140,7 @@ export function PushAlerts({ board }: { board: Board | null }) {
     return () => {
       version.current++;
     };
-  }, []);
+  }, [hostedDemo ? board?.checkedAt : null]);
 
   async function open() {
     if (working) return;
@@ -161,8 +182,10 @@ export function PushAlerts({ board }: { board: Board | null }) {
     }
   }
 
-  async function act(action: "save" | "test" | "remove") {
+  async function act(action: Exclude<Action, "status">) {
     if (!device || working) return;
+    if (action === "delay" && !hostedDemo) return;
+    if ((action === "test" || action === "delay") && cooling) return;
     setWorking(true);
     setError("");
     setMessage("");
@@ -183,10 +206,17 @@ export function PushAlerts({ board }: { board: Board | null }) {
         });
         if (!pref) throw Error("No active subscription. Please try again.");
         setSaved(pref);
-        setMessage("Alerts saved. You can close this tab.");
-      } else if (action === "test" && sub) {
-        await api("test", sub);
-        setMessage("The push service accepted the test. Check your notifications.");
+        setMessage(
+          hostedDemo ? "Alerts saved. Try a test below." : "Alerts saved. You can close this tab.",
+        );
+      } else if ((action === "test" || action === "delay") && sub) {
+        await api(action, sub);
+        if (hostedDemo) setCooldown(30);
+        setMessage(
+          action === "delay"
+            ? "queued"
+            : "The push service accepted the test. Check your notifications.",
+        );
       } else if (action === "remove" && sub) {
         await api("remove", sub);
         setSaved(null);
@@ -291,13 +321,20 @@ export function PushAlerts({ board }: { board: Board | null }) {
             </div>
             <p className="push-demo">
               <Eye size={17} />
-              <span>
-                <strong>Simulation only.</strong> Alerts use generated prices and may appear on your
-                lock screen.{" "}
-                {fast
-                  ? "In fast mode, alerts can arrive 30 seconds apart."
-                  : "One simulated day passes every five minutes."}
-              </span>
+              {hostedDemo ? (
+                <span>
+                  <strong>Simulation only.</strong> Keep the board open to check for forecast
+                  alerts. The delayed test sends one notification while your phone is locked.
+                </span>
+              ) : (
+                <span>
+                  <strong>Simulation only.</strong> Alerts use generated prices and may appear on
+                  your lock screen.{" "}
+                  {fast
+                    ? "In fast mode, alerts can arrive 30 seconds apart."
+                    : "One simulated day passes every five minutes."}
+                </span>
+              )}
             </p>
             {!canSelect && !blocked && (
               <p className="muted">
@@ -316,7 +353,15 @@ export function PushAlerts({ board }: { board: Board | null }) {
             )}
             {message && (
               <p className="push-feedback green" role="status">
-                {message}
+                {message === "queued" ? (
+                  cooldown > 20 ? (
+                    <strong className="push-queued">Lock your phone now… Test queued.</strong>
+                  ) : (
+                    "Check your lock screen for the test notification."
+                  )
+                ) : (
+                  message
+                )}
               </p>
             )}
             {!blocked && changed && (
@@ -336,12 +381,29 @@ export function PushAlerts({ board }: { board: Board | null }) {
               </button>
             )}
             {sub && (
-              <div className="push-controls">
+              <div className={hostedDemo ? "push-controls hosted" : "push-controls"}>
                 {active && !blocked && (
-                  <button className="outline" disabled={working} onClick={() => act("test")}>
+                  <button
+                    className="outline"
+                    disabled={working || cooling}
+                    onClick={() => act("test")}
+                  >
                     <Send size={15} />
                     Send test
                   </button>
+                )}
+                {hostedDemo && active && !blocked && (
+                  <>
+                    <button
+                      className="outline"
+                      disabled={working || cooling}
+                      onClick={() => act("delay")}
+                    >
+                      <Clock3 size={15} />
+                      Test in 10 seconds
+                    </button>
+                    {cooling && <small>Test again in {cooldown}s</small>}
+                  </>
                 )}
                 <button className="link" disabled={working} onClick={() => act("remove")}>
                   Turn off alerts
@@ -349,8 +411,11 @@ export function PushAlerts({ board }: { board: Board | null }) {
               </div>
             )}
             <small>
-              One station and grade per browser. FuelTiming saves your browser subscription and
-              alert choices on the demo server until you turn them off.
+              One station and grade per browser. FuelTiming saves your{" "}
+              {hostedDemo
+                ? "subscription ID and alert choices"
+                : "browser subscription and alert choices"}{" "}
+              on the demo server until you turn them off.
             </small>
           </div>
         </div>

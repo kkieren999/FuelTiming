@@ -18,3 +18,5 @@ playwright-report/
 test-results/
 qld-notices.txt
 demo-vapid.json*
+dist/
+.sites-runtime/

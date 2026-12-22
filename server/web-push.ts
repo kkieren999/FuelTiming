@@ -2,28 +2,9 @@ import { ECDH, randomUUID } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { generateVAPIDKeys, sendNotification, type VapidKeys } from "web-push";
+import { trustedEndpoint } from "../lib/push-endpoint";
 import { dataPath, mode } from "./config";
 import type { Send, Subscription } from "./push-types";
-
-// Never send HTTPS requests to arbitrary URLs supplied by the client. Check
-// both at registration and on send, including subscriptions already on disk.
-function trustedEndpoint(value: string): boolean {
-  if (value.length > 2048 || !value.startsWith("https://")) return false;
-  const url = new URL(value);
-  if (url.href !== value || url.port || url.username || url.password || url.hash) return false;
-  switch (url.hostname) {
-    case "fcm.googleapis.com":
-      return /^\/(fcm\/send|wp)\/.+/.test(url.pathname);
-    case "updates.push.services.mozilla.com":
-      return url.pathname.startsWith("/wpush/");
-    case "web.push.apple.com":
-      return url.pathname.length > 1;
-    default:
-      return (
-        /^[a-z0-9-]+\.notify\.windows\.com$/.test(url.hostname) && url.pathname.startsWith("/w/")
-      );
-  }
-}
 
 export function subscription(value: unknown): Subscription | null {
   const sub = value as Partial<Subscription> | null;
