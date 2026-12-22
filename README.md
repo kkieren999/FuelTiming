@@ -1,12 +1,12 @@
 # FuelTiming
 
-**Should I fill up at my usual servo or wait?** FuelTiming replays the Brisbane petrol cycle and shows how often a warning would have worked at a particular station.
+**Should I fill up at my usual servo or wait?** FuelTiming replays the Brisbane petrol cycle. It separates **Fill up** alerts from **Watch** alerts and shows how often the price at your station rose by at least 10¢/L within a week.
 
 Phase 1 uses **historical daily closing prices** across 228 stations in a Brisbane sample, from 1 January 2025 to 30 November 2026. Choose E10 or U91. The app includes the archive, so no API key, database or account is needed. There are no live quotes or notifications.
 
 ![FuelTiming dashboard showing the latest archived E10 price, a comparison with Brisbane and a 45 L fill at Freedom Fuels Mt Gravatt](docs/overview.jpg)
 
-[Mobile example](docs/mobile.jpg) · [Backtest screen](docs/backtest.jpg) · [Data coverage](DATA.md) · [Forecast rules](MODEL.md) · [Wallet assumptions](OFFERS.md)
+[Fill up example](docs/mobile.jpg) · [Watch example](docs/watch.jpg) · [Backtest screen](docs/backtest.jpg) · [Data coverage](DATA.md) · [Forecast rules](MODEL.md) · [Wallet assumptions](OFFERS.md)
 
 ## Run locally
 
@@ -24,7 +24,8 @@ Open [localhost:3000](http://localhost:3000). For a production build, run `npm r
 1. Start at **Freedom Fuels Mt Gravatt** with **E10**. Click **Replay**, choose **Mid-Sep 2025** and confirm 15 September.
 2. The station closed at **167.9¢/L**. FuelTiming suggested filling up because 26 of 170 comparable stations had already risen by at least 10¢/L and this station was still at its recent low.
 3. Advance two days. The close on 17 September was **193.9¢/L**. That 26¢ difference would have cost **$11.70 more on 45 L** before discounts.
-4. Return to **Latest** and open **Backtest**. At this station, just **6 of 17** scored E10 alerts preceded a rise of at least 10¢/L within three days. Select an alert to inspect the evidence available that evening, including examples that failed.
+4. Return to **Latest** and open **Backtest**. Across the full archive, **13 of 15 Fill up alerts** at this station preceded a rise of at least 10¢/L within seven days. Neither Watch alert did.
+5. Inspect the two Watch alerts. On 30 January 2025 nearby prices were falling alongside the Brisbane median. On 20 May 2026 some stations were already cutting prices after a widespread rise.
 
 ## Explore your own scenario
 
@@ -36,16 +37,20 @@ Open [localhost:3000](http://localhost:3000). For a production build, run `npm r
 
 ## How useful were the warnings?
 
-The table pools completed alerts and price rises across the sample. Precision is the share of alerts followed by a rise of at least 10¢/L within the next three closes. Recall is the share of qualifying rises caught. The simple rule watches for a regional rise while the selected site is still near its low. FuelTiming adds the station's historical response and the spread of the rise.
+The **Original** column includes every scheduled alert with seven subsequent daily closes. Each alert keeps its original station and date. FuelTiming checks how the price compares with the rest of Brisbane, whether the rise is fading and what nearby stations are doing. It marks weaker signals **Watch** and keeps the rest as **Fill up**.
 
-| Grade | Rule | Hits / alerts | Precision | Recall |
-| --- | --- | ---: | ---: | ---: |
-| E10 | FuelTiming | 1,251 / 3,472 | 36.0% | 32.7% |
-| E10 | Simple | 1,789 / 6,620 | 27.0% | 46.8% |
-| U91 | FuelTiming | 1,490 / 4,265 | 34.9% | 32.6% |
-| U91 | Simple | 2,120 / 8,039 | 26.4% | 46.4% |
+In **Backtest**, switch between **This station** and **Brisbane sample**. Filter by **Fill up** or **Watch** and select any alert to replay its decision.
 
-FuelTiming sent fewer false alerts in the replay and missed more rises. Most alerts still missed the target. This is an experimental historical evaluation. It cannot establish live performance or capture price moves within a day. Estimated savings compare buying at the alert close with waiting three days, including false alerts. Actual purchases are unavailable.
+Each cell shows hits / scored alerts and the percentage that hit. A hit requires at least one of the next seven daily closes to reach 10¢/L above the alert price.
+
+| Grade | Original | Fill up | Watch |
+| --- | ---: | ---: | ---: |
+| E10 | 2,158 / 3,443 (62.68%) | 2,075 / 2,743 (75.65%) | 83 / 700 (11.86%) |
+| U91 | 2,592 / 4,227 (61.32%) | 2,503 / 3,405 (73.51%) | 89 / 822 (10.83%) |
+
+For E10, acting only on Fill up alerts would have avoided **617 of 1,285 false alerts** while keeping **96.15% of the original hits**. The trade-off was 83 correct warnings moved to Watch. Keep enough fuel for your next trip even when the app suggests watching prices.
+
+We used both years to tune the rules. These are historical results, and live accuracy remains untested. The archive cannot show changes within a day or what drivers actually paid.
 
 ## Verify and reproduce
 
@@ -54,6 +59,8 @@ npm run check
 npm test
 npm run backtest
 npm run backtest -- --station 61401545 --grade E10 --from 2026-01-01
+npm run --silent backtest -- --grade E10 --station 61401545 --json --audit
+npm run backtest -- --legacy
 python3 -m unittest discover -s tests -p 'test_import.py'
 ```
 

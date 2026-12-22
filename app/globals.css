@@ -1598,3 +1598,104 @@ details .method {
     scroll-behavior: auto !important;
   }
 }
+
+/* Alert labels and replay */
+.hero[data-alert="Watch"] .badge {
+  color: #ffe5a3;
+  background: #ffce5720;
+  border-color: #ffce5740;
+}
+.hero[data-alert="Watch"] .signal-btn {
+  background: #ffe5a3;
+}
+.pill.watch {
+  background: #fff2d8;
+  color: #87500a;
+}
+.recent-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.recent-list button {
+  background: var(--canvas);
+  text-align: left;
+  border-radius: 12px;
+  padding: 14px;
+  gap: 12px;
+  justify-content: start;
+}
+.recent-list button:hover {
+  background: #edf4ef;
+}
+.recent-list small {
+  font-weight: 450;
+  display: block;
+  margin-top: 3px;
+}
+.recent-list svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.score-title {
+  margin-top: 20px;
+}
+.tier-outcome {
+  text-align: center;
+}
+.site-name {
+  line-height: 1.4;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.alert-row > div {
+  min-width: 0;
+}
+.alert-row b,
+.test-grid td {
+  white-space: nowrap;
+}
+.back-intro .stats strong {
+  font-variant-numeric: tabular-nums;
+}
+.test-grid .panel {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .recent-list {
+    grid-template-columns: 1fr;
+  }
+  .recent-list button {
+    padding: 10px 12px;
+  }
+  .recent-list .pill {
+    min-width: 68px;
+  }
+  .back-intro .stats strong {
+    font-size: 23px;
+  }
+}
+@media (max-width: 530px) {
+  .back-intro .stats strong {
+    font-size: clamp(16px, 4.6vw, 22px);
+  }
+  .test-grid table {
+    font-size: clamp(10.5px, 3.2vw, 13px);
+  }
+  .test-grid td,
+  .test-grid th {
+    padding-inline: 2px;
+  }
+  .test-grid .segments button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .back-intro .segments button {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+  .test-grid .alert-row {
+    grid-template-columns: minmax(0, 1fr) 59px 50px 15px;
+  }
+}

@@ -1,10 +1,13 @@
+import { makeClassifier, type Classification } from "./classify";
+import { scoreAlerts, summariseAlerts, type AlertReport } from "./alerts";
 import type { Grade, Market } from "./types";
 
 type Prices = (number | null)[];
 type Horizons = [number, number, number];
 
 export type Forecast = {
-  action: "Buy" | "Wait" | "Monitor";
+  action: "Buy" | "Wait" | "Monitor" | "Watch";
+  alert: Classification | null;
   phase: "Rising" | "Falling" | "Near low" | "Near peak" | "Steady" | "Unknown";
   role: "Early mover" | "Follower" | "Late mover" | "Infrequent" | "Unclassified";
   reasons: string[];
@@ -43,6 +46,9 @@ export type Backtest = { model: Score; baseline: Score };
 export type Analysis = {
   market: Prices;
   forecast(id: string, index: number): Forecast | null;
+  sampleAlerts(through: number, from?: number): AlertReport;
+  alerts(id: string, through: number, from?: number): AlertReport;
+  /** Legacy three-day benchmark. Use alerts() to score the seven-day tiers. */
   backtest(id: string, through: number, from?: number): Backtest;
 };
 
@@ -276,6 +282,7 @@ function decide(
     baseline,
     group,
     forecast: {
+      alert: null,
       action,
       phase,
       role,
@@ -324,16 +331,14 @@ function evaluate(prices: Prices, signals: (Signal | null)[], through: number, f
   const events = new Set<number>();
   const model: Entry[] = [],
     baseline: Entry[] = [];
-  let lastModel = -Infinity,
-    lastBaseline = -Infinity,
+  let lastBaseline = -Infinity,
     days = 0;
   for (let day = 0; day + HORIZON <= through; day++) {
     const signal = signals[day];
     if (!signal?.eligible) continue;
-    const buy = signal.forecast.action === "Buy" && day - lastModel >= HORIZON;
+    const buy = signal.forecast.alert != null;
     const simple = signal.baseline && day - lastBaseline >= HORIZON;
     // Apply cooldown even if future prices are missing. A real user already saw the alert.
-    if (buy) lastModel = day;
     if (simple) lastBaseline = day;
     if (day < from) continue;
     const result = outcome(prices, day);
@@ -359,24 +364,71 @@ export function analyse(data: Market, grade: Grade): Analysis {
   const series = new Map(data.stations.map((s) => [s.id, s.prices[grade]]));
   const days = Math.max(0, ...Array.from(series.values(), (p) => p.length));
   const { market, waves } = trackMarket(series, days);
+  const classify = makeClassifier(data, grade);
   // Lazily replay only as much history as requested for each station.
-  const cache = new Map<string, { history: Map<string, History>; signals: (Signal | null)[] }>();
+  const cache = new Map<
+    string,
+    {
+      history: Map<string, History>;
+      signals: (Signal | null)[];
+      schedule: { day: number; alert: Classification }[];
+    }
+  >();
   function replay(id: string, end: number) {
     const prices = series.get(id);
     if (!prices || !Number.isInteger(end) || end < 0 || end >= days) return null;
-    if (!cache.has(id)) cache.set(id, { history: new Map(), signals: [] });
-    const { history, signals } = cache.get(id)!;
+    if (!cache.has(id)) cache.set(id, { history: new Map(), signals: [], schedule: [] });
+    const { history, signals, schedule } = cache.get(id)!;
     for (let d = signals.length; d <= end; d++) {
       // Today's close is the last piece of evidence for a three-day-old decision.
       const prior = d - HORIZON;
       if (prior >= 0) learn(history, signals[prior], outcome(prices, prior));
-      signals.push(decide(id, prices, d, waves[d], history));
+      const signal = decide(id, prices, d, waves[d], history);
+      const outlook = signal?.forecast;
+      if (outlook?.action === "Buy") {
+        // Reserve the original date first. Watch counts just like Fill up, and
+        // even an alert with missing future closes still consumes its slot.
+        const previous = schedule.at(-1);
+        if (!previous || d - previous.day >= HORIZON) {
+          const result = classify(id, d, outlook.role);
+          const alert = { ...result, reason: result.reason || outlook.reasons.join(" ") };
+          schedule.push({ day: d, alert });
+          outlook.alert = alert;
+          outlook.reasons = [alert.reason];
+          if (alert.kind === "Watch") outlook.action = "Watch";
+        } else {
+          outlook.action = "Monitor";
+          const when = d - previous.day === 1 ? "yesterday" : "two days ago";
+          outlook.reasons = [
+            `A ${previous.alert.kind} alert appeared ${when}. Alerts for this station are spaced at least three days apart.`,
+          ];
+        }
+      }
+      signals.push(signal);
     }
-    return { prices, signals };
+    return { prices, signals, schedule };
   }
   return {
     market,
     forecast: (id, day) => replay(id, day)?.signals[day]?.forecast ?? null,
+    sampleAlerts(through, from = 0) {
+      // Keep the archive in browser memory, but avoid retaining daily histories
+      // for hundreds of sites when a user requests the city-wide comparison.
+      const end = Math.min(days - 1, through);
+      const entries = data.stations.flatMap(({ id }) => {
+        const wasCached = cache.has(id);
+        const station = replay(id, end);
+        if (!wasCached) cache.delete(id);
+        if (!station) return [];
+        return scoreAlerts(id, station.prices, station.schedule, end, from).entries;
+      });
+      return summariseAlerts(entries.sort((a, b) => a.day - b.day));
+    },
+    alerts(id, through, from = 0) {
+      const end = Math.min(days - 1, through);
+      const station = replay(id, end);
+      return scoreAlerts(id, station?.prices ?? [], station?.schedule ?? [], end, from);
+    },
     backtest(id, through, from = 0) {
       const end = Math.min(days - 1, through);
       const data = replay(id, end);

@@ -12,9 +12,11 @@ import {
   Wallet,
   Activity,
   CircleHelp,
+  Eye,
+  BellRing,
 } from "lucide-react";
 import { PriceHistory, PriceDial } from "./charts";
-import { byPrice, cost, money, type Row, type Settings } from "../lib/replay";
+import { byPrice, cost, money, dateAt, formatDate, type Row, type Settings } from "../lib/replay";
 import { isSevenEleven, isLockActive } from "../lib/discounts";
 import type { Analysis } from "../lib/forecast";
 import type { Market } from "../lib/types";
@@ -111,6 +113,8 @@ export function Overview({
   const { station, pump, deal } = current;
   const { grade, litres, capacity } = prefs.vehicles[prefs.active];
   const signal = analysis.forecast(station.id, index);
+  const alert = signal?.alert;
+  const history = analysis.alerts(station.id, index);
   const alternatives = rows
     .filter((r) => r.deal && station.id !== r.station.id && r.km <= 5)
     .sort(byPrice);
@@ -122,39 +126,55 @@ export function Overview({
     .filter((r) => isSevenEleven(r.station) && r.km < 5 && r.pump != null)
     .sort(byPrice)[0];
   const showLock =
-    signal?.action === "Buy" && seven?.pump != null && !isLockActive(prefs.lock, grade, prefs.date);
+    alert?.kind === "Fill up" &&
+    seven?.pump != null &&
+    !isLockActive(prefs.lock, grade, prefs.date);
   const description =
-    signal?.action === "Wait" && signal.phase === "Falling"
-      ? "Brisbane prices are falling. If you have enough fuel, check again tomorrow."
-      : signal?.reasons.join(" ");
+    alert?.kind === "Watch"
+      ? alert.reason + " Check again before you fill up."
+      : signal?.action === "Wait" && signal.phase === "Falling"
+        ? "Brisbane prices are falling. If you have enough fuel, check again tomorrow."
+        : signal?.reasons.join(" ");
   return (
     <div className="overview">
-      <section className="hero">
+      <section className="hero" data-alert={alert?.kind}>
         {signal && pump != null ? (
           <>
             <div className="advice">
-              <div className="badge">
-                {signal.phase === "Falling" ? (
-                  <TrendingDown />
-                ) : signal.phase === "Rising" ? (
-                  <TrendingUp />
-                ) : (
-                  <Activity />
-                )}
-                {signal.phase === "Unknown"
-                  ? "Limited history"
-                  : signal.phase.startsWith("Near")
-                    ? signal.phase
-                    : "Market " + signal.phase.toLowerCase()}
-              </div>
+              {alert ? (
+                <div className="badge">
+                  {alert.kind === "Watch" ? <Eye /> : <BellRing />}
+                  {alert.kind} alert
+                </div>
+              ) : (
+                <div className="badge">
+                  {signal.phase === "Falling" ? (
+                    <TrendingDown />
+                  ) : signal.phase === "Rising" ? (
+                    <TrendingUp />
+                  ) : (
+                    <Activity />
+                  )}
+                  {signal.phase === "Unknown"
+                    ? "Limited history"
+                    : signal.phase.startsWith("Near")
+                      ? signal.phase
+                      : "Market " + signal.phase.toLowerCase()}
+                </div>
+              )}
               <h2>
                 {signal.action === "Buy"
                   ? "Fill up today"
                   : signal.action === "Wait"
                     ? "Wait to fill up"
-                    : "Watch prices"}
+                    : alert?.kind === "Watch"
+                      ? "Watch prices"
+                      : "Keep checking"}
               </h2>
-              <p>{description}</p>
+              <p>
+                {alert?.kind === "Fill up" && "A rise of 10¢/L or more is possible within a week. "}
+                {description}
+              </p>
               <button
                 className="signal-btn"
                 onClick={() =>
@@ -343,6 +363,40 @@ export function Overview({
         <button className="link" onClick={openBacktest}>
           Explore backtest <ArrowRight />
         </button>
+      </section>
+      <section className="panel wide recent-alerts">
+        <div className="between wrap">
+          <h2>
+            <BellRing size={18} />
+            Recent alerts
+          </h2>
+          <button className="link" onClick={openBacktest}>
+            See all results <ArrowRight />
+          </button>
+        </div>
+        <p className="muted">
+          Replay completed {grade} alerts for this station. A hit means a rise of at least 10¢/L
+          within seven days.
+        </p>
+        {history.entries.length ? (
+          <div className="recent-list">
+            {history.entries
+              .slice(-3)
+              .reverse()
+              .map((e) => (
+                <button key={e.day} onClick={() => pickDay(e.day)}>
+                  <span className={e.kind === "Watch" ? "pill watch" : "pill"}>{e.kind}</span>
+                  <span>
+                    {formatDate(dateAt(data.start, e.day))}
+                    <small>{e.hit ? "Rise on day " + e.leadDays : "No 10¢ rise"}</small>
+                  </span>
+                  <ChevronRight size={15} />
+                </button>
+              ))}
+          </div>
+        ) : (
+          <p className="muted">No alerts with seven follow-up closes yet.</p>
+        )}
       </section>
     </div>
   );

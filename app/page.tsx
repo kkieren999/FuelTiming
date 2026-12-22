@@ -33,7 +33,7 @@ import {
 import type { Market } from "../lib/types";
 import { Overview } from "../components/overview";
 import { Directory, ProfileEditor, WalletPage } from "../components/settings";
-import { BacktestPage, Method } from "../components/performance";
+import { BacktestPage, Method, type ResultFilters } from "../components/performance";
 
 const tabs = [
   { name: "Overview", icon: LayoutGrid },
@@ -109,7 +109,12 @@ function Dashboard({ data }: { data: Market }) {
   }, [prefs]);
   const [tab, setTab] = useState<Tab>("Overview");
   const [modal, setModal] = useState<Modal | null>(null);
-  const [replayFrom, setReplayFrom] = useState<number | null>(null);
+  const [replayFrom, setReplayFrom] = useState<{ index: number; station: string } | null>(null);
+  const [filters, setFilters] = useState<ResultFilters>({
+    sample: false,
+    yearOnly: false,
+    tier: "All",
+  });
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current;
@@ -142,6 +147,7 @@ function Dashboard({ data }: { data: Market }) {
   }
   function selectStation(id: string) {
     patch({ station: id });
+    setFilters((prev) => ({ ...prev, sample: false }));
     setReplayFrom(null);
     navigate(tab === "Backtest" ? "Backtest" : "Overview");
   }
@@ -209,13 +215,13 @@ function Dashboard({ data }: { data: Market }) {
           <button
             className="return link"
             onClick={() => {
-              move(replayFrom);
+              patch({ station: replayFrom.station, date: dateAt(data.start, replayFrom.index) });
               setReplayFrom(null);
               navigate("Backtest");
             }}
           >
             <ChevronLeft />
-            Back to results through {formatDate(dateAt(data.start, replayFrom))}
+            Back to results through {formatDate(dateAt(data.start, replayFrom.index))}
           </button>
         )}
         <div className="title-bar">
@@ -245,7 +251,7 @@ function Dashboard({ data }: { data: Market }) {
             ) : (
               <>
                 <div className="eyebrow">
-                  {tab === "Backtest" ? (
+                  {tab === "Backtest" && !filters.sample ? (
                     <>
                       <Gauge />
                       {station.name}
@@ -324,9 +330,11 @@ function Dashboard({ data }: { data: Market }) {
           <BacktestPage
             {...{ data, prefs, index, analysis, station }}
             choose={() => setModal("Choose a station")}
-            onReplay={(day) => {
-              setReplayFrom(index);
-              move(day);
+            filters={filters}
+            setFilters={setFilters}
+            onReplay={(day, id) => {
+              setReplayFrom({ index, station: station.id });
+              patch({ station: id, date: dateAt(data.start, day) });
               navigate("Overview");
             }}
           />
@@ -457,6 +465,7 @@ function DatePicker({
         {[
           ["Mid-Sep 2025", "2025-09-15"],
           ["Mid-Mar 2026", "2026-03-15"],
+          ["20 May 2026", "2026-05-20"],
           ["Latest", data.end],
         ].map(([label, d]) => (
           <button key={label} type="button" className="outline" onClick={() => setDraft(d)}>

@@ -1,61 +1,83 @@
-# Historical forecasts and evaluation
+# Seven-day fuel alerts
 
-One TypeScript engine powers the web app and command line. It operates on the same daily closing-price archive described in [DATA.md](DATA.md). Select a Brisbane date to replay a decision as of that evening. The engine only compares prices for the same fuel grade.
+FuelTiming asks whether the price at one station will rise by at least 10¢/L within a week. It first schedules the same alerts as the original model. It then labels each one **Fill up** or **Watch** using prices available by that evening. This keeps the station and date identical when comparing the two approaches.
 
-## Reproduce the comparison
+The app and command line use the same [Brisbane archive](DATA.md). All price comparisons use the selected fuel grade. Wallet offers and fuel locks only affect the cost calculator and station rankings.
 
-After `npm ci`, run any of these commands from the project root.
+## Reproduce the results
+
+Run these commands from the project root after `npm ci`.
 
 ```sh
-# All stations, both grades
+# All stations and both grades
 npm run backtest
 
-# Score decisions in the later months, retaining the earlier training history
+# Keep the full history but score alerts in 2026 only
 npm run backtest -- --from 2026-01-01 --through 2026-11-30
 
-# Freedom Fuels Mt Gravatt, numeric output with ratios in [0, 1]
+# Summary or individual alerts for Freedom Fuels Mt Gravatt
 npm run --silent backtest -- --station 61401545 --grade E10 --json
+npm run --silent backtest -- --station 61401545 --grade E10 --json --audit
 
-# Synthetic examples, including a truncated-history test
-npm test
+# Original three-day model and simple benchmark
+npm run backtest -- --legacy
 ```
 
-The command uses the bundled archive. The station flag restricts the results while keeping the wider market available for comparison. Dates use the Brisbane calendar. Both bounds are inclusive. The final three days at the selected cutoff are still awaiting complete outcomes and cannot receive a score.
+The station option limits the report while keeping the whole market available for comparison. Dates are inclusive Brisbane calendar dates. The last seven days up to and including `--through` cannot yet have seven subsequent closes. Earlier alerts with any missing close in their outcome window are also unscored.
 
-## What each decision uses
+## How alerts get scheduled
 
-**Market direction.** Each station contributes one valid closing price to the Brisbane median. Among sites with four consecutive closes, count sites that are at least 10¢/L above any of their previous three closes. At least ten comparable sites are required. A rising market needs at least three such increases and at least 5% of sites moving. Otherwise a median down 3¢/L or more in seven days signals a falling market. Over the last 30 available consecutive days, a range of at least 10¢/L and a median within 3¢/L of either extreme marks a low or peak, provided at least seven days are present. The remaining cases are steady or unknown.
+**Market movement.** A site has risen if its latest close is at least 10¢/L above its lowest close over four consecutive days including today. The share of sites meeting this test among sites with all four closes is called *breadth*. A rising market requires at least ten comparable sites, at least three that have risen and breadth of at least 5%.
 
-**Station behaviour.** Track the fraction of comparable sites at least 10¢/L above their lowest close in the last 14 days. A new episode begins on a rising day after at least 14 days without another rising day, or at the first rising signal. Over the next 14 days, record that fraction on the first day each station meets the three-day rise criterion, including the episode start. Exclude incomplete windows. A completed episode can first affect the next day's profile.
+**Station behaviour.** The original model also tracks how many comparable sites are at least 10¢/L above their recent low, looking back up to 14 consecutive closes including today. A rising day begins a new episode if it is the first or follows at least 14 days without a rising day. From the start through 14 days later, the model records the market share already up on the first day each site meets the four-close rise test. It excludes incomplete histories. An episode can affect decisions from the day after it finishes.
 
-Use the last six completed observations per station. With fewer than two, a station stays unclassified. A station participating in fewer than half its episodes is an infrequent mover. Among participating episodes, use the median fraction already up on its first rise. Below 20% is early, 20% to below 50% is a follower, and 50% or more is late. The historical early movers shown alongside a forecast are the five lowest-ranked early sites by this fraction, excluding the selected site. This describes timing and cannot establish who influenced whom.
+The model uses each site's last six completed observations. Fewer than two leaves it unclassified. Participating in fewer than half makes it an infrequent mover. For the remaining sites, the median share already up at the first move determines the role. Below 20% is early, 20% to below 50% is a follower and 50% or more is late. The five earliest other sites shown in the app describe timing. They cannot establish which stations influenced others.
 
-**Historical frequencies.** For the selected site, find prior days in the same group. Each day belongs to exactly one group.
+**Three-day history.** The original signal still uses short-term behaviour. For a site near its low in a rising market, the model groups earlier days by the share already up over 14 days (below 20%, 20% to below 50%, or at least 50%). Only examples with a complete three-day outcome known by the decision date count. The one-, two- and three-day figures describe how often the price rose at least 10¢/L within each period. They are separate from the seven-day alert scores.
 
-- Already up at least 10¢/L from its 14-day low.
-- Otherwise, in a rising market, split days by the share already up over 14 days (below 20%, 20% to below 50%, or 50% and above).
-- Otherwise, split days by whether the station is within 3¢/L of its 14-day low.
+**Original schedule.** On a rising day, a site needs at least seven consecutive closes and a price less than 10¢/L above its 14-day low. The model then checks three conditions.
 
-Count how often any close within one, two or three days reached at least 10¢/L above the starting close. Require the entire three-day outcome to be known by the replay cutoff before adding that day to history. With fewer than eight comparable observations the app has insufficient evidence for rates. Windows can overlap, so a group of days may reflect only a few cycles. Even 0% or 100% is a historical observation with uncertainty. These rates have no prospective calibration.
+1. The station is not an infrequent mover.
+2. The share already up reaches 60% of the site's typical first-move share. For an unclassified station the threshold is 10% of comparable sites.
+3. If at least eight similar days have complete outcomes, at least 10% of them must have seen a qualifying rise within three days.
 
-**Buy, wait or monitor.** Both rules require seven consecutive local closes and sufficient regional coverage. The simple spike-and-buy benchmark triggers on rising markets if the site is less than 10¢/L above its 14-day low. The model adds three conditions.
+After an alert the next two dates are skipped for that station and grade. Both tiers use this same cooldown. A Watch alert still starts it, even if a missing future price later prevents scoring. The earliest next alert is three days later.
 
-1. The station has no established pattern of infrequent participation.
-2. The share of sites already up has reached 60% of the site's typical first-move share. While the site is unclassified, use a 10% market share threshold.
-3. Where the site has sufficient examples, at least 10% of comparable observations showed a 10¢/L rise in the next three days.
+## How the two tiers work
 
-The model suggests waiting during a falling or near-peak market, provided the driver can safely wait. Other cases prompt monitoring. Wallet offers and fuel locks are hypothetical overlays. The historical scores use pump prices because the archive has no history of individual discounts or eligibility.
+A scheduled alert becomes **Watch** if any of the following checks applies, unless the nearby stations give the strong confirmation described below. All other scheduled alerts remain **Fill up**.
 
-## How scores work
+| Check | When it applies |
+| --- | --- |
+| No higher price to point to | The station is flat or down from seven days ago and no valid current price in the sample is at least 10¢/L above it. |
+| The rise is fading | At least half of currently priced sites are 10¢/L or more above their 14-day low, and the share down at least 10¢/L from their four-day high is at least one third of breadth. |
+| Consistently cheap station | The station is flat or down from seven days ago. On at least 11 of the last 21 days, including today in the window, it was at least 6¢/L below that day's Brisbane 25th percentile. All 21 closes are required. |
+| Little evidence of a local rise | The station is unclassified, the Brisbane median fell at least 3¢/L over the week, more sites cut than raised prices since yesterday, breadth is below 10% and at least two of the ten nearest stations cut prices since yesterday. |
 
-- Suppress repeat Buy alerts for the next two closes. Each rule keeps its own cooldown, including when an outcome is subsequently missing. Only alert dates with a complete three-day outcome enter the scores. The dashboard can continue to show Buy on consecutive dates.
-- A hit means the price reached at least 10¢/L above the alert's price by the third close. Precision is hits divided by scored alerts. False alerts include smaller rises.
-- For each eligible decision day, find the first qualifying future close in its three-day window. Count distinct such dates per station as events. Recall is the fraction of these events matched by an alert. A prolonged upswing can yield several events. No alert can cover more than one, and cooldown keeps two alerts from claiming the same date.
-- Lead time is the median number of daily closes to the first qualifying increase among hits. The savings comparison is the mean of day-three price minus alert price across **all** scored alerts. A positive number favours buying at the alert close, a negative one favours waiting. This can be negative even on a hit if a price reverses.
-- Across sites, pool alert and event counts before computing ratios and medians. `days` counts eligible station-days. Undefined rates, lead times and savings are returned as null.
+For the fading-rise check, both shares use all sites with a valid price today. The 14-day low and four-day high include today and ignore missing closes. Breadth still requires four valid closes. A comparison with a week ago or yesterday requires prices on both dates. The 25th percentile is the price one quarter of the way up the sorted list of valid prices, interpolating between neighbours.
 
-## Interpreting results
+**Nearby confirmation overrides all four checks.** Use the ten closest other stations with a current price, by straight-line distance. At least three must pass the four-close rise test and the median price of the whole group must be at least 10¢/L above the selected station. When both conditions hold, the alert stays Fill up.
 
-The rules are exploratory. Thresholds reflect design choices informed by historical Brisbane patterns. The prefix tests check that adding future closes leaves earlier decisions unchanged. The archive can still contain later corrections and cannot reproduce actual report delays, notification delivery or whether the price was attainable by a driver. Nearby sites and overlapping days are highly correlated. Treat the results as descriptive, especially when examples are sparse or market conditions change.
+## Reading the scores
 
-The mean price difference per alert does not measure annual savings. The backtest assumes each eligible alert can be acted on independently and omits travel, fuel remaining, driver schedules and loyalty redemptions. The benchmark may catch more price increases while issuing more false alerts. Compare both precision and recall and validate prospectively before automating notifications.
+A **hit** means any of the next seven daily closes reaches at least 10¢/L above the alert price. A smaller rise or an unchanged price counts as a miss. Precision is hits divided by scored alerts. Hit retention is the share of original hits kept as Fill up on the exact same station and date.
+
+| E10 alert dates | Original hits / alerts | Fill up hits / alerts | Original hits retained |
+| --- | ---: | ---: | ---: |
+| 2025 | 1,352 / 2,176 | 1,305 / 1,734 | 96.5% |
+| 2026 through November | 806 / 1,267 | 770 / 1,009 | 95.5% |
+| Full archive | 2,158 / 3,443 | 2,075 / 2,743 | 96.15% |
+
+These rows group alerts by date using the full archive. A late December 2025 alert can use January 2026 closes for scoring. Setting `--through 2025-12-31` instead would leave the final week unscored.
+
+Several alerts can lead to the same rise. Counting each station and first qualifying future date once, Fill up matched **1,418 of the 1,460** distinct E10 rises that Original matched. This measures coverage of the original hits. Other price rises may have had no alert at all.
+
+Lead time is the median number of days until the first qualifying rise among hits. The savings estimate averages the day-seven price minus the alert price across all scored alerts, including misses. Positive values favour buying at the alert close. A price can rise and then fall, so even a hit can have negative savings.
+
+At Freedom Fuels Mt Gravatt, 13 of 15 E10 Fill up alerts hit, including 15 September 2025. The two Watch alerts, on 30 January 2025 and 20 May 2026, both missed. See the [grade comparison](README.md#how-useful-were-the-warnings) for pooled E10 and U91 results.
+
+## Limits
+
+The replay uses past and current prices to make each decision, but we used both years, including later dates, to tune the rules. The 2026 results are therefore descriptive. Independent validation needs new observations after the rules are fixed. Nearby stations move together and seven-day windows can overlap, so many alerts can reflect one price cycle.
+
+A daily close may carry forward a previous report. The archive cannot reconstruct every intraday move, reporting delay or price a driver could obtain. A hit does not guarantee savings. The price can fall again before the seventh day, and actual purchases, travel costs and individual discounts are unknown.
