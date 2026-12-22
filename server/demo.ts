@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import type { Market } from "../lib/types";
+import { cyclePrice, DEMO_DAY } from "./cycle";
+import type { Feed } from "./feed";
 import { qldFeed } from "./qld";
 
 // Exercise the actual HTTP decoder with an in-memory transport. Locations come
 // from our open archive. None of the synthetic prices represent current reports.
-export function demoFeed(clock = Date.now) {
+export function demoFeed(clock = Date.now, fast = false): Feed {
   const { stations }: Market = JSON.parse(
     gunzipSync(readFileSync("data/brisbane.json.gz")).toString("utf8"),
   );
@@ -41,24 +43,18 @@ export function demoFeed(clock = Date.now) {
         Lng: s.lng,
       })),
     }),
-    GetSitesPrices: () => {
-      const tick = Math.floor(clock() / 300_000);
+    GetSitesPrices: (day: number) => {
+      const timestamp = new Date(clock()).toISOString().slice(0, 19);
       return {
-        SitePrices: stations.flatMap((site, i) =>
+        SitePrices: stations.flatMap((site) =>
           (["E10", "U91"] as const).flatMap((grade) => {
             if (!site.prices[grade].some((value) => value !== null)) return [];
-            // Stagger changes over several polls. The selected example changes
-            // every tick so the sync loop can be observed without an API key.
-            const period = site.id === "61401545" ? 1 : 3 + (i % 12);
-            const step = Math.floor(tick / period);
-            const base = site.id === "61401545" ? 1749 : 1699 + ((i * 13) % 29) * 10;
-            const amount = base + (step % 4) * 10 + (grade === "U91" ? 30 : 0);
             return [
               {
                 SiteId: Number(site.id),
                 FuelId: grade === "E10" ? 12 : 2,
-                Price: i % 31 === 0 ? 9999 : amount,
-                TransactionDateUtc: new Date(step * period * 300_000).toISOString().slice(0, 19),
+                Price: cyclePrice(site.id, grade, day) ?? 9999,
+                TransactionDateUtc: timestamp,
                 CollectionMethod: "Q",
               },
             ];
@@ -67,8 +63,14 @@ export function demoFeed(clock = Date.now) {
       };
     },
   };
-  return qldFeed("offline-demo", async (input) => {
-    const path = new URL(String(input)).pathname.split("/").pop() as keyof typeof endpoints;
-    return Response.json(endpoints[path]());
-  });
+  const transport = (day: number) =>
+    qldFeed("offline-demo", async (input) => {
+      const path = new URL(String(input)).pathname.split("/").pop() as keyof typeof endpoints;
+      return Response.json(endpoints[path](day));
+    });
+  return {
+    simulation: { firstDay: DEMO_DAY, fast },
+    catalogue: transport(DEMO_DAY).catalogue,
+    prices: (catalogue, day = DEMO_DAY) => transport(day).prices(catalogue),
+  };
 }

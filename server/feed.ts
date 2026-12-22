@@ -21,9 +21,11 @@ export type Quote = {
 };
 export type Feed = {
   catalogue(): Promise<Catalogue>;
-  prices(catalogue: Catalogue): Promise<Quote[]>;
+  prices(catalogue: Catalogue, day?: number): Promise<Quote[]>;
+  simulation?: { firstDay: number; fast: boolean };
 };
 export type Snapshot = {
+  simDay?: number;
   catalogueAt: number;
   checkedAt: number;
   sites: Site[];

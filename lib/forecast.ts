@@ -46,6 +46,12 @@ export type Backtest = { model: Score; baseline: Score };
 export type Analysis = {
   market: Prices;
   forecast(id: string, index: number): Forecast | null;
+  /** Visit observed station-days without retaining the whole market's forecasts. */
+  forEachForecast(
+    from: number,
+    through: number,
+    visit: (id: string, index: number, outlook: Forecast, price: number) => void,
+  ): void;
   sampleAlerts(through: number, from?: number): AlertReport;
   alerts(id: string, through: number, from?: number): AlertReport;
   /** Legacy three-day benchmark. Use alerts() to score the seven-day tiers. */
@@ -360,7 +366,13 @@ function evaluate(prices: Prices, signals: (Signal | null)[], through: number, f
   };
 }
 
-export function analyse(data: Market, grade: Grade): Analysis {
+export function analyse(
+  data: Market,
+  grade: Grade,
+  // For the latest day only, honour alerts actually logged even if the
+  // catalogue has changed since yesterday. Replays compute their own schedule.
+  recorded?: ReadonlyMap<string, { day: number; alert: Classification }>,
+): Analysis {
   const series = new Map(data.stations.map((s) => [s.id, s.prices[grade]]));
   const days = Math.max(0, ...Array.from(series.values(), (p) => p.length));
   const { market, waves } = trackMarket(series, days);
@@ -388,7 +400,7 @@ export function analyse(data: Market, grade: Grade): Analysis {
       if (outlook?.action === "Buy") {
         // Reserve the original date first. Watch counts just like Fill up, and
         // even an alert with missing future closes still consumes its slot.
-        const previous = schedule.at(-1);
+        const previous = recorded && d === days - 1 ? recorded.get(id) : schedule.at(-1);
         if (!previous || d - previous.day >= HORIZON) {
           const result = classify(id, d, outlook.role);
           const alert = { ...result, reason: result.reason || outlook.reasons.join(" ") };
@@ -411,6 +423,22 @@ export function analyse(data: Market, grade: Grade): Analysis {
   return {
     market,
     forecast: (id, day) => replay(id, day)?.signals[day]?.forecast ?? null,
+    forEachForecast(from, through, visit) {
+      const end = Math.min(days - 1, through);
+      const first = Math.max(0, from);
+      if (first > end) return;
+      for (const { id } of data.stations) {
+        const wasCached = cache.has(id);
+        const station = replay(id, end);
+        if (!wasCached) cache.delete(id);
+        if (!station) continue;
+        for (let d = first; d <= end; d++) {
+          const outlook = station.signals[d]?.forecast;
+          const price = station.prices[d];
+          if (outlook && price != null) visit(id, d, outlook, price);
+        }
+      }
+    },
     sampleAlerts(through, from = 0) {
       // Keep the archive in browser memory, but avoid retaining daily histories
       // for hundreds of sites when a user requests the city-wide comparison.

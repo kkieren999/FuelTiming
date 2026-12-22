@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { ledgerSchema, track } from "./ledger";
 import type { Catalogue, Feed, Quote, Snapshot, Source } from "./feed";
 
 // Keep five-minute workers in step despite small variations in scheduling.
@@ -107,6 +108,8 @@ function publish(
   owner: string,
   snapshot: Snapshot,
   batch: Quote[],
+  previous: Snapshot | undefined,
+  fast: boolean,
 ) {
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -140,6 +143,7 @@ function publish(
           throw new Error("Fuel price timestamp regressed");
         }
       }
+      track(db, source, snapshot, previous, fast);
     }
     db.exec("COMMIT");
     return written.changes ? "updated" : "skipped";
@@ -156,10 +160,13 @@ export async function sync(
   now?: number,
 ): Promise<"updated" | "skipped"> {
   const clock = () => now ?? Date.now();
+  if (source !== "demo" && feed.simulation)
+    throw Error("Fuel simulation is restricted to demo storage");
+  const fast = source === "demo" && feed.simulation?.fast === true;
   mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   try {
-    db.exec(schema);
+    db.exec(schema + ledgerSchema);
     const owner = randomUUID();
     const started = clock();
     // One atomic claim across processes. Leave the reservation in place even
@@ -173,7 +180,7 @@ export async function sync(
       RETURNING catalogue_at, catalogue, snapshot
     `,
       )
-      .get(source, owner, started + RESERVATION, started);
+      .get(source, owner, started + (fast ? 9500 : RESERVATION), started);
     if (!claim) return "skipped";
 
     let catalogue: Catalogue | undefined =
@@ -201,13 +208,18 @@ export async function sync(
         `UPDATE sync_state SET reserved_until = max(reserved_until, ?)
       WHERE source = ? AND owner = ? AND reserved_until > ?`,
       )
-      .run(startPrices + MIN_PRICE_INTERVAL, source, owner, startPrices);
+      .run(startPrices + (fast ? 1000 : MIN_PRICE_INTERVAL), source, owner, startPrices);
     if (!held.changes) return "skipped";
-    const batch = await feed.prices(catalogue);
     const previous = typeof claim.snapshot === "string" ? JSON.parse(claim.snapshot) : undefined;
+    const simDay = feed.simulation
+      ? previous?.simDay == null
+        ? feed.simulation.firstDay
+        : previous.simDay + 1
+      : undefined;
+    const batch = await feed.prices(catalogue, simDay);
     const quotes = currentQuotes(catalogue, batch, previous);
-    const snapshot = { catalogueAt, checkedAt: clock(), sites: catalogue.sites, quotes };
-    return publish(db, source, owner, snapshot, batch);
+    const snapshot = { simDay, catalogueAt, checkedAt: clock(), sites: catalogue.sites, quotes };
+    return publish(db, source, owner, snapshot, batch, previous, fast);
   } finally {
     db.close();
   }

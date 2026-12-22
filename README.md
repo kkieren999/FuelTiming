@@ -1,23 +1,29 @@
 # FuelTiming
 
-**Should I fill up at my usual servo or wait?** Compare reported E10 and U91 pump prices near a Queensland station. Replay past Brisbane fuel cycles to see when **Fill up** and **Watch** alerts worked.
+**Should I fill up at my usual servo or wait?** Watch the Brisbane fuel cycle, compare nearby E10 and U91 prices and check how often each alert came before a price rise.
 
-## Run the Phase 2A demo
+## Try Phase 2B in about 70 seconds
 
 Use Node.js 22.13 or newer. From the repository root, run
 
 ```sh
 npm ci
-npm run demo
+npm run demo:fast
 ```
 
-Open [localhost:3000](http://localhost:3000). Try searching for a suburb or postcode, change the radius or fuel grade and adjust the fill size. The demo runs the Queensland decoder, a local SQLite database and the five-minute update loop using simulated prices at 228 historical Brisbane locations. It works without a token.
+Open the [price board](http://localhost:3000/prices). A new demo starts on simulated Day 80 with 79 days of generated history at 228 Brisbane locations. No API token is needed.
+
+1. At **Freedom Fuels Mt Gravatt**, look for **Fill up** on E10 at **169.9¢/L**. Open **Prediction log** and expand the Day 80 alert.
+2. Leave the tab open. One day passes every ten seconds. On Day 83, the price jumps to **202.9¢/L**. On Day 87 the full week is available, so the log marks the alert **Hit** with three days of warning.
+3. Select **Brisbane sample** and filter the recent examples to **Watch**. Open an alert to read its original reason, see its outcome or visit the station.
+
+These generated prices demonstrate how the app works. They cannot establish forecasting accuracy or guide a real purchase. Use `npm run demo` for a slower tour with five minutes per day. Each demo resumes its own saved history. See the [operator guide](LIVE.md) for a fresh start.
 
 ![Station price comparison with simulated E10 prices at Freedom Fuels Mt Gravatt](docs/prices.jpg)
 
-[Mobile price board](docs/price-mobile.jpg) · [Setup and operator guide](LIVE.md)
+[Mobile Fill up](docs/price-mobile.jpg) · [Mobile Watch](docs/simulated-watch.jpg) · [Prediction log](docs/prediction-log.jpg) · [Setup and operator guide](LIVE.md)
 
-**After publisher approval**, configure the [web service and worker](LIVE.md#deploy-on-one-host) on a shared persistent local disk. Only the worker needs a secret. The dashboard distinguishes the station’s report time from the last successful check and hides expired data. The authenticated feed still needs verification with a real subscription. Live predictions and notifications are outside Phase 2A.
+**After publisher approval**, configure the [web service and worker](LIVE.md#deploy-on-one-host) on a shared persistent local disk. Only the worker needs a secret. The dashboard hides expired prices and signals. In Queensland mode, Brisbane forecasts are provisional until the daily close. The authenticated feed and real-world performance still need verification. Alerts appear in the app. Push notifications are outside this phase.
 
 ## Historical replay
 
@@ -70,7 +76,7 @@ npm run backtest -- --legacy
 python3 -m unittest discover -s tests -p 'test_import.py'
 ```
 
-With the demo running, the optional browser tests check both screens at three viewport sizes. In a Python virtual environment with Playwright installed, use the following commands. Set `CHROMIUM_PATH` to use an existing Chromium binary.
+With `npm run demo` running, the optional browser tests check both screens at three viewport sizes. In a Python virtual environment with Playwright installed, use the following commands. Set `CHROMIUM_PATH` to use an existing Chromium binary.
 
 ```sh
 python -m playwright install chromium

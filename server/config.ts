@@ -17,6 +17,12 @@ export function dataPath(filename: string) {
   return resolve(dir, filename);
 }
 
+export function fastDemo() {
+  return process.env.FUELTIMING_DEMO_FAST === "1";
+}
+
 export function database(source: Source) {
-  return dataPath(source + ".sqlite");
+  if (source === "demo")
+    return dataPath(fastDemo() ? "simulation-fast.sqlite" : "simulation.sqlite");
+  return dataPath("qld.sqlite");
 }

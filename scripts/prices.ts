@@ -1,18 +1,19 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
-import { dataPath, database, mode } from "../server/config";
+import { dataPath, database, fastDemo, mode } from "../server/config";
 import { demoFeed } from "../server/demo";
 import { qldFeed } from "../server/qld";
 import { sync } from "../server/store";
 
-const interval = 300_000;
-
 async function main() {
   const command = process.argv[2];
-  if (!["sync", "worker", "demo"].includes(command)) throw Error("Expected sync, worker or demo.");
-  if (command === "demo") {
+  const isDemo = command === "demo" || command === "demo:fast";
+  if (!isDemo && !["sync", "worker"].includes(command))
+    throw Error("Expected sync, worker or demo.");
+  if (isDemo) {
     process.env.FUELTIMING_MODE = "demo";
+    process.env.FUELTIMING_DEMO_FAST = command === "demo:fast" ? "1" : "0";
     delete process.env.QLD_FUEL_TOKEN;
   }
   const source = mode();
@@ -31,7 +32,8 @@ async function main() {
     console.warn("Prices will stay private until you add qld-notices.txt. See LIVE.md.");
   }
   const file = database(source);
-  const feed = source === "demo" ? demoFeed() : qldFeed(token ?? "");
+  const fast = source === "demo" && fastDemo();
+  const feed = source === "demo" ? demoFeed(Date.now, fast) : qldFeed(token ?? "");
   const poll = async () => {
     try {
       const result = await sync(file, source, feed);
@@ -50,13 +52,13 @@ async function main() {
   };
 
   const first = await poll();
-  if (command === "sync" || (command === "demo" && !first)) {
+  if (command === "sync" || (isDemo && !first)) {
     if (!first) process.exitCode = 1;
     return;
   }
   // The storage lease also covers overlapping ticks and duplicate processes.
-  const timer = setInterval(poll, interval);
-  if (command === "demo") {
+  const timer = setInterval(poll, fast ? 10_000 : 300_000);
+  if (isDemo) {
     const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
     const web = spawn(process.execPath, [next, "dev", ...process.argv.slice(3)], {
       stdio: "inherit",

@@ -1,0 +1,239 @@
+.timing-card {
+  --accent: #165748;
+  --tint-bg: #ecf3f2;
+  --tone: #d6e4e0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 23px;
+  border: 1px solid var(--tone);
+  border-radius: 18px;
+  background: var(--tint-bg);
+  color: var(--accent);
+  margin: 0 0 20px;
+}
+.timing-card[data-action="Fill up"] {
+  --accent: #095337;
+  --tint-bg: #e3f7e8;
+  --tone: #bbebcb;
+}
+.timing-card[data-action="Watch"] {
+  --accent: #7d4906;
+  --tint-bg: #fff6df;
+  --tone: #fce3a9;
+}
+.timing-icon {
+  display: grid;
+  place-items: center;
+  background: var(--tone);
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+}
+.timing-text > div {
+  display: flex;
+  align-items: baseline;
+  gap: 3px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.timing-text h2 {
+  font-size: 22px;
+}
+.timing-text span {
+  font-weight: 540;
+  font-size: 12px;
+}
+.timing-text p {
+  max-width: 760px;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.timing-card .outline {
+  border-color: var(--tone);
+  color: var(--accent);
+}
+.timing-unavailable {
+  margin-bottom: 18px;
+}
+.prediction-dialog {
+  width: min(610px, 94vw);
+}
+.prediction-dialog .dialog-head {
+  z-index: 2;
+  padding-block: 16px;
+}
+.log-body h3 {
+  overflow-wrap: anywhere;
+}
+.log-body > h3 {
+  margin: 16px 0 3px;
+}
+.log-body > .between {
+  margin: 20px 0 6px;
+}
+.timing-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0 10px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.timing-stats > div {
+  padding: 0 12px;
+  border-left: 1px solid var(--line);
+  display: grid;
+  gap: 5px;
+}
+.timing-stats > div:first-child {
+  border: 0;
+  padding-left: 0;
+}
+.timing-stats > div:last-child {
+  padding-right: 0;
+}
+.timing-stats span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.timing-stats strong {
+  font: 800 23px var(--display);
+  letter-spacing: -0.05em;
+}
+.log-caption,
+.demo-warning,
+.logged-alert p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.demo-warning {
+  color: #774500;
+  padding: 10px 14px;
+  background: #fff6df;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.logged-alert {
+  border-bottom: 1px solid var(--line);
+}
+.logged-alert > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 75px 78px auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  list-style: none;
+  color: var(--ink);
+}
+.logged-alert > summary::-webkit-details-marker {
+  display: none;
+}
+.logged-alert > summary > span:first-child {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.logged-alert summary b,
+.logged-alert summary small {
+  display: block;
+}
+.logged-alert summary b {
+  margin-bottom: 4px;
+}
+.logged-alert > div {
+  background: var(--canvas);
+  border-radius: 10px;
+  padding: 4px 12px 12px;
+  margin-bottom: 12px;
+}
+.logged-alert button {
+  margin-top: 10px;
+}
+.logged-alert [data-outcome] {
+  text-align: right;
+  font-size: 12px;
+}
+.logged-alert [data-outcome="Hit"] {
+  color: var(--green);
+}
+.logged-alert [data-outcome="Miss"] {
+  color: #a34c23;
+}
+.logged-alert[open] summary svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 800px) {
+  .timing-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 16px;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: start;
+  }
+  .timing-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .timing-icon svg {
+    width: 18px;
+  }
+  .timing-card .outline {
+    grid-column: 2;
+    justify-self: start;
+    background: transparent;
+    border: 0;
+    padding: 5px 0;
+    font-weight: 700;
+  }
+  .timing-text > div {
+    margin-bottom: 7px;
+  }
+}
+@media (max-width: 530px) {
+  .timing-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+  .timing-text,
+  .timing-text > div {
+    display: contents;
+  }
+  .timing-text h2 {
+    font-size: 20px;
+  }
+  .timing-text span {
+    width: 100%;
+    font-size: 12px;
+  }
+  .timing-card .outline {
+    margin-left: 0;
+  }
+  .timing-stats strong {
+    font-size: 18px;
+  }
+  .timing-stats > div {
+    padding-inline: 6px;
+  }
+  .timing-stats span {
+    font-size: 11px;
+  }
+  .logged-alert > summary {
+    grid-template-columns: minmax(0, 1fr) 54px 68px 14px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .logged-alert .pill {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .logged-alert [data-outcome] {
+    font-size: 11px;
+  }
+  .prediction-dialog .dialog-head h2 {
+    font-size: 17px;
+  }
+}

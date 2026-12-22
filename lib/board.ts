@@ -1,3 +1,4 @@
+import type { Timing } from "./predictions";
 import type { Grade } from "./types";
 
 // Only the selected station, the local comparison and a short list go to the browser.
@@ -30,6 +31,7 @@ export type Board = {
   matches: number;
   rows: PriceRow[];
   notice: string;
+  timing?: Timing;
 };
 export type Prices =
   Board | { state: "off" | "waiting" | "unavailable" | "invalid" | "stale"; checkedAt?: number };

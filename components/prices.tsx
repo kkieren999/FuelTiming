@@ -25,6 +25,7 @@ import {
   type Prices,
 } from "../lib/board";
 import { cost, money } from "../lib/replay";
+import { TimingPanel } from "./timing";
 import "./prices.css";
 
 const initial: Filters = { station: defaultStation, grade: "E10", radius: 5, sort: "price", q: "" };
@@ -56,6 +57,8 @@ function usePrices(filters: Filters | null) {
     let active: AbortController | undefined;
     let expiry: number | undefined;
     let deadline = 0;
+    let timer: number | undefined;
+    let refreshMs = 60_000;
     async function load() {
       if (active || cancelled) return;
       setBusy(true);
@@ -69,6 +72,7 @@ function usePrices(filters: Filters | null) {
         if (!result.ok && body.state === "ready") throw Error();
         window.clearTimeout(expiry);
         if (body.state === "ready") {
+          refreshMs = body.timing?.stepSeconds === 10 ? 2500 : 60_000;
           deadline = start + body.validForMs;
           const hide = () =>
             setResult({ url, body: { state: "stale", checkedAt: body.checkedAt } });
@@ -84,7 +88,11 @@ function usePrices(filters: Filters | null) {
       } finally {
         window.clearTimeout(limit);
         active = undefined;
-        if (!cancelled) setBusy(false);
+        if (!cancelled) {
+          setBusy(false);
+          window.clearTimeout(timer);
+          timer = window.setTimeout(resume, refreshMs);
+        }
       }
     }
     function resume() {
@@ -94,13 +102,13 @@ function usePrices(filters: Filters | null) {
     }
     refresh.current = load;
     void load();
-    const timer = window.setInterval(resume, 60_000);
+
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pageshow", resume);
     return () => {
       cancelled = true;
       active?.abort();
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       window.clearTimeout(expiry);
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pageshow", resume);
@@ -396,6 +404,7 @@ export default function PriceBoard() {
                   </div>
                 </div>
               </div>
+              {ready && <TimingPanel board={ready} choose={choose} />}
               {ready ? (
                 <PriceSummary
                   board={ready}
@@ -496,7 +505,8 @@ export default function PriceBoard() {
                     <>
                       <span>
                         <BadgeInfo /> Queensland fuel reporting scheme · FuelTiming calculates
-                        distances, comparisons and costs. No republication or direct marketing.
+                        distances, forecasts, comparisons and costs. No republication or direct
+                        marketing.
                       </span>
                       <p>{ready.notice}</p>
                     </>

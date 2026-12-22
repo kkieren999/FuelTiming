@@ -2,7 +2,13 @@
 
 FuelTiming asks whether the price at one station will rise by at least 10¢/L within a week. It first schedules the same alerts as the original model. It then labels each one **Fill up** or **Watch** using prices available by that evening. This keeps the station and date identical when comparing the two approaches.
 
-The app and command line use the same [Brisbane archive](DATA.md). All price comparisons use the selected fuel grade. Wallet offers and fuel locks only affect the cost calculator and station rankings.
+Historical replay and the command line use the same [Brisbane archive](DATA.md). All price comparisons use the selected fuel grade. Wallet offers and fuel locks only affect the cost calculator and station rankings.
+
+## Tracking new predictions
+
+The [price board](LIVE.md) runs the same scheduling and classification rules on a separate history for each source. The simulation generates prices and stock-outs from the station ID, grade and day. It supplies no alert labels. Queensland mode starts its own history from accepted observations. It treats intraday signals as provisional and records the final eligible snapshot just before Brisbane midnight on the first successful poll of the following day.
+
+The log preserves the decision, reason and price at the time of the call. A published Fill up or Watch alert reserves its slot even if the station catalogue changes. After seven days the worker checks the original price against each subsequent close. A rise of at least 10¢/L on any of those days counts as a hit, even if the price later falls. Missing closes leave the result incomplete. **Hits kept** divides Fill up hits by all hits across both tiers. Only completed weeks enter the percentages. The simulation, Queensland observations and historical backtest have separate scores.
 
 ## Reproduce the results
 
