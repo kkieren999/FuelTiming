@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { MapSite } from "../lib/board";
 import { initialPreferences } from "../lib/demo-preferences";
 import { stationCards } from "../lib/station-cards";
-import { layoutStations } from "../lib/station-viewport";
+import { layoutStations, type StationPin } from "../lib/station-viewport";
 
 function site(id: string, tenths: number | null = 1720, brand = "Liberty"): MapSite {
   return {
@@ -34,6 +34,33 @@ const rows = stationCards(
   "2026-12-23",
 );
 
+const crowded = stationCards(
+  [...rows, site("G", 1730), site("H", 1730), site("I", 1730), site("J", 1750)],
+  { ...initialPreferences, enabled: ["freedom"] },
+  "2026-12-23",
+);
+
+function checkLabels(pins: StationPin[], width: number, height: number) {
+  assert.deepEqual(
+    pins.map((p) => p.rank),
+    [1, 2, 3, null, null, null, null, null, null, null],
+  );
+  const labels = pins.filter((p) => !p.dot);
+  assert.equal(labels.length, 7);
+  for (const [index, { left, top, rank }] of labels.entries()) {
+    const w = rank ? 45 : 35,
+      h = rank ? 17 : 16;
+    assert.ok(left >= w && left <= width - w && top >= h && top <= height - 30 - h);
+    assert.ok(left + w <= width - 56 || top - h >= 156);
+    for (const previous of labels.slice(0, index)) {
+      assert.ok(
+        Math.abs(left - previous.left) >= w + (previous.rank ? 45 : 35) ||
+          Math.abs(top - previous.top) >= h + (previous.rank ? 17 : 16),
+      );
+    }
+  }
+}
+
 test("a pan ranks visible Wallet prices before decluttering and preserves ties", () => {
   const positions: Record<string, number> = { A: -1, B: 0, C: 200, D: 390, E: 391, F: 150 };
   const view = (offset: number) =>
@@ -58,42 +85,58 @@ test("a pan ranks visible Wallet prices before decluttering and preserves ties",
   );
 });
 
-test("co-located leaders fit at edges and clear the map controls and attribution", () => {
+test("all seven co-located prices fit at edges and clear the map controls and attribution", () => {
   for (const [width, height] of [
+    [294, 245],
     [285, 270],
     [390, 480],
   ]) {
     for (const x of [0, width / 2, width]) {
       for (const y of [0, height / 2, height]) {
-        const { pins } = layoutStations(rows, () => ({ x, y }), width, height);
-        assert.equal(pins.length, rows.length);
-        for (const [index, pin] of pins.slice(0, 3).entries()) {
-          const { left, top } = pin;
-          assert.deepEqual([pin.x, pin.y, pin.rank, pin.dot], [x, y, index + 1, false]);
-          assert.ok(left >= 45 && left <= width - 45 && top >= 17 && top <= height - 30 - 17);
-          assert.ok(left + 45 <= width - 56 || top - 17 >= 156);
-          for (const previous of pins.slice(0, index)) {
-            assert.ok(Math.abs(left - previous.left) >= 90 || Math.abs(top - previous.top) >= 34);
-          }
-        }
-        assert.ok(pins.slice(3).every((p) => p.dot && !p.rank));
+        const { pins } = layoutStations(crowded, () => ({ x, y }), width, height);
+        assert.deepEqual(
+          pins.map((p) => p.site),
+          crowded,
+        );
+        assert.ok(pins.every((p) => p.x === x && p.y === y));
+        checkLabels(pins, width, height);
       }
     }
   }
 });
 
-test("clear ordinary stations keep price labels while crowded stations keep their anchors", () => {
+test("crowding never lets an isolated but dearer station displace a cheaper Wallet price", () => {
   const { pins } = layoutStations(
-    rows,
-    (s) => (s.id === "D" ? { x: 280, y: 400 } : { x: 100, y: 125 }),
+    crowded,
+    (s) => (s.id === "J" ? { x: 320, y: 420 } : { x: 95, y: 87 }),
     390,
     480,
   );
   assert.deepEqual(
-    pins.map((p) => p.dot),
-    [false, false, false, false, true, true],
+    pins.filter((p) => !p.dot).map((p) => p.site.id),
+    ["A", "B", "C", "D", "E", "G", "H"],
   );
-  assert.deepEqual([pins[4].left, pins[4].top], [100, 125]);
+  assert.deepEqual(
+    pins.filter((p) => p.dot).map((p) => p.site.id),
+    ["I", "J", "F"],
+  );
+  assert.ok(pins.slice(7).every((p) => p.left === p.x && p.top === p.y));
+  const moved = layoutStations(
+    crowded,
+    (s) => (s.id === "A" ? { x: -1, y: 0 } : { x: 95, y: 87 }),
+    390,
+    480,
+  );
+  assert.deepEqual(
+    moved.pins.filter((p) => !p.dot).map((p) => p.site.id),
+    ["B", "C", "D", "E", "G", "H", "I"],
+  );
+});
+
+test("labels reflow when the first three divide a small viewport into narrow strips", () => {
+  const y: Record<string, number> = { A: 66, B: 132, C: 192 };
+  const { pins } = layoutStations(crowded, (s) => ({ x: 120, y: y[s.id] ?? 200 }), 294, 245);
+  checkLabels(pins, 294, 245);
 });
 
 test("a sparse, empty or unmeasured map never promotes unavailable prices", () => {

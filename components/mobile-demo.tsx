@@ -335,6 +335,15 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const active = { ...prefs, grade };
   const gradePicker = <GradePicker value={grade} change={changeGrade} />;
   const date = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
+  const footer = (
+    <div className="ft-foot">
+      <span>{board?.timing && <>Simulated day {board.timing.day + 1} · </>}Test prices only</span>
+      <button onClick={reload} disabled={busy} aria-label="Refresh prices">
+        <RefreshCw size={14} />
+        Refresh
+      </button>
+    </div>
+  );
   return (
     <div className="ft-app">
       <header className="ft-top">
@@ -382,6 +391,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} />}
             {tab === "stations" && (
               <Stations
+                footer={footer}
                 camera={stationCamera}
                 gradePicker={gradePicker}
                 board={board}
@@ -414,15 +424,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 setGeoKey={setGeoKey}
               />
             )}
-            <div className="ft-foot">
-              <span>
-                {board.timing && <>Simulated day {board.timing.day + 1} · </>}Test prices only
-              </span>
-              <button onClick={reload} disabled={busy} aria-label="Refresh prices">
-                <RefreshCw size={14} />
-                Refresh
-              </button>
-            </div>
+            {tab !== "stations" && footer}
           </>
         ) : body && body.state !== "ready" ? (
           <section className="ft-card ft-notice" role="status">
