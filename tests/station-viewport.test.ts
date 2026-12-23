@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { MapSite } from "../lib/board";
 import { initialPreferences } from "../lib/demo-preferences";
 import { stationCards } from "../lib/station-cards";
-import { layoutStations, type StationPin } from "../lib/station-viewport";
+import { layoutStations, previewPins, type StationPin } from "../lib/station-viewport";
 
 function site(id: string, tenths: number | null = 1720, brand = "Liberty"): MapSite {
   return {
@@ -82,6 +82,7 @@ test("a pan ranks visible Wallet prices before decluttering and preserves ties",
 
 test("the five cheapest labels plus a selection clear controls and attribution even at edges", () => {
   for (const [width, height] of [
+    [254, 160],
     [294, 245],
     [285, 270],
     [390, 480],
@@ -98,6 +99,40 @@ test("the five cheapest labels plus a selection clear controls and attribution e
       }
     }
   }
+});
+
+test("a compact map can fit all five labels and a tapped sixth station above attribution", () => {
+  const pins = layoutStations(crowded, () => ({ x: 127, y: 80 }), 254, 160, "I").pins;
+  checkLabels(pins, 254, 160, 6);
+  const labels = pins.filter((pin) => !pin.dot);
+  assert.deepEqual(
+    labels.map((pin) => pin.site.id),
+    ["A", "B", "C", "D", "E", "I"],
+  );
+  for (const [i, pin] of labels.entries()) {
+    assert.ok(pin.left >= 49 && pin.left + 45 + 6 <= 254 - 56);
+    assert.ok(pin.top >= 22 && pin.top + 18 <= 160 - 34);
+    for (const other of labels.slice(0, i)) {
+      assert.ok(Math.abs(pin.left - other.left) >= 96 || Math.abs(pin.top - other.top) >= 42);
+    }
+  }
+});
+
+test("the fixed preview puts the selection first, then the next cheapest unique stations", () => {
+  const pins = layoutStations(crowded, () => ({ x: 100, y: 90 }), 254, 160).pins;
+  const original = structuredClone(pins);
+  const ids = (id?: string) => previewPins(pins, id).map((pin) => pin.site.id);
+  assert.deepEqual(ids(), ["A", "B", "C"]);
+  assert.deepEqual(ids("A"), ["A", "B", "C"]);
+  assert.deepEqual(ids("B"), ["B", "A", "C"]);
+  assert.deepEqual(ids("C"), ["C", "A", "B"]);
+  assert.deepEqual(ids("J"), ["J", "A", "B"]);
+  assert.deepEqual(ids("F"), ["F", "A", "B"]);
+  assert.deepEqual(ids("offscreen"), ["A", "B", "C"]);
+  assert.deepEqual(previewPins(pins.slice(0, 2), "B"), [pins[1], pins[0]]);
+  assert.deepEqual(previewPins(pins.slice(0, 1), "A"), [pins[0]]);
+  assert.deepEqual(previewPins([], "J"), []);
+  assert.deepEqual(pins, original);
 });
 
 test("crowding never lets an isolated but dearer station displace a cheaper Wallet price", () => {

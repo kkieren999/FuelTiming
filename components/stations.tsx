@@ -29,7 +29,7 @@ import {
   stationInitials,
   type StationCardData,
 } from "../lib/station-cards";
-import { layoutStations } from "../lib/station-viewport";
+import { layoutStations, previewPins } from "../lib/station-viewport";
 import { StationSheet } from "./station-sheet";
 import { DiscountOptions } from "./demo-settings";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -84,7 +84,6 @@ type MapProps = Pick<StationProps, "geoKey" | "camera"> & {
   filter: string;
   pinnedId?: string;
   onPin: (id: string | undefined) => void;
-  sheetOpen: boolean;
   onFailure: () => void;
   children: (viewport: Viewport | undefined, recenter: () => void) => React.ReactNode;
 };
@@ -99,9 +98,6 @@ function PricePins({
   pins: Viewport["pins"];
   map: StreetMap;
 }) {
-  function toggle(id: string) {
-    onPin(id === pinnedId ? undefined : id);
-  }
   return createPortal(
     <>
       <svg className="st-stems" width="100%" height="100%" aria-hidden>
@@ -116,7 +112,7 @@ function PricePins({
                   cx={x}
                   cy={y}
                   r={11}
-                  onClick={() => toggle(site.id)}
+                  onClick={() => onPin(site.id)}
                 />
               </g>
             ),
@@ -133,7 +129,7 @@ function PricePins({
             .filter(Boolean)
             .join(", ")}
           style={{ left, top }}
-          onClick={() => toggle(site.id)}
+          onClick={() => onPin(site.id)}
         >
           <span>
             {!dot && (
@@ -159,7 +155,6 @@ function StationMap({
   onPin,
   geoKey,
   pinnedId,
-  sheetOpen,
   onFailure,
   children,
 }: MapProps) {
@@ -169,6 +164,7 @@ function StationMap({
   const [viewport, setViewport] = useState<Viewport>();
   const [loaded, setLoaded] = useState(false);
   const lastFilter = useRef<string | null>(null);
+  const lastSize = useRef({ width: 0, height: 0 });
 
   useEffect(() => {
     let disposed = false;
@@ -231,16 +227,25 @@ function StationMap({
         clientHeight,
         pinnedId,
       );
-      setViewport(next);
-      // A pin preview belongs to this view. Panning away returns to the cheapest card.
+      const shrinking =
+        clientHeight < lastSize.current.height || clientWidth < lastSize.current.width;
+      lastSize.current = { width: clientWidth, height: clientHeight };
       if (
         pinnedId &&
         clientWidth &&
         clientHeight &&
         !next.pins.some(({ site }) => site.id === pinnedId)
       ) {
+        // Restoring the cards can cover a pin picked at the edge of the larger map.
+        // Keep that pick in view, but let a deliberate pan clear the preview.
+        const pick = shrinking && sites.find((site) => site.id === pinnedId);
+        if (pick) {
+          map.easeTo({ center: point(pick), duration: 0 });
+          return;
+        }
         onPin(undefined);
       }
+      setViewport(next);
     };
     const remember = () => {
       camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), filter };
@@ -266,10 +271,9 @@ function StationMap({
     if (map) positionMap(map, sites, selected, !!filter);
   };
   return (
-    <div className="st-stage">
+    <>
       <div
         className="st-map"
-        inert={sheetOpen}
         role="group"
         aria-label="Brisbane fuel stations"
         onClick={(event) => {
@@ -301,7 +305,7 @@ function StationMap({
         </div>
       </div>
       {children(viewport, recenter)}
-    </div>
+    </>
   );
 }
 
@@ -337,50 +341,22 @@ function Brand({
   );
 }
 
-type CardProps = Pick<StationProps, "board" | "prefs" | "makePrimary"> & {
+type CardProps = {
   site: StationCardData;
-  expanded: boolean;
   rank?: number;
+  primary: boolean;
   onOpen: (id: string) => void;
-  inactive: boolean;
-  featured: boolean;
 };
 
-const StationCard = memo(function StationCard({
-  site,
-  board,
-  prefs,
-  makePrimary,
-  expanded,
-  rank,
-  onOpen,
-  inactive,
-  featured,
-}: CardProps) {
-  const primary = prefs.primary === site.id;
+const StationCard = memo(function StationCard({ site, primary, rank, onOpen }: CardProps) {
   const { deal, fromPrimary } = site;
   const { name, location } = stationTitle(site);
-  const signal = board.timing?.current;
-  const action = signal?.siteId === site.id ? signal.action : undefined;
-  const Trend =
-    action === "Fill up"
-      ? TrendingUp
-      : action === "Watch"
-        ? Eye
-        : action === "Wait"
-          ? TrendingDown
-          : Clock3;
-  const instruction = deal?.isLock
-    ? "Use your active Fuel Lock in the 7-Eleven app."
-    : deal?.offer === "Origin + Woolworths"
-      ? "Use your Origin offer and eligible Woolworths fuel voucher."
-      : offers.find((item) => item.name === deal?.offer)?.description;
   return (
-    <article className="st-card" inert={inactive} data-rank={rank} id={"station-" + site.id}>
+    <article className="st-card" data-rank={rank} id={"station-" + site.id}>
       <button
         type="button"
         className="st-row"
-        aria-expanded={expanded}
+        aria-haspopup="dialog"
         onClick={() => onOpen(site.id)}
         aria-label={[
           rank && "Rank " + rank,
@@ -388,7 +364,6 @@ const StationCard = memo(function StationCard({
           cardPrice(site),
           deal?.offer && deal.offer + " minus " + deal.discount + " cents per litre",
           primary && "Primary station",
-          featured && deal && prefs.litres + " litre fill " + money(deal.total),
         ]
           .filter(Boolean)
           .join(", ")}
@@ -423,208 +398,207 @@ const StationCard = memo(function StationCard({
             </span>
           )}
         </span>
-        {featured && !expanded && deal && (
-          <span className="st-fill">
-            <span>
-              {prefs.litres} L fill <strong>{money(deal.total)}</strong>
-            </span>
-            {deal.offer && <b>Save {money(cost(deal.discount, prefs.litres))}</b>}
-            <ChevronDown size={16} aria-hidden />
-          </span>
-        )}
       </button>
-      {expanded && (
-        <div className="st-detail">
-          <p>{site.address}</p>
-          {deal && (
-            <div className="st-cost">
-              <span>
-                {prefs.litres} L fill<strong>{money(deal.total)}</strong>
-              </span>
-              {deal.offer && (
-                <span>
-                  You save<strong>{money(cost(deal.discount, prefs.litres))}</strong>
-                </span>
-              )}
-            </div>
-          )}
-          {deal?.offer && (
-            <p className="st-redeem">
-              <b>
-                {deal.offer} · {deal.discount}¢/L off
-              </b>
-              {instruction}
-            </p>
-          )}
-          {action && deal && (
-            <p className="st-outlook" data-action={action}>
-              <Trend size={15} />
-              {action === "Fill up" ? "Fill up soon" : action} · 7-day outlook
-            </p>
-          )}
-          <button
-            type="button"
-            className="st-primary"
-            disabled={primary}
-            onClick={() => makePrimary(site.id)}
-          >
-            {primary ? <Check size={17} /> : <LayoutDashboard size={16} />}
-            {primary ? "Primary station" : "Use on dashboard"}
-          </button>
-        </div>
-      )}
     </article>
   );
 });
 
-function MyDiscounts({
-  prefs,
-  date,
-  update,
-  openWallet,
-  onShow,
-}: Pick<StationProps, "prefs" | "date" | "update" | "openWallet"> & { onShow?: () => void }) {
-  const lockActive = isLockActive(prefs.lock, prefs.grade, date);
+function StationDialog({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: React.ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
   return (
-    <details
-      className="st-discounts"
-      onToggle={(e) => {
-        if (e.currentTarget.open) onShow?.();
+    <dialog
+      className="st-dialog"
+      ref={dialog}
+      aria-labelledby="st-dialog-title"
+      onClose={close}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
       }}
     >
-      <summary>
-        My discounts
-        <span>{prefs.enabled.length + Number(lockActive)}</span>
-        <ChevronDown size={15} aria-hidden />
-      </summary>
-      <div>
-        <p>Only enable offers you can use. Check that the station accepts your offer.</p>
-        <DiscountOptions prefs={prefs} update={update} compact />
-        <button type="button" onClick={openWallet}>
-          {lockActive && prefs.lock
-            ? "Fuel Lock · " + prefs.lock.price.toFixed(1) + "¢/L"
-            : "Manage Fuel Lock in Wallet"}
-        </button>
+      <div className="st-dialog-inner">
+        <div className="st-dialog-head">
+          <h2 id="st-dialog-title">{title}</h2>
+          <button
+            type="button"
+            className="st-close-detail"
+            aria-label="Close"
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={19} />
+          </button>
+        </div>
+        {children}
       </div>
-    </details>
+    </dialog>
   );
 }
 
-const pageSize = 15;
+function StationDetails({
+  board,
+  prefs,
+  makePrimary,
+  site,
+}: Pick<StationProps, "board" | "prefs" | "makePrimary"> & { site: StationCardData }) {
+  const primary = prefs.primary === site.id;
+  const { deal } = site;
+  const signal = board.timing?.current;
+  const action = signal?.siteId === site.id ? signal.action : undefined;
+  const Trend =
+    action === "Fill up"
+      ? TrendingUp
+      : action === "Watch"
+        ? Eye
+        : action === "Wait"
+          ? TrendingDown
+          : Clock3;
+  const instruction = deal?.isLock
+    ? "Use your active Fuel Lock in the 7-Eleven app."
+    : deal?.offer === "Origin + Woolworths"
+      ? "Use your Origin offer and eligible Woolworths fuel voucher."
+      : offers.find((item) => item.name === deal?.offer)?.description;
+  return (
+    <div className="st-detail">
+      <div className="st-detail-place">
+        <Brand site={site} />
+        <div>
+          <strong>
+            {cardPrice(site)}
+            {deal && "/L"}
+          </strong>
+          <p>{site.address}</p>
+        </div>
+      </div>
+      {deal && (
+        <div className="st-cost">
+          <span>
+            {prefs.litres} L fill<strong>{money(deal.total)}</strong>
+          </span>
+          {deal.offer && (
+            <span>
+              You save<strong>{money(cost(deal.discount, prefs.litres))}</strong>
+            </span>
+          )}
+        </div>
+      )}
+      {deal?.offer && (
+        <p className="st-redeem">
+          <b>
+            {deal.offer} · {deal.discount}¢/L off
+          </b>
+          {instruction}
+        </p>
+      )}
+      {action && deal && (
+        <p className="st-outlook" data-action={action}>
+          <Trend size={15} />
+          {action === "Fill up" ? "Fill up soon" : action} · 7-day outlook
+        </p>
+      )}
+      <button
+        type="button"
+        className="st-primary"
+        disabled={primary}
+        onClick={() => makePrimary(site.id)}
+      >
+        {primary ? <Check size={17} /> : <LayoutDashboard size={16} />}
+        {primary ? "Primary station" : "Use on dashboard"}
+      </button>
+    </div>
+  );
+}
 
 export function Stations(props: StationProps) {
   const { board, prefs, choose, geoKey, date, focusStation, query, setQuery } = props;
-  // A map preview is separate from opening details or changing the dashboard station.
   const [pinnedId, setPinnedId] = useState<string>();
-  const [expanded, setExpanded] = useState(focusStation);
-  const [sheetOpen, setSheetOpen] = useState(!!focusStation);
+  const [detailId, setDetailId] = useState(focusStation);
+  const [hidden, setHidden] = useState(false);
+  const [discountsOpen, setDiscountsOpen] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [limit, setLimit] = useState(pageSize);
   const onFailure = useCallback(() => {
     setPinnedId(undefined);
+    setHidden(false);
     setFailed(true);
   }, []);
-  const showSheet = useCallback((open: boolean) => {
-    setSheetOpen(open);
-    if (!open) setExpanded(undefined);
-  }, []);
+  const pin = useCallback(
+    (id?: string) => {
+      setPinnedId((current) => (!hidden && current === id ? undefined : id));
+      if (id) setHidden(false);
+    },
+    [hidden],
+  );
   const sites = useMemo(
     () => stationCards(board.sites ?? [], prefs, date, query),
     [board.sites, prefs, date, query],
   );
   const selected = sites.find((s) => s.id === board.selected?.id);
+  const detail = sites.find((s) => s.id === detailId);
+  const lockActive = isLockActive(prefs.lock, prefs.grade, date);
   function search(value: string) {
     setQuery(value);
     setPinnedId(undefined);
-    showSheet(false);
-    setLimit(pageSize);
+    setHidden(false);
   }
   function inspect(id: string) {
-    setExpanded(id);
-    if (!failed) showSheet(true);
+    setDetailId(id);
     choose(id);
   }
-  function toggleCard(id: string) {
-    if (expanded === id) setExpanded(undefined);
-    else inspect(id);
-  }
-  function renderCard(site: StationCardData, rank?: number, featured = false) {
-    return (
-      <StationCard
-        key={site.id}
-        board={board}
-        prefs={prefs}
-        makePrimary={props.makePrimary}
-        rank={rank}
-        site={site}
-        featured={featured}
-        inactive={!failed && !sheetOpen && !featured}
-        expanded={expanded === site.id}
-        onOpen={toggleCard}
-      />
-    );
-  }
-  const notes = (
-    <>
-      <p className="st-notice">
-        Prices in ¢/L include enabled offers where applicable. Check eligibility at the station.
-        Distances are straight lines from your primary station.
-      </p>
-      {props.footer}
-    </>
-  );
-  function results(view: Viewport | undefined, recenter: () => void) {
-    const pins = view?.pins ?? [];
-    const pinned = pinnedId ? pins.find(({ site }) => site.id === pinnedId) : undefined;
-    // Promote the card only. Its real price rank and the map's five best prices stay intact.
-    const cards = pinned ? [pinned, ...pins.filter((pin) => pin !== pinned)] : pins;
+  function results(view?: Viewport, recenter?: () => void) {
+    const preview = previewPins(view?.pins ?? [], pinnedId);
+    const hasPick = pinnedId && preview[0]?.site.id === pinnedId;
+    const cards = failed ? sites.slice(0, 3).map((site) => ({ site, rank: null })) : preview;
     return (
       <StationSheet
-        open={sheetOpen}
-        setOpen={showSheet}
-        expandedId={expanded}
-        clearSelection={
-          pinned
-            ? () => {
-                setPinnedId(undefined);
-                setExpanded(undefined);
-              }
-            : undefined
+        hidden={hidden}
+        setHidden={setHidden}
+        heading={failed ? "Lowest prices" : "Cheapest in view"}
+        clearSelection={hasPick ? () => pin(undefined) : undefined}
+        discounts={
+          <button
+            type="button"
+            className="st-discounts"
+            aria-haspopup="dialog"
+            onClick={() => setDiscountsOpen(true)}
+          >
+            My discounts
+            <span>{prefs.enabled.length + Number(lockActive)}</span>
+            <ChevronDown size={14} aria-hidden />
+          </button>
         }
-        count={cards.length}
-        discounts={<MyDiscounts {...props} onShow={() => showSheet(true)} />}
       >
-        {view &&
-          (cards.length ? (
-            <section
-              className="st-list"
-              aria-label={
-                pinned
-                  ? "Selected station followed by stations in price order"
-                  : "Stations sorted by price, lowest first"
-              }
-            >
-              {cards.map(({ site, rank }, index) =>
-                renderCard(site, rank ?? undefined, index === 0),
-              )}
-            </section>
-          ) : (
-            <div className="st-empty" role="status">
-              <p>No matching stations in view.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  showSheet(false);
-                  recenter();
-                }}
-              >
-                Return to stations
-              </button>
-            </div>
-          ))}
-        <div inert={!sheetOpen} className="st-sheet-notes">
-          {notes}
-        </div>
+        {cards.length ? (
+          <section
+            className="st-list"
+            aria-label={hasPick ? "Selected station and nearby prices" : "Lowest prices"}
+          >
+            {cards.map(({ site, rank }) => (
+              <StationCard
+                key={site.id}
+                site={site}
+                primary={prefs.primary === site.id}
+                rank={rank ?? undefined}
+                onOpen={inspect}
+              />
+            ))}
+          </section>
+        ) : view ? (
+          <div className="st-empty" role="status">
+            <p>No matching stations in view.</p>
+            <button type="button" onClick={recenter}>
+              Return to stations
+            </button>
+          </div>
+        ) : null}
       </StationSheet>
     );
   }
@@ -662,46 +636,63 @@ export function Stations(props: StationProps) {
             Show all stations
           </button>
         </div>
-      ) : failed ? (
-        <>
-          <div className="st-empty">
-            <p className="st-notice" role="status">
-              Map unavailable. {geoKey && "Check your Geoapify key in Settings. "}Showing all
-              matching stations.
-            </p>
-            <button type="button" onClick={() => setFailed(false)}>
-              Retry map
-            </button>
-          </div>
-          <div className="st-results-head">
-            <h1>All matches</h1>
-            <MyDiscounts {...props} />
-          </div>
-          <section className="st-list" aria-label="All matching stations">
-            {sites.slice(0, limit).map((site) => renderCard(site))}
-            {sites.length > limit && (
-              <button type="button" className="st-more" onClick={() => setLimit(limit + pageSize)}>
-                Show more ({sites.length - limit} remaining)
-              </button>
-            )}
-          </section>
-          {notes}
-        </>
       ) : (
-        <StationMap
-          key={geoKey ? "geo" : "open"}
-          camera={props.camera}
-          sites={sites}
-          filter={query.trim()}
-          selected={selected}
-          pinnedId={pinnedId}
-          sheetOpen={sheetOpen}
-          onPin={setPinnedId}
-          geoKey={geoKey}
-          onFailure={onFailure}
-        >
-          {results}
-        </StationMap>
+        <div className="st-stage" data-hidden={hidden}>
+          {failed ? (
+            <>
+              <div className="st-empty st-map-failure">
+                <p role="status">
+                  Map unavailable. {geoKey && "Check your Geoapify key in Settings. "}Showing the
+                  lowest matching prices.
+                </p>
+                <button type="button" onClick={() => setFailed(false)}>
+                  Retry map
+                </button>
+              </div>
+              {results()}
+            </>
+          ) : (
+            <StationMap
+              key={geoKey ? "geo" : "open"}
+              camera={props.camera}
+              sites={sites}
+              filter={query.trim()}
+              selected={selected}
+              pinnedId={pinnedId}
+              onPin={pin}
+              geoKey={geoKey}
+              onFailure={onFailure}
+            >
+              {results}
+            </StationMap>
+          )}
+        </div>
+      )}
+      {detail && (
+        <StationDialog title={detail.name} close={() => setDetailId(undefined)}>
+          <StationDetails
+            site={detail}
+            board={board}
+            prefs={prefs}
+            makePrimary={props.makePrimary}
+          />
+        </StationDialog>
+      )}
+      {discountsOpen && (
+        <StationDialog title="My discounts" close={() => setDiscountsOpen(false)}>
+          <div className="st-offers">
+            <p>Check offer eligibility at the station. Distances are from your primary station.</p>
+            <div className="st-offer-grid">
+              <DiscountOptions prefs={prefs} update={props.update} compact />
+            </div>
+            <button type="button" className="st-wallet" onClick={props.openWallet}>
+              {lockActive && prefs.lock
+                ? "Fuel Lock · " + prefs.lock.price.toFixed(1) + "¢/L"
+                : "Manage Fuel Lock in Wallet"}
+            </button>
+            {props.footer}
+          </div>
+        </StationDialog>
       )}
     </div>
   );

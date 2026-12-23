@@ -12,8 +12,18 @@ export type StationPin = Point & {
 type Box = { x1: number; x2: number; y1: number; y2: number };
 const gap = 6;
 const priceLimit = 5;
+const previewLimit = 3;
 const w = 45,
   h = 18; // Half the CSS size of a logo and price label.
+
+/** Put a visible selection first without reordering the map or changing price ranks. */
+export function previewPins(pins: StationPin[], pinnedId?: string): StationPin[] {
+  const preview = pins.slice(0, previewLimit);
+  if (!pinnedId) return preview;
+  const selected = pins.find((pin) => pin.site.id === pinnedId);
+  if (!selected) return preview;
+  return [selected, ...preview.filter((pin) => pin !== selected)].slice(0, previewLimit);
+}
 
 // Try the natural position first, then the closest free obstacle edge.
 function labelPosition(pin: StationPin, blocked: Box[], width: number, height: number) {
@@ -63,8 +73,8 @@ function labelPosition(pin: StationPin, blocked: Box[], width: number, height: n
 }
 
 // On small maps early labels can split the space into unusable slivers.
-// Reflow into evenly spaced slots. At 294×245 there are
-// two full columns of five left of the controls, plus a slot below them.
+// At 254×160 two columns of three labels still fit to the left of the
+// controls, above the attribution strip, including the optional selected dot.
 function reflow(labels: StationPin[], width: number, height: number) {
   const slots: { left: number; top: number }[] = [];
   for (let top = height - 34 - h; top >= 4 + h; top -= 2 * h + gap) {
