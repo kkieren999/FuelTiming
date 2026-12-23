@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChartNoAxesCombined,
   Check,
@@ -29,7 +29,7 @@ import type { Grade } from "../lib/types";
 import { PushAlerts } from "./push-alerts";
 import { TimingPanel } from "./timing";
 import { usePrices } from "./use-prices";
-import { Stations } from "./stations";
+import { Stations, type StationCamera } from "./stations";
 import { Cycle } from "./cycle";
 import { DemoSettings, DemoWallet } from "./demo-settings";
 import "./mobile-demo.css";
@@ -246,6 +246,8 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [filters, setFilters] = useState<Filters | null>(null);
   const [search, setSearch] = useState("");
+  // A grade change reloads the board. Keep the same map area for comparison.
+  const stationCamera = useRef<StationCamera | null>(null);
   const [focusStation, setFocusStation] = useState<string>();
   const [geoKey, setGeoKey] = useState("");
   const [storageFailed, setStorageFailed] = useState(false);
@@ -299,6 +301,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     setFilters((current) => current && { ...current, grade });
   }
   function go(next: Tab, id?: string, suburb = "") {
+    stationCamera.current = null;
     setSearch(
       next === "stations" && id ? (board?.sites?.find((s) => s.id === id)?.name ?? "") : suburb,
     );
@@ -351,7 +354,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         </div>
       </header>
       <main className="ft-content" aria-busy={busy}>
-        {tab !== "dashboard" && (
+        {tab !== "dashboard" && (tab !== "stations" || !board) && (
           <div className="ft-heading">
             <div>
               <h1>{tabs.find(([id]) => id === tab)?.[1]}</h1>
@@ -379,6 +382,8 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} />}
             {tab === "stations" && (
               <Stations
+                camera={stationCamera}
+                gradePicker={gradePicker}
                 board={board}
                 prefs={active}
                 date={date}

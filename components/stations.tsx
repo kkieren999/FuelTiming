@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Check,
   Clock3,
@@ -6,13 +7,10 @@ import {
   Fuel,
   ChevronDown,
   LayoutDashboard,
-  List,
   LocateFixed,
-  Map as MapIcon,
   Minus,
   Plus,
   Search,
-  Tag,
   X,
   TrendingDown,
   TrendingUp,
@@ -30,11 +28,14 @@ import {
   stationTitle,
   type StationCardData,
 } from "../lib/station-cards";
+import { layoutStations } from "../lib/station-viewport";
 import { DiscountOptions } from "./demo-settings";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./stations.css";
 
+export type StationCamera = { center: [number, number]; zoom: number; filter: string };
 type StationProps = {
+  camera: React.RefObject<StationCamera | null>;
   board: Board;
   prefs: Preferences;
   date: string;
@@ -44,30 +45,13 @@ type StationProps = {
   choose: (id: string) => void;
   makePrimary: (id: string) => void;
   geoKey: string;
+  gradePicker: React.ReactNode;
   query: string;
   setQuery: (value: string) => void;
 };
-type Pin = { site: StationCardData; x: number; y: number; dot: boolean };
+type Viewport = ReturnType<typeof layoutStations>;
 
 const point = (site: MapSite): [number, number] => [site.lng, site.lat];
-// Prioritise the selected pin, then the cheapest available offers.
-function placePins(map: StreetMap, ordered: StationCardData[]) {
-  const { clientWidth: w, clientHeight: h } = map.getContainer();
-  const pins: Pin[] = [];
-  for (const site of ordered) {
-    const { x, y } = map.project(point(site));
-    if (x < 7 || x > w - 7 || y < 7 || y > h - 30) continue;
-    if (x > w - 59 && y < 158) continue;
-    const dot =
-      x < 41 ||
-      x > w - 41 ||
-      y < 46 ||
-      (x > w - 98 && y < 195) ||
-      pins.some((p) => !p.dot && Math.abs(x - p.x) < 82 && Math.abs(y - p.y) < 48);
-    pins.push({ site, x, y, dot });
-  }
-  return pins;
-}
 
 function positionMap(
   map: StreetMap,
@@ -91,18 +75,85 @@ function positionMap(
   );
 }
 
-type MapProps = Pick<StationProps, "geoKey" | "choose"> & {
+type MapProps = Pick<StationProps, "geoKey" | "choose" | "camera"> & {
   sites: StationCardData[];
   selected?: StationCardData;
   filter: string;
+  expanded?: string;
   onFailure: () => void;
+  children: (viewport: Viewport | undefined, recenter: () => void) => React.ReactNode;
 };
 
-function StationMap({ sites, selected, filter, choose, geoKey, onFailure }: MapProps) {
+// Keep pins inside the gesture target so dragging over a label still pans the map.
+function PricePins({
+  pins,
+  map,
+  expanded,
+  choose,
+}: Pick<MapProps, "expanded" | "choose"> & {
+  pins: Viewport["pins"];
+  map: StreetMap;
+}) {
+  return createPortal(
+    <>
+      <svg className="st-stems" width="100%" height="100%" aria-hidden>
+        {pins.map(
+          ({ site, x, y, left, top, dot, rank }) =>
+            !dot && (
+              <g key={site.id} data-rank={rank}>
+                <line x1={x} y1={y} x2={left} y2={top} />
+                <circle cx={x} cy={y} r={rank ? 4 : 3} />
+              </g>
+            ),
+        )}
+      </svg>
+      {pins.map(({ site, left, top, dot, rank }) => (
+        <button
+          key={site.id}
+          type="button"
+          className={dot ? "st-pin st-dot" : "st-pin"}
+          data-rank={rank}
+          aria-pressed={site.id === expanded}
+          aria-label={[rank && "Rank " + rank, site.name, cardPrice(site), site.deal?.offer]
+            .filter(Boolean)
+            .join(", ")}
+          style={{ left, top }}
+          onClick={() => {
+            if (dot)
+              map.easeTo({
+                center: point(site),
+                zoom: Math.min(18, map.getZoom() + 1),
+                duration: 300,
+              });
+            choose(site.id);
+          }}
+        >
+          <span>
+            {rank && <b>{rank}</b>}
+            {!dot && cardPrice(site)}
+          </span>
+        </button>
+      ))}
+    </>,
+    map.getCanvasContainer(),
+  );
+}
+
+function StationMap({
+  camera,
+  sites,
+  selected,
+  filter,
+  choose,
+  geoKey,
+  expanded,
+  onFailure,
+  children,
+}: MapProps) {
   const host = useRef<HTMLDivElement>(null);
   const initial = useRef(selected ?? sites[0]);
   const [map, setMap] = useState<StreetMap>();
-  const [pins, setPins] = useState<Pin[]>([]);
+  const [viewport, setViewport] = useState<Viewport>();
   const [loaded, setLoaded] = useState(false);
   const lastFilter = useRef<string | null>(null);
 
@@ -116,10 +167,12 @@ function StationMap({ sites, selected, filter, choose, geoKey, onFailure }: MapP
     async function open() {
       const { default: maplibre } = await import("maplibre-gl");
       if (disposed || !host.current) return;
+      const saved = camera.current;
+      lastFilter.current = saved?.filter ?? null;
       instance = new maplibre.Map({
         container: host.current,
-        center: point(initial.current),
-        zoom: 11.45,
+        center: saved?.center ?? point(initial.current),
+        zoom: saved?.zoom ?? 11.45,
         minZoom: 8,
         maxZoom: 18,
         dragRotate: false,
@@ -152,84 +205,69 @@ function StationMap({ sites, selected, filter, choose, geoKey, onFailure }: MapP
       window.clearTimeout(deadline);
       instance?.remove();
     };
-  }, [geoKey, onFailure]);
+  }, [camera, geoKey, onFailure]);
 
   useEffect(() => {
-    if (!map) return;
-    const ordered = selected ? [selected, ...sites.filter((s) => s.id !== selected.id)] : sites;
-    const redraw = () => setPins(placePins(map, ordered));
+    if (!map || !loaded) return;
+    const redraw = () => {
+      const { clientWidth, clientHeight } = map.getContainer();
+      setViewport(
+        layoutStations(sites, (site) => map.project(point(site)), clientWidth, clientHeight),
+      );
+    };
+    const remember = () => {
+      camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), filter };
+      redraw();
+    };
+    // A price refresh, discount or pin selection must not move the camera.
     if (lastFilter.current !== filter) {
       positionMap(map, sites, selected, !!filter);
       lastFilter.current = filter;
     }
     map.on("move", redraw);
+    map.on("moveend", remember);
     map.on("resize", redraw);
     redraw();
     return () => {
       map.off("move", redraw);
+      map.off("moveend", remember);
       map.off("resize", redraw);
     };
-  }, [map, filter, selected, sites]);
+  }, [map, loaded, filter, selected, sites, camera]);
 
+  const recenter = () => {
+    if (map) positionMap(map, sites, selected, !!filter);
+  };
   return (
-    <div className="st-map" role="group" aria-label="Brisbane fuel stations">
-      <div className="st-map-host" ref={host} />
-      {pins.map(({ site, x, y, dot }) => {
-        const active = site.id === selected?.id;
-        return (
-          <button
-            key={site.id}
-            type="button"
-            className={dot ? "st-pin st-dot" : "st-pin"}
-            aria-pressed={active}
-            aria-label={[site.name, cardPrice(site), site.deal?.offer].filter(Boolean).join(", ")}
-            style={{ left: x, top: y }}
-            onClick={() => {
-              if (dot && map)
-                map.easeTo({
-                  center: point(site),
-                  zoom: Math.min(18, map.getZoom() + 1),
-                  duration: 300,
-                });
-              choose(site.id);
-            }}
-          >
-            <span>
-              {!dot && (
-                <>
-                  {site.deal?.offer && <Tag size={12} aria-hidden />}
-                  {site.deal ? cardPrice(site) : "—"}
-                </>
-              )}
-            </span>
+    <>
+      <div className="st-map" role="group" aria-label="Brisbane fuel stations">
+        <div className="st-map-host" ref={host} />
+        {map && viewport && (
+          <PricePins pins={viewport.pins} map={map} expanded={expanded} choose={choose} />
+        )}
+        {!loaded && (
+          <span className="st-loader" role="status">
+            Loading street map…
+          </span>
+        )}
+        <div className="st-map-tools">
+          <button type="button" aria-label="Zoom in" onClick={() => map?.zoomIn()}>
+            <Plus size={19} />
           </button>
-        );
-      })}
-      {!loaded && (
-        <span className="st-loader" role="status">
-          Loading street map…
-        </span>
-      )}
-      <div className="st-map-tools">
-        <button type="button" aria-label="Zoom in" onClick={() => map?.zoomIn()}>
-          <Plus size={19} />
-        </button>
-        <button type="button" aria-label="Zoom out" onClick={() => map?.zoomOut()}>
-          <Minus size={19} />
-        </button>
-        <button
-          type="button"
-          aria-label="Recenter map"
-          onClick={() => map && positionMap(map, sites, selected, !selected)}
-        >
-          <LocateFixed size={18} />
-        </button>
+          <button type="button" aria-label="Zoom out" onClick={() => map?.zoomOut()}>
+            <Minus size={19} />
+          </button>
+          <button type="button" aria-label="Recenter map" onClick={recenter}>
+            <LocateFixed size={18} />
+          </button>
+        </div>
       </div>
-    </div>
+      {children(viewport, recenter)}
+    </>
   );
 }
 
-function Brand({ site }: { site: StationCardData }) {
+function Brand({ site, rank }: { site: StationCardData; rank?: number }) {
   const src = brandLogo(site);
   const [failed, setFailed] = useState(false);
   return (
@@ -239,6 +277,7 @@ function Brand({ site }: { site: StationCardData }) {
       ) : (
         <Fuel size={22} />
       )}
+      {rank && <b>{rank}</b>}
     </span>
   );
 }
@@ -246,10 +285,11 @@ function Brand({ site }: { site: StationCardData }) {
 type CardProps = Pick<StationProps, "board" | "prefs" | "makePrimary"> & {
   site: StationCardData;
   expanded: boolean;
-  onOpen?: () => void;
+  rank?: number;
+  onOpen: () => void;
 };
 
-function StationCard({ site, board, prefs, makePrimary, expanded, onOpen }: CardProps) {
+function StationCard({ site, board, prefs, makePrimary, expanded, rank, onOpen }: CardProps) {
   const primary = prefs.primary === site.id;
   const { deal, fromPrimary } = site;
   const { name, location } = stationTitle(site);
@@ -268,62 +308,64 @@ function StationCard({ site, board, prefs, makePrimary, expanded, onOpen }: Card
     : deal?.offer === "Origin + Woolworths"
       ? "Use your Origin offer and eligible Woolworths fuel voucher."
       : offers.find((item) => item.name === deal?.offer)?.description;
-  const summary = (
-    <>
-      <Brand site={site} />
-      <span className="st-identity">
-        <strong>{name}</strong>
-        <small>
-          {location}
-          {primary
-            ? " · Primary"
-            : fromPrimary != null && (
-                <>
-                  {" "}
-                  · <span>{fromPrimary.toFixed(1)} km</span>
-                </>
-              )}
-        </small>
-      </span>
-      <span className="st-quote">
-        {deal ? (
-          <strong>
-            {deal.price.toFixed(1)}
-            <span>¢</span>
-          </strong>
-        ) : (
-          <small>{cardPrice(site)}</small>
-        )}
-        {deal?.offer && (
-          <span className="st-offer">
-            {offerName(deal.offer)} <b>−{deal.discount}¢</b>
+  return (
+    <article className="st-card" data-rank={rank} id={"station-" + site.id}>
+      <button
+        type="button"
+        className="st-row"
+        aria-expanded={expanded}
+        onClick={onOpen}
+        aria-label={[
+          rank && "Rank " + rank,
+          site.name,
+          cardPrice(site),
+          deal?.offer && deal.offer + " minus " + deal.discount + " cents per litre",
+          primary && "Primary station",
+          rank === 1 && deal && prefs.litres + " litre fill " + money(deal.total),
+        ]
+          .filter(Boolean)
+          .join(", ")}
+      >
+        <Brand site={site} rank={rank} />
+        <span className="st-identity">
+          <strong>{name}</strong>
+          <small>
+            {location}
+            {primary
+              ? " · Primary"
+              : fromPrimary != null && (
+                  <>
+                    {" "}
+                    · <span>{fromPrimary.toFixed(1)} km</span>
+                  </>
+                )}
+          </small>
+        </span>
+        <span className="st-quote">
+          {deal ? (
+            <strong>
+              {deal.price.toFixed(1)}
+              <span>¢</span>
+            </strong>
+          ) : (
+            <small>{cardPrice(site)}</small>
+          )}
+          {deal?.offer && (
+            <span className="st-offer">
+              {offerName(deal.offer)} <b>−{deal.discount}¢</b>
+            </span>
+          )}
+        </span>
+        {rank === 1 && !expanded && deal && (
+          <span className="st-fill">
+            <span>
+              {prefs.litres} L fill <strong>{money(deal.total)}</strong>
+            </span>
+            {deal.offer && <b>Save {money(cost(deal.discount, prefs.litres))}</b>}
+            <ChevronDown size={16} aria-hidden />
           </span>
         )}
-      </span>
-    </>
-  );
-  return (
-    <article className="st-card" id={"station-" + site.id}>
-      {onOpen ? (
-        <button
-          type="button"
-          className="st-row"
-          aria-expanded={expanded}
-          onClick={onOpen}
-          aria-label={[
-            site.name,
-            cardPrice(site),
-            deal?.offer && deal.offer + " minus " + deal.discount + " cents per litre",
-            primary && "Primary station",
-          ]
-            .filter(Boolean)
-            .join(", ")}
-        >
-          {summary}
-        </button>
-      ) : (
-        <div className="st-row">{summary}</div>
-      )}
+      </button>
       {expanded && (
         <div className="st-detail">
           <p>{site.address}</p>
@@ -378,8 +420,9 @@ function MyDiscounts({
   return (
     <details className="st-discounts">
       <summary>
-        My discounts <ChevronDown size={15} />
-        <span>{prefs.enabled.length + Number(lockActive)} enabled</span>
+        My discounts
+        <span>{prefs.enabled.length + Number(lockActive)}</span>
+        <ChevronDown size={15} aria-hidden />
       </summary>
       <div>
         <p>Only enable offers you can use. Check that the station accepts your offer.</p>
@@ -399,13 +442,9 @@ const pageSize = 15;
 export function Stations(props: StationProps) {
   const { board, prefs, choose, geoKey, date, focusStation, query, setQuery } = props;
   const [expanded, setExpanded] = useState(focusStation);
-  const [list, setList] = useState(true);
   const [failed, setFailed] = useState(false);
   const [limit, setLimit] = useState(pageSize);
-  const onFailure = useCallback(() => {
-    setList(true);
-    setFailed(true);
-  }, []);
+  const onFailure = useCallback(() => setFailed(true), []);
   const sites = useMemo(
     () => stationCards(board.sites ?? [], prefs, date, query),
     [board.sites, prefs, date, query],
@@ -420,17 +459,79 @@ export function Stations(props: StationProps) {
     setExpanded(id);
     choose(id);
   }
-  function changeView() {
-    setFailed(false);
-    if (!list && selected) {
-      const i = sites.indexOf(selected);
-      setLimit(Math.max(limit, i + 1));
-      setExpanded(selected.id);
-      requestAnimationFrame(() =>
-        document.getElementById("station-" + selected.id)?.scrollIntoView({ block: "nearest" }),
-      );
+  function inspectPin(id: string) {
+    if (expanded === id) {
+      setExpanded(undefined);
+      return;
     }
-    setList(!list);
+    inspect(id);
+    // The second and third cards can be below the fold on a phone.
+    requestAnimationFrame(() =>
+      document.getElementById("station-" + id)?.scrollIntoView({ block: "nearest" }),
+    );
+  }
+  function renderCard(site: StationCardData, rank?: number) {
+    return (
+      <StationCard
+        key={site.id}
+        {...props}
+        rank={rank}
+        site={site}
+        expanded={expanded === site.id}
+        onOpen={() => (expanded === site.id ? setExpanded(undefined) : inspect(site.id))}
+      />
+    );
+  }
+  function results(view?: Viewport, recenter?: () => void) {
+    const extra = view?.pins.find((pin) => pin.site.id === expanded && !pin.rank);
+    return (
+      <>
+        {extra && (
+          <section className="st-selection" aria-label="Selected station">
+            <button type="button" onClick={() => setExpanded(undefined)}>
+              Selected station <X size={16} aria-hidden />
+            </button>
+            {renderCard(extra.site)}
+          </section>
+        )}
+        <div className="st-results-head">
+          <h1>{failed ? "All matches" : "Cheapest in view"}</h1>
+          <MyDiscounts {...props} />
+        </div>
+        {failed ? (
+          <section className="st-list" aria-label="All matching stations">
+            {sites.slice(0, limit).map((site) => renderCard(site))}
+            {sites.length > limit && (
+              <button type="button" className="st-more" onClick={() => setLimit(limit + pageSize)}>
+                Show more ({sites.length - limit} remaining)
+              </button>
+            )}
+          </section>
+        ) : (
+          view &&
+          (view.leaders.length ? (
+            <section className="st-list" aria-label="Lowest prices on the map">
+              {view.leaders.map((site, index) => renderCard(site, index + 1))}
+            </section>
+          ) : (
+            <div className="st-empty" role="status">
+              <p>
+                {view.pins.length
+                  ? "No available " + board.grade + " prices in view."
+                  : "No matching stations in view."}
+              </p>
+              <button type="button" onClick={recenter}>
+                Return to stations
+              </button>
+            </div>
+          ))
+        )}
+        <p className="st-notice">
+          Prices in ¢/L include enabled offers where applicable. Check eligibility at the station.
+          Distances are straight lines from your primary station.
+        </p>
+      </>
+    );
   }
   return (
     <div className="st-tab">
@@ -457,21 +558,8 @@ export function Stations(props: StationProps) {
             </button>
           )}
         </div>
-        <button className="st-view" type="button" onClick={changeView}>
-          {list ? (
-            <>
-              <MapIcon size={17} />
-              Map
-            </>
-          ) : (
-            <>
-              <List size={17} />
-              List
-            </>
-          )}
-        </button>
+        {props.gradePicker}
       </div>
-      <MyDiscounts {...props} />
       {!sites.length ? (
         <div className="st-empty" role="status">
           <p>No matching stations for {board.grade}.</p>
@@ -479,59 +567,33 @@ export function Stations(props: StationProps) {
             Show all stations
           </button>
         </div>
-      ) : (
+      ) : failed ? (
         <>
-          {failed && (
+          <div className="st-empty">
             <p className="st-notice" role="status">
-              Map unavailable. {geoKey && "Check your Geoapify key in Settings. "}Use the list to
-              select a station.
+              Map unavailable. {geoKey && "Check your Geoapify key in Settings. "}Showing all
+              matching stations.
             </p>
-          )}
-          {list ? (
-            <section className="st-list" aria-label="Station results">
-              {sites.slice(0, limit).map((site) => (
-                <StationCard
-                  key={site.id}
-                  {...props}
-                  site={site}
-                  expanded={expanded === site.id}
-                  onOpen={() => (expanded === site.id ? setExpanded(undefined) : inspect(site.id))}
-                />
-              ))}
-              {sites.length > limit && (
-                <button
-                  type="button"
-                  className="st-more"
-                  onClick={() => setLimit(limit + pageSize)}
-                >
-                  Show more ({sites.length - limit} remaining)
-                </button>
-              )}
-            </section>
-          ) : (
-            <>
-              <StationMap
-                key={geoKey ? "geo" : "open"}
-                sites={sites}
-                filter={query.trim()}
-                selected={selected}
-                choose={inspect}
-                geoKey={geoKey}
-                onFailure={onFailure}
-              />
-              {!selected && sites.length === 1 && (
-                <button type="button" className="st-single" onClick={() => inspect(sites[0].id)}>
-                  Select {sites[0].name}
-                </button>
-              )}
-              {selected && <StationCard key={selected.id} {...props} site={selected} expanded />}
-            </>
-          )}
-          <p className="st-notice">
-            Prices include enabled offers where applicable. Check eligibility at the station.
-            Distances are straight lines from your primary station.
-          </p>
+            <button type="button" onClick={() => setFailed(false)}>
+              Retry map
+            </button>
+          </div>
+          {results()}
         </>
+      ) : (
+        <StationMap
+          key={geoKey ? "geo" : "open"}
+          camera={props.camera}
+          sites={sites}
+          filter={query.trim()}
+          selected={selected}
+          expanded={expanded}
+          choose={inspectPin}
+          geoKey={geoKey}
+          onFailure={onFailure}
+        >
+          {results}
+        </StationMap>
       )}
     </div>
   );

@@ -4,7 +4,7 @@
 
 **Should I fill up at my usual servo or wait?** Watch the Brisbane fuel cycle, compare nearby E10 and U91 prices and check how often each alert came before a price rise.
 
-The private phone demo uses **simulated prices**. Sign in as the site owner. In **Stations → My discounts**, enable the offers you can use. Station cards and map pins show the estimated price after discounts. The list puts the lowest price first. Tap a card for the fill cost, offer details and **Use on dashboard**. Open **Cycle** to compare pump prices with the Brisbane median. Set a Fuel Lock in **Wallet** and your usual fill size in **Settings**. The full price comparison board and historical replay are still available from Settings.
+The private phone demo uses **simulated prices**. Sign in as the site owner. Pan or zoom in **Stations** to see the three cheapest available stations in view. Their numbered pins match the cards below the map. The first card shows your estimated fill cost. Enable offers in **My discounts** to recalculate the prices and rankings. Tap a pin or card for details and **Use on dashboard**. Open **Cycle** to compare pump prices with the Brisbane median. Set a Fuel Lock in **Wallet** and your usual fill size in **Settings**. The full price comparison board and historical replay are still available from Settings.
 
 To test push notifications, open the bell and select **Turn on alerts**. Choose **Test in 10 seconds** and lock your phone. For iPhone or iPad, first add the site to your Home Screen and launch it from the icon. The web app checks forecast alerts while the dashboard is open. The delayed test runs on the server after you leave the page.
 
