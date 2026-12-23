@@ -19,11 +19,7 @@ import type { Grade } from "../lib/types";
 
 type Props = { board: Board; prefs: Preferences; update: (options: Partial<Preferences>) => void };
 
-export function DiscountOptions({
-  prefs,
-  update,
-  compact = false,
-}: Pick<Props, "prefs" | "update"> & { compact?: boolean }) {
+function DiscountOptions({ prefs, update }: Pick<Props, "prefs" | "update">) {
   return offers.map((offer) => (
     <label key={offer.id} className="ft-offer">
       <input
@@ -33,7 +29,7 @@ export function DiscountOptions({
       />
       <span>
         <b>{offer.name}</b>
-        {!compact && <small>{offer.description}</small>}
+        <small>{offer.description}</small>
       </span>
       <strong>{offer.rate}</strong>
     </label>
@@ -189,8 +185,8 @@ export function DemoSettings({
           </span>
         </label>
         <p>
-          Suggest a discounted station within 5 km of your dashboard station when it saves at
-          least this much per fill, before travel costs.
+          Suggest a discounted station within 5 km of your dashboard station when it saves at least
+          this much per fill, before travel costs.
         </p>
       </section>
       <section className="ft-card">

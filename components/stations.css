@@ -396,26 +396,6 @@ body:has(.st-tab) {
 .st-sheet[data-hidden="true"] .st-sheet-toggle svg {
   transform: rotate(180deg);
 }
-.st-discounts {
-  position: absolute;
-  right: 12px;
-  top: 0;
-  height: var(--st-bar);
-  padding-top: 7px;
-  gap: 4px;
-  color: var(--ft-accent);
-  font-size: 13px;
-  font-weight: 630;
-}
-.st-discounts span {
-  display: grid;
-  place-items: center;
-  background: var(--ft-soft);
-  font-size: 11px;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 7px;
-}
 .st-sheet-body {
   height: calc(100% - var(--st-bar));
   padding: 0 12px 6px;
@@ -435,8 +415,7 @@ body:has(.st-tab) {
 .st-tab > .st-empty {
   margin: 0 12px;
 }
-.st-empty button,
-.st-wallet {
+.st-empty button {
   color: var(--ft-accent);
   min-height: 44px;
   font-weight: 650;
@@ -625,21 +604,13 @@ body:has(.st-tab) {
   width: 40px;
   height: 40px;
 }
-.st-offers,
 .st-detail {
   font-size: 13px;
   line-height: 1.4;
   color: var(--ft-muted);
 }
-.st-offer-grid {
-  color: var(--ft-ink);
-  margin-top: 6px;
-}
-.st-wallet {
-  width: 100%;
-}
-.st-offers .ft-foot {
-  margin-top: 0;
+.st-detail .ft-foot {
+  margin: 4px 0 -6px;
 }
 .st-detail {
   padding: 12px;
@@ -728,11 +699,6 @@ body:has(.st-tab) {
     gap: 3px;
     padding-left: 11px;
   }
-  .st-discounts {
-    font-size: 12px;
-    gap: 3px;
-    right: 10px;
-  }
   .st-query {
     padding-left: 9px;
     gap: 5px;
@@ -742,13 +708,8 @@ body:has(.st-tab) {
   }
 }
 @container (max-width: 300px) {
-  .st-discounts span,
   .st-clear-selection + .st-sheet-toggle svg {
     display: none;
-  }
-  .st-discounts {
-    right: 6px;
-    font-size: 11px;
   }
   .st-sheet-body {
     padding-inline: 6px;
@@ -794,19 +755,12 @@ body:has(.st-tab) {
   .st-quote strong {
     font-size: 18px;
   }
-  .st-offers .ft-offer {
-    padding: 9px 0;
-  }
 }
 @media (max-height: 535px) {
   .st-dialog-inner {
     padding: 6px 12px 8px;
   }
-  .st-offers .ft-offer {
-    padding: 6px 0;
-  }
-  .st-offers .ft-foot button,
-  .st-wallet {
+  .st-detail .ft-foot button {
     min-height: 36px;
   }
   .st-dialog-head {
@@ -815,8 +769,7 @@ body:has(.st-tab) {
   .st-dialog-head h2 {
     font-size: 15px;
   }
-  .st-detail,
-  .st-offers {
+  .st-detail {
     font-size: 12px;
   }
   .st-detail {
@@ -871,19 +824,10 @@ body:has(.st-tab) {
     inset: max(2px, env(safe-area-inset-top)) env(safe-area-inset-right) auto 48%;
     margin-left: 4px;
   }
-  .st-dialog:has(.st-offers) {
-    width: min(92vw, 660px);
+  .st-dialog:has(.st-detail) {
+    width: min(92vw, 560px);
   }
-  .st-offer-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 18px;
-  }
-  .st-offers .ft-offer {
-    gap: 6px;
-    padding-block: 4px;
-  }
-  .st-dialog .ft-foot {
+  .st-detail .ft-foot {
     flex-wrap: nowrap;
     font-size: 11px;
   }
@@ -907,12 +851,6 @@ body:has(.st-tab) {
   .st-sheet-body {
     padding-inline: 6px;
   }
-  .st-discounts {
-    font-size: 11px;
-    gap: 2px;
-    right: 6px;
-  }
-  .st-discounts span,
   .st-clear-selection + .st-sheet-toggle svg {
     display: none;
   }

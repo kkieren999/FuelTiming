@@ -397,8 +397,6 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 board={board}
                 prefs={active}
                 date={date}
-                update={update}
-                openWallet={() => go("wallet")}
                 choose={choose}
                 makePrimary={makePrimary}
                 geoKey={geoKey}

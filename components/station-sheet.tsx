@@ -6,7 +6,6 @@ type SheetProps = {
   setHidden: (hidden: boolean) => void;
   heading: string;
   clearSelection?: () => void;
-  discounts: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -19,14 +18,7 @@ type Drag = {
 };
 
 // The fixed preview can only slide out of view or return to its resting height.
-export function StationSheet({
-  hidden,
-  setHidden,
-  heading,
-  clearSelection,
-  discounts,
-  children,
-}: SheetProps) {
+export function StationSheet({ hidden, setHidden, heading, clearSelection, children }: SheetProps) {
   const handle = useRef<HTMLButtonElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
@@ -126,7 +118,6 @@ export function StationSheet({
           <ChevronDown size={16} aria-hidden />
         </button>
       </h1>
-      {!hidden && discounts}
       <div className="st-sheet-body" id="st-visible-stations" inert={hidden}>
         {children}
       </div>

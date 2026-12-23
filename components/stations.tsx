@@ -5,7 +5,6 @@ import {
   Clock3,
   Eye,
   Fuel,
-  ChevronDown,
   LayoutDashboard,
   LocateFixed,
   Minus,
@@ -17,7 +16,7 @@ import {
 } from "lucide-react";
 import type { Map as StreetMap } from "maplibre-gl";
 import type { Board, MapSite } from "../lib/board";
-import { isLockActive, offers } from "../lib/discounts";
+import { offers } from "../lib/discounts";
 import { cost, money } from "../lib/replay";
 import type { Preferences } from "../lib/demo-preferences";
 import {
@@ -31,7 +30,6 @@ import {
 } from "../lib/station-cards";
 import { layoutStations, previewPins } from "../lib/station-viewport";
 import { StationSheet } from "./station-sheet";
-import { DiscountOptions } from "./demo-settings";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./stations.css";
 
@@ -41,8 +39,6 @@ type StationProps = {
   board: Board;
   prefs: Preferences;
   date: string;
-  update: (changes: Partial<Preferences>) => void;
-  openWallet: () => void;
   focusStation?: string;
   choose: (id: string) => void;
   makePrimary: (id: string) => void;
@@ -449,7 +445,8 @@ function StationDetails({
   prefs,
   makePrimary,
   site,
-}: Pick<StationProps, "board" | "prefs" | "makePrimary"> & { site: StationCardData }) {
+  footer,
+}: Pick<StationProps, "board" | "prefs" | "makePrimary" | "footer"> & { site: StationCardData }) {
   const primary = prefs.primary === site.id;
   const { deal } = site;
   const signal = board.timing?.current;
@@ -514,6 +511,7 @@ function StationDetails({
         {primary ? <Check size={17} /> : <LayoutDashboard size={16} />}
         {primary ? "Primary station" : "Use on dashboard"}
       </button>
+      {footer}
     </div>
   );
 }
@@ -523,7 +521,6 @@ export function Stations(props: StationProps) {
   const [pinnedId, setPinnedId] = useState<string>();
   const [detailId, setDetailId] = useState(focusStation);
   const [hidden, setHidden] = useState(false);
-  const [discountsOpen, setDiscountsOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const onFailure = useCallback(() => {
     setPinnedId(undefined);
@@ -543,7 +540,6 @@ export function Stations(props: StationProps) {
   );
   const selected = sites.find((s) => s.id === board.selected?.id);
   const detail = sites.find((s) => s.id === detailId);
-  const lockActive = isLockActive(prefs.lock, prefs.grade, date);
   function search(value: string) {
     setQuery(value);
     setPinnedId(undefined);
@@ -563,18 +559,6 @@ export function Stations(props: StationProps) {
         setHidden={setHidden}
         heading={failed ? "Lowest prices" : "Cheapest in view"}
         clearSelection={hasPick ? () => pin(undefined) : undefined}
-        discounts={
-          <button
-            type="button"
-            className="st-discounts"
-            aria-haspopup="dialog"
-            onClick={() => setDiscountsOpen(true)}
-          >
-            My discounts
-            <span>{prefs.enabled.length + Number(lockActive)}</span>
-            <ChevronDown size={14} aria-hidden />
-          </button>
-        }
       >
         {cards.length ? (
           <section
@@ -671,27 +655,12 @@ export function Stations(props: StationProps) {
       {detail && (
         <StationDialog title={detail.name} close={() => setDetailId(undefined)}>
           <StationDetails
+            footer={props.footer}
             site={detail}
             board={board}
             prefs={prefs}
             makePrimary={props.makePrimary}
           />
-        </StationDialog>
-      )}
-      {discountsOpen && (
-        <StationDialog title="My discounts" close={() => setDiscountsOpen(false)}>
-          <div className="st-offers">
-            <p>Check offer eligibility at the station. Distances are from your primary station.</p>
-            <div className="st-offer-grid">
-              <DiscountOptions prefs={prefs} update={props.update} compact />
-            </div>
-            <button type="button" className="st-wallet" onClick={props.openWallet}>
-              {lockActive && prefs.lock
-                ? "Fuel Lock · " + prefs.lock.price.toFixed(1) + "¢/L"
-                : "Manage Fuel Lock in Wallet"}
-            </button>
-            {props.footer}
-          </div>
         </StationDialog>
       )}
     </div>
