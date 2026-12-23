@@ -11,17 +11,12 @@ export type StationPin = Point & {
 
 type Box = { x1: number; x2: number; y1: number; y2: number };
 const gap = 6;
-const priceLimit = 7;
+const priceLimit = 5;
+const w = 45,
+  h = 18; // Half the CSS size of a logo and price label.
 
 // Try the natural position first, then the closest free obstacle edge.
-function labelPosition(
-  pin: StationPin,
-  blocked: Box[],
-  width: number,
-  height: number,
-  w: number,
-  h: number,
-) {
+function labelPosition(pin: StationPin, blocked: Box[], width: number, height: number) {
   const { x, y } = pin;
   const minX = w + 4,
     maxX = width - w - 4;
@@ -68,13 +63,13 @@ function labelPosition(
 }
 
 // On small maps early labels can split the space into unusable slivers.
-// Reflow into slots that fit even the largest badge. At 294×245 there are
+// Reflow into evenly spaced slots. At 294×245 there are
 // two full columns of five left of the controls, plus a slot below them.
 function reflow(labels: StationPin[], width: number, height: number) {
   const slots: { left: number; top: number }[] = [];
-  for (let top = height - 34 - 17; top >= 4 + 17; top -= 34 + gap) {
-    for (let left = 4 + 45; left <= width - 4 - 45; left += 90 + gap) {
-      if (left + 45 + gap <= width - 56 || top - 17 >= 156 + gap) slots.push({ left, top });
+  for (let top = height - 34 - h; top >= 4 + h; top -= 2 * h + gap) {
+    for (let left = 4 + w; left <= width - 4 - w; left += 2 * w + gap) {
+      if (left + w + gap <= width - 56 || top - h >= 156 + gap) slots.push({ left, top });
     }
   }
   for (const pin of labels) {
@@ -101,11 +96,13 @@ export function layoutStations(
   project: (site: StationCardData) => Point,
   width: number,
   height: number,
+  selectedId?: string,
 ) {
   const leaders: StationCardData[] = [];
   const pins: StationPin[] = [];
   if (!(width > 0 && height > 0 && Number.isFinite(width + height))) return { leaders, pins };
   const labels: StationPin[] = [];
+  let selectedDot: StationPin | undefined;
   for (const site of sites) {
     const { x, y } = project(site);
     if (!(x >= 0 && y >= 0 && x <= width && y <= height)) continue;
@@ -115,14 +112,18 @@ export function layoutStations(
     const pin: StationPin = { site, x, y, left: x, top: y, rank, dot };
     pins.push(pin);
     if (!dot) labels.push(pin);
+    else if (site.id === selectedId) selectedDot = pin;
+  }
+  // Only promote a visible dot. Selecting an existing label leaves the layout
+  // unchanged, and an unavailable selection never consumes a priced slot.
+  if (selectedDot) {
+    selectedDot.dot = false;
+    labels.push(selectedDot);
   }
 
   const blocked: Box[] = [{ x1: width - 56, x2: width, y1: 0, y2: 156 }];
   for (const pin of labels) {
-    const { rank } = pin;
-    const w = rank ? 45 : 35,
-      h = rank ? 17 : 16; // Half the CSS label dimensions
-    const box = labelPosition(pin, blocked, width, height, w, h);
+    const box = labelPosition(pin, blocked, width, height);
     if (!box) {
       reflow(labels, width, height);
       break;

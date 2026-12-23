@@ -1,6 +1,6 @@
 # Station marks
 
-The mobile Stations list serves these brand assets from `public/brands`. The hosted build packages the same files. The listed brands own their marks. A logo identifies the reported retailer and does not confirm that the station accepts a discount.
+The station cards and map labels use these brand assets from `public/brands`. The hosted build packages the same files. The listed brands own their marks. A logo identifies the reported retailer and does not confirm that the station accepts a discount.
 
 | Asset | Source |
 | --- | --- |
@@ -21,4 +21,4 @@ The mobile Stations list serves these brand assets from `public/brands`. The hos
 | ugo.svg | [U-Go](https://www.ugoselfserve.com.au/) header |
 | united.png | [United Petroleum](https://www.unitedpetroleum.com.au/app/uploads/2016/06/united-logo-300.png) |
 
-The demo falls back to the fuel pump icon for retailers without verified artwork or when a logo cannot load. To add a brand, place its PNG or self-contained SVG in the directory and update the mapping in `lib/station-cards.ts`.
+Retailers without verified artwork display their initials. If a packaged logo fails to load, the app shows a fuel pump icon. To add a brand, place its PNG or self-contained SVG in the directory and update the mapping in `lib/station-cards.ts`.

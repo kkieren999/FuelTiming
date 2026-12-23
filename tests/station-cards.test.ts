@@ -3,7 +3,14 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import type { MapSite } from "../lib/board";
 import { initialPreferences, fillQuote, loadPreferences } from "../lib/demo-preferences";
-import { brandLogo, cardPrice, offerName, stationCards, stationTitle } from "../lib/station-cards";
+import {
+  brandLogo,
+  cardPrice,
+  offerName,
+  stationCards,
+  stationInitials,
+  stationTitle,
+} from "../lib/station-cards";
 
 const date = "2026-12-23";
 const prefs = { ...initialPreferences, primary: "1", enabled: ["freedom", "racq", "linkt"] };
@@ -94,7 +101,7 @@ test("search and distance stay anchored to the primary station when a different 
   assert.deepEqual(previous, { ...prefs, enabled: ["freedom", "linkt", "racq"] });
 });
 
-test("logos are local, including known aliases, and uncertain retailers get the generic fallback", () => {
+test("logos are local, including known aliases, and uncertain retailers have no logo", () => {
   for (const s of [
     ...sample,
     site("6", "Unknown", "EG Ampol Mount Ommaney", 1879),
@@ -105,4 +112,10 @@ test("logos are local, including known aliases, and uncertain retailers get the 
   }
   assert.equal(brandLogo({ name: "Unknown shop", brand: "Independent" }), null);
   assert.equal(brandLogo({ name: "Unrelated", brand: "../../test.png" }), null);
+});
+
+test("map and card initials use the business name without a trailing suburb", () => {
+  assert.equal(stationInitials({ name: "Mega Fuels Rocklea", suburb: "ROCKLEA" }), "MF");
+  assert.equal(stationInitials({ name: "Metco Coopers Plains", suburb: "Coopers Plains" }), "M");
+  assert.equal(stationInitials({ name: "Quill Petroleum", suburb: "Hawthorne" }), "QP");
 });

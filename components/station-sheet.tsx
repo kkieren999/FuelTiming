@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 
 type SheetProps = {
   open: boolean;
   setOpen: (open: boolean) => void;
   count: number;
-  selected?: string;
+  expandedId?: string;
+  clearSelection?: () => void;
   discounts: React.ReactNode;
   children: React.ReactNode;
 };
@@ -18,7 +19,15 @@ type Drag = {
   pointer: number | null;
 };
 
-export function StationSheet({ open, setOpen, count, selected, discounts, children }: SheetProps) {
+export function StationSheet({
+  open,
+  setOpen,
+  count,
+  expandedId,
+  clearSelection,
+  discounts,
+  children,
+}: SheetProps) {
   const panel = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLButtonElement>(null);
@@ -29,15 +38,15 @@ export function StationSheet({ open, setOpen, count, selected, discounts, childr
     if (!open) {
       scroller.scrollTop = 0;
       panel.current?.querySelector("details")?.removeAttribute("open");
-    } else if (selected) {
+    } else if (expandedId) {
       // Scroll the sheet only. Moving the page would also shift the map.
-      const card = document.getElementById("station-" + selected);
+      const card = document.getElementById("station-" + expandedId);
       if (card && scroller.contains(card)) {
         scroller.scrollTop +=
           card.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 4;
       }
     }
-  }, [open, selected]);
+  }, [open, expandedId]);
 
   useEffect(() => {
     const sheet = panel.current!;
@@ -126,7 +135,13 @@ export function StationSheet({ open, setOpen, count, selected, discounts, childr
     };
   }, [open, setOpen]);
 
-  const countText = count + (count === 1 ? " station in view" : " stations in view");
+  const countText = count + (count === 1 ? " station" : " stations");
+  const order = clearSelection ? "selected station first" : "cheapest first";
+  function clear() {
+    clearSelection?.();
+    if (list.current) list.current.scrollTop = 0;
+    handle.current?.focus({ preventScroll: true });
+  }
   return (
     <section
       ref={panel}
@@ -144,20 +159,38 @@ export function StationSheet({ open, setOpen, count, selected, discounts, childr
         if (open && e.key === "Escape") {
           setOpen(false);
           handle.current?.focus({ preventScroll: true });
+        } else if (clearSelection && e.key === "Escape") {
+          clear();
         }
       }}
     >
       <h1>
+        {clearSelection && (
+          <button
+            type="button"
+            className="st-clear-selection"
+            aria-label="Clear selection and show cheapest station"
+            onClick={clear}
+          >
+            <X size={15} aria-hidden />
+          </button>
+        )}
         <button
           type="button"
           ref={handle}
           className="st-sheet-toggle"
           aria-expanded={open}
           aria-controls="st-visible-stations"
-          aria-label={open ? "Show map" : "Show " + countText + ", cheapest first"}
+          aria-label={open ? "Show map" : "Show " + countText + " in view, " + order}
           onClick={() => setOpen(!open)}
         >
-          {open ? countText : "Cheapest in view"}
+          {open
+            ? clearSelection
+              ? countText
+              : countText + " in view"
+            : clearSelection
+              ? "Selected station"
+              : "Cheapest in view"}
           <ChevronDown size={16} aria-hidden />
         </button>
       </h1>

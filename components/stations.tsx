@@ -26,6 +26,7 @@ import {
   offerName,
   stationCards,
   stationTitle,
+  stationInitials,
   type StationCardData,
 } from "../lib/station-cards";
 import { layoutStations } from "../lib/station-viewport";
@@ -77,11 +78,12 @@ function positionMap(
   );
 }
 
-type MapProps = Pick<StationProps, "geoKey" | "choose" | "camera"> & {
+type MapProps = Pick<StationProps, "geoKey" | "camera"> & {
   sites: StationCardData[];
   selected?: StationCardData;
   filter: string;
-  expanded?: string;
+  pinnedId?: string;
+  onPin: (id: string | undefined) => void;
   sheetOpen: boolean;
   onFailure: () => void;
   children: (viewport: Viewport | undefined, recenter: () => void) => React.ReactNode;
@@ -91,21 +93,31 @@ type MapProps = Pick<StationProps, "geoKey" | "choose" | "camera"> & {
 function PricePins({
   pins,
   map,
-  expanded,
-  choose,
-}: Pick<MapProps, "expanded" | "choose"> & {
+  pinnedId,
+  onPin,
+}: Pick<MapProps, "pinnedId" | "onPin"> & {
   pins: Viewport["pins"];
   map: StreetMap;
 }) {
+  function toggle(id: string) {
+    onPin(id === pinnedId ? undefined : id);
+  }
   return createPortal(
     <>
       <svg className="st-stems" width="100%" height="100%" aria-hidden>
         {pins.map(
           ({ site, x, y, left, top, dot, rank }) =>
             !dot && (
-              <g key={site.id} data-rank={rank}>
+              <g key={site.id} data-rank={rank} data-pinned={site.id === pinnedId || undefined}>
                 <line x1={x} y1={y} x2={left} y2={top} />
                 <circle cx={x} cy={y} r={rank ? 4 : 3} />
+                <circle
+                  className="st-anchor-target"
+                  cx={x}
+                  cy={y}
+                  r={11}
+                  onClick={() => toggle(site.id)}
+                />
               </g>
             ),
         )}
@@ -116,16 +128,21 @@ function PricePins({
           type="button"
           className={dot ? "st-pin st-dot" : "st-pin"}
           data-rank={rank}
-          aria-pressed={site.id === expanded}
+          aria-pressed={site.id === pinnedId}
           aria-label={[rank && "Rank " + rank, site.name, cardPrice(site), site.deal?.offer]
             .filter(Boolean)
             .join(", ")}
           style={{ left, top }}
-          onClick={() => choose(site.id)}
+          onClick={() => toggle(site.id)}
         >
           <span>
-            {rank && <b>{rank}</b>}
-            {!dot && cardPrice(site)}
+            {!dot && (
+              <>
+                <Brand site={site} pin />
+                {site.deal ? cardPrice(site) : <small>{cardPrice(site)}</small>}
+                {rank && <b aria-hidden>{rank}</b>}
+              </>
+            )}
           </span>
         </button>
       ))}
@@ -139,9 +156,9 @@ function StationMap({
   sites,
   selected,
   filter,
-  choose,
+  onPin,
   geoKey,
-  expanded,
+  pinnedId,
   sheetOpen,
   onFailure,
   children,
@@ -207,9 +224,23 @@ function StationMap({
     if (!map || !loaded) return;
     const redraw = () => {
       const { clientWidth, clientHeight } = map.getContainer();
-      setViewport(
-        layoutStations(sites, (site) => map.project(point(site)), clientWidth, clientHeight),
+      const next = layoutStations(
+        sites,
+        (site) => map.project(point(site)),
+        clientWidth,
+        clientHeight,
+        pinnedId,
       );
+      setViewport(next);
+      // A pin preview belongs to this view. Panning away returns to the cheapest card.
+      if (
+        pinnedId &&
+        clientWidth &&
+        clientHeight &&
+        !next.pins.some(({ site }) => site.id === pinnedId)
+      ) {
+        onPin(undefined);
+      }
     };
     const remember = () => {
       camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), filter };
@@ -229,17 +260,28 @@ function StationMap({
       map.off("moveend", remember);
       map.off("resize", redraw);
     };
-  }, [map, loaded, filter, selected, sites, camera]);
+  }, [map, loaded, filter, selected, sites, camera, pinnedId, onPin]);
 
   const recenter = () => {
     if (map) positionMap(map, sites, selected, !!filter);
   };
   return (
     <div className="st-stage">
-      <div className="st-map" inert={sheetOpen} role="group" aria-label="Brisbane fuel stations">
+      <div
+        className="st-map"
+        inert={sheetOpen}
+        role="group"
+        aria-label="Brisbane fuel stations"
+        onClick={(event) => {
+          if (event.target instanceof HTMLCanvasElement) onPin(undefined);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") onPin(undefined);
+        }}
+      >
         <div className="st-map-host" ref={host} />
         {map && viewport && (
-          <PricePins pins={viewport.pins} map={map} expanded={expanded} choose={choose} />
+          <PricePins pins={viewport.pins} map={map} pinnedId={pinnedId} onPin={onPin} />
         )}
         {!loaded && (
           <span className="st-loader" role="status">
@@ -263,15 +305,32 @@ function StationMap({
   );
 }
 
-function Brand({ site, rank }: { site: StationCardData; rank?: number }) {
+function Brand({
+  site,
+  rank,
+  pin = false,
+}: {
+  site: StationCardData;
+  rank?: number;
+  pin?: boolean;
+}) {
   const src = brandLogo(site);
   const [failed, setFailed] = useState(false);
   return (
-    <span className="st-logo" aria-hidden>
-      {src && !failed ? (
-        <img src={src} alt="" width={36} height={36} onError={() => setFailed(true)} />
+    <span className={pin ? "st-pin-logo" : "st-logo"} aria-hidden>
+      {!src ? (
+        <span className="st-initials">{stationInitials(site)}</span>
+      ) : !failed ? (
+        <img
+          src={src}
+          draggable={false}
+          alt=""
+          width={36}
+          height={36}
+          onError={() => setFailed(true)}
+        />
       ) : (
-        <Fuel size={22} />
+        <Fuel size={pin ? 16 : 22} />
       )}
       {rank && <b>{rank}</b>}
     </span>
@@ -284,6 +343,7 @@ type CardProps = Pick<StationProps, "board" | "prefs" | "makePrimary"> & {
   rank?: number;
   onOpen: (id: string) => void;
   inactive: boolean;
+  featured: boolean;
 };
 
 const StationCard = memo(function StationCard({
@@ -295,6 +355,7 @@ const StationCard = memo(function StationCard({
   rank,
   onOpen,
   inactive,
+  featured,
 }: CardProps) {
   const primary = prefs.primary === site.id;
   const { deal, fromPrimary } = site;
@@ -327,7 +388,7 @@ const StationCard = memo(function StationCard({
           cardPrice(site),
           deal?.offer && deal.offer + " minus " + deal.discount + " cents per litre",
           primary && "Primary station",
-          rank === 1 && deal && prefs.litres + " litre fill " + money(deal.total),
+          featured && deal && prefs.litres + " litre fill " + money(deal.total),
         ]
           .filter(Boolean)
           .join(", ")}
@@ -362,7 +423,7 @@ const StationCard = memo(function StationCard({
             </span>
           )}
         </span>
-        {rank === 1 && !expanded && deal && (
+        {featured && !expanded && deal && (
           <span className="st-fill">
             <span>
               {prefs.litres} L fill <strong>{money(deal.total)}</strong>
@@ -453,11 +514,16 @@ const pageSize = 15;
 
 export function Stations(props: StationProps) {
   const { board, prefs, choose, geoKey, date, focusStation, query, setQuery } = props;
+  // A map preview is separate from opening details or changing the dashboard station.
+  const [pinnedId, setPinnedId] = useState<string>();
   const [expanded, setExpanded] = useState(focusStation);
   const [sheetOpen, setSheetOpen] = useState(!!focusStation);
   const [failed, setFailed] = useState(false);
   const [limit, setLimit] = useState(pageSize);
-  const onFailure = useCallback(() => setFailed(true), []);
+  const onFailure = useCallback(() => {
+    setPinnedId(undefined);
+    setFailed(true);
+  }, []);
   const showSheet = useCallback((open: boolean) => {
     setSheetOpen(open);
     if (!open) setExpanded(undefined);
@@ -469,6 +535,7 @@ export function Stations(props: StationProps) {
   const selected = sites.find((s) => s.id === board.selected?.id);
   function search(value: string) {
     setQuery(value);
+    setPinnedId(undefined);
     showSheet(false);
     setLimit(pageSize);
   }
@@ -481,7 +548,7 @@ export function Stations(props: StationProps) {
     if (expanded === id) setExpanded(undefined);
     else inspect(id);
   }
-  function renderCard(site: StationCardData, rank?: number, inactive = false) {
+  function renderCard(site: StationCardData, rank?: number, featured = false) {
     return (
       <StationCard
         key={site.id}
@@ -490,7 +557,8 @@ export function Stations(props: StationProps) {
         makePrimary={props.makePrimary}
         rank={rank}
         site={site}
-        inactive={inactive}
+        featured={featured}
+        inactive={!failed && !sheetOpen && !featured}
         expanded={expanded === site.id}
         onOpen={toggleCard}
       />
@@ -506,19 +574,38 @@ export function Stations(props: StationProps) {
     </>
   );
   function results(view: Viewport | undefined, recenter: () => void) {
+    const pins = view?.pins ?? [];
+    const pinned = pinnedId ? pins.find(({ site }) => site.id === pinnedId) : undefined;
+    // Promote the card only. Its real price rank and the map's five best prices stay intact.
+    const cards = pinned ? [pinned, ...pins.filter((pin) => pin !== pinned)] : pins;
     return (
       <StationSheet
         open={sheetOpen}
         setOpen={showSheet}
-        selected={expanded}
-        count={view?.pins.length ?? 0}
+        expandedId={expanded}
+        clearSelection={
+          pinned
+            ? () => {
+                setPinnedId(undefined);
+                setExpanded(undefined);
+              }
+            : undefined
+        }
+        count={cards.length}
         discounts={<MyDiscounts {...props} onShow={() => showSheet(true)} />}
       >
         {view &&
-          (view.pins.length ? (
-            <section className="st-list" aria-label="Stations sorted by price, lowest first">
-              {view.pins.map(({ site, rank }, index) =>
-                renderCard(site, rank ?? undefined, !sheetOpen && index > 0),
+          (cards.length ? (
+            <section
+              className="st-list"
+              aria-label={
+                pinned
+                  ? "Selected station followed by stations in price order"
+                  : "Stations sorted by price, lowest first"
+              }
+            >
+              {cards.map(({ site, rank }, index) =>
+                renderCard(site, rank ?? undefined, index === 0),
               )}
             </section>
           ) : (
@@ -607,9 +694,9 @@ export function Stations(props: StationProps) {
           sites={sites}
           filter={query.trim()}
           selected={selected}
-          expanded={expanded}
+          pinnedId={pinnedId}
           sheetOpen={sheetOpen}
-          choose={inspect}
+          onPin={setPinnedId}
           geoKey={geoKey}
           onFailure={onFailure}
         >

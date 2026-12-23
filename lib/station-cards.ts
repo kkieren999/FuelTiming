@@ -83,6 +83,21 @@ export function brandLogo(site: Pick<MapSite, "brand" | "name">) {
   return filename ? "/brands/" + filename : null;
 }
 
+// Use a text fallback for independent stations without a verified brand mark.
+export function stationInitials(site: Pick<MapSite, "name" | "suburb">) {
+  const name = site.name.trim();
+  const suffix = " " + site.suburb.trim();
+  const business = name.toLowerCase().endsWith(suffix.toLowerCase())
+    ? name.slice(0, -suffix.length)
+    : name;
+  return business
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
+
 // Keep the exact trading name for unusual sites and show the full address on expansion.
 export function stationTitle(site: Pick<MapSite, "brand" | "name" | "suburb">) {
   const prefix = site.name.match(
