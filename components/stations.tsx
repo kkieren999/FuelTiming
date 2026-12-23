@@ -1,15 +1,14 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  Check,
   Clock3,
   Eye,
   Fuel,
-  LayoutDashboard,
   LocateFixed,
   Minus,
   Plus,
   Search,
+  Star,
   X,
   TrendingDown,
   TrendingUp,
@@ -41,7 +40,7 @@ type StationProps = {
   date: string;
   focusStation?: string;
   choose: (id: string) => void;
-  makePrimary: (id: string) => void;
+  setFavourite: (id: string | null) => void;
   geoKey: string;
   gradePicker: React.ReactNode;
   footer: React.ReactNode;
@@ -342,9 +341,10 @@ type CardProps = {
   rank?: number;
   primary: boolean;
   onOpen: (id: string) => void;
+  onStar: (id: string) => void;
 };
 
-const StationCard = memo(function StationCard({ site, primary, rank, onOpen }: CardProps) {
+const StationCard = memo(function StationCard({ site, primary, rank, onOpen, onStar }: CardProps) {
   const { deal, fromPrimary } = site;
   const { name, location } = stationTitle(site);
   return (
@@ -359,7 +359,7 @@ const StationCard = memo(function StationCard({ site, primary, rank, onOpen }: C
           site.name,
           cardPrice(site),
           deal?.offer && deal.offer + " minus " + deal.discount + " cents per litre",
-          primary && "Primary station",
+          primary && "Dashboard favourite",
         ]
           .filter(Boolean)
           .join(", ")}
@@ -369,14 +369,12 @@ const StationCard = memo(function StationCard({ site, primary, rank, onOpen }: C
           <strong>{name}</strong>
           <small>
             {location}
-            {primary
-              ? " · Primary"
-              : fromPrimary != null && (
-                  <>
-                    {" "}
-                    · <span>{fromPrimary.toFixed(1)} km</span>
-                  </>
-                )}
+            {!primary && fromPrimary != null && (
+              <>
+                {" "}
+                · <span>{fromPrimary.toFixed(1)} km</span>
+              </>
+            )}
           </small>
         </span>
         <span className="st-quote">
@@ -394,6 +392,15 @@ const StationCard = memo(function StationCard({ site, primary, rank, onOpen }: C
             </span>
           )}
         </span>
+      </button>
+      <button
+        type="button"
+        className="st-star"
+        aria-label={site.name + " as dashboard favourite"}
+        aria-pressed={primary}
+        onClick={() => onStar(site.id)}
+      >
+        <Star size={21} strokeWidth={1.8} aria-hidden />
       </button>
     </article>
   );
@@ -443,10 +450,10 @@ function StationDialog({
 function StationDetails({
   board,
   prefs,
-  makePrimary,
+  onStar,
   site,
   footer,
-}: Pick<StationProps, "board" | "prefs" | "makePrimary" | "footer"> & { site: StationCardData }) {
+}: Pick<StationProps, "board" | "prefs" | "footer"> & Pick<CardProps, "site" | "onStar">) {
   const primary = prefs.primary === site.id;
   const { deal } = site;
   const signal = board.timing?.current;
@@ -505,11 +512,14 @@ function StationDetails({
       <button
         type="button"
         className="st-primary"
-        disabled={primary}
-        onClick={() => makePrimary(site.id)}
+        aria-pressed={primary}
+        onClick={(event) => {
+          onStar(site.id);
+          event.currentTarget.closest("dialog")?.close();
+        }}
       >
-        {primary ? <Check size={17} /> : <LayoutDashboard size={16} />}
-        {primary ? "Primary station" : "Use on dashboard"}
+        <Star size={17} fill={primary ? "currentColor" : "none"} aria-hidden />
+        {primary ? "Remove favourite" : "Use on dashboard"}
       </button>
       {footer}
     </div>
@@ -522,6 +532,21 @@ export function Stations(props: StationProps) {
   const [detailId, setDetailId] = useState(focusStation);
   const [hidden, setHidden] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [change, setChange] = useState<{ previous: Preferences["primary"] }>();
+  useEffect(() => {
+    if (!change) return;
+    const timer = window.setTimeout(() => setChange(undefined), 6000);
+    return () => window.clearTimeout(timer);
+  }, [change]);
+  function toggleFavourite(id: string) {
+    setChange({ previous: prefs.primary });
+    props.setFavourite(prefs.primary === id ? null : id);
+  }
+  function undoFavourite() {
+    if (!change) return;
+    props.setFavourite(change.previous);
+    setChange(undefined);
+  }
   const onFailure = useCallback(() => {
     setPinnedId(undefined);
     setHidden(false);
@@ -559,6 +584,12 @@ export function Stations(props: StationProps) {
         setHidden={setHidden}
         heading={failed ? "Lowest prices" : "Cheapest in view"}
         clearSelection={hasPick ? () => pin(undefined) : undefined}
+        feedback={
+          change && {
+            message: prefs.primary ? "Favourite saved" : "Favourite removed",
+            undo: undoFavourite,
+          }
+        }
       >
         {cards.length ? (
           <section
@@ -572,6 +603,7 @@ export function Stations(props: StationProps) {
                 primary={prefs.primary === site.id}
                 rank={rank ?? undefined}
                 onOpen={inspect}
+                onStar={toggleFavourite}
               />
             ))}
           </section>
@@ -659,7 +691,7 @@ export function Stations(props: StationProps) {
             site={detail}
             board={board}
             prefs={prefs}
-            makePrimary={props.makePrimary}
+            onStar={toggleFavourite}
           />
         </StationDialog>
       )}

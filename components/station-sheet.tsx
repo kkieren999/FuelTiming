@@ -6,6 +6,7 @@ type SheetProps = {
   setHidden: (hidden: boolean) => void;
   heading: string;
   clearSelection?: () => void;
+  feedback?: { message: string; undo: () => void };
   children: React.ReactNode;
 };
 
@@ -18,7 +19,14 @@ type Drag = {
 };
 
 // The fixed preview can only slide out of view or return to its resting height.
-export function StationSheet({ hidden, setHidden, heading, clearSelection, children }: SheetProps) {
+export function StationSheet({
+  hidden,
+  setHidden,
+  heading,
+  clearSelection,
+  feedback,
+  children,
+}: SheetProps) {
   const handle = useRef<HTMLButtonElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
@@ -114,9 +122,26 @@ export function StationSheet({ hidden, setHidden, heading, clearSelection, child
           aria-label={hidden ? "Show stations" : "Hide stations"}
           onClick={() => setHidden(!hidden)}
         >
-          {hidden ? "Show stations" : clearSelection ? "Selected station" : heading}
+          <span aria-live="polite">
+            {hidden
+              ? "Show stations"
+              : (feedback?.message ?? (clearSelection ? "Selected station" : heading))}
+          </span>
           <ChevronDown size={16} aria-hidden />
         </button>
+        {!hidden && feedback && (
+          <button
+            type="button"
+            className="st-undo"
+            aria-label="Undo favourite change"
+            onClick={() => {
+              feedback.undo();
+              handle.current?.focus({ preventScroll: true });
+            }}
+          >
+            Undo
+          </button>
+        )}
       </h1>
       <div className="st-sheet-body" id="st-visible-stations" inert={hidden}>
         {children}

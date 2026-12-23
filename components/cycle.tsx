@@ -7,7 +7,7 @@ import "./cycle.css";
 type Series = (number | null)[];
 type Props = {
   board: Board;
-  primary: string;
+  primary: string | null;
   choose: (id: string) => void;
 };
 
@@ -357,7 +357,9 @@ export function Cycle({ board, primary, choose }: Props) {
             onChange={(event) => choose(event.target.value)}
           >
             {!selected && <option value="">Choose a station</option>}
-            {sites.has(primary) && <option value={primary}>{sites.get(primary)} · Primary</option>}
+            {primary && sites.has(primary) && (
+              <option value={primary}>{sites.get(primary)} · Favourite</option>
+            )}
             {others.length > 0 && (
               <optgroup label="Other stations">
                 {others.map(([id, name]) => (

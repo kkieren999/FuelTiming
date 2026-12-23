@@ -12,10 +12,11 @@ import {
   MapPin,
   RefreshCw,
   Settings2,
+  Star,
   TrendingUp,
   WalletCards,
 } from "lucide-react";
-import { type Board, type Filters, type Prices } from "../lib/board";
+import { defaultStation, type Board, type Filters, type Prices } from "../lib/board";
 import {
   alternative,
   demoKey,
@@ -159,7 +160,11 @@ function Dashboard({
     <>
       <div className="ft-heading">
         <button className="ft-chosen" onClick={() => go("stations", site.id)}>
-          <MapPin size={21} />
+          {site.id === prefs.primary ? (
+            <Star className="ft-favourite" size={21} aria-label="Dashboard favourite" />
+          ) : (
+            <MapPin size={21} />
+          )}
           <span>{site.name}</span>
           <ChevronDown size={17} />
         </button>
@@ -245,6 +250,9 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const [prefs, setPrefs] = useState(initialPreferences);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [filters, setFilters] = useState<Filters | null>(null);
+  // A notification can open its own station even after the favourite was cleared.
+  const [linkedDashboard, setLinkedDashboard] = useState(false);
+  const emptyDashboard = tab === "dashboard" && !prefs.primary && !linkedDashboard;
   const [search, setSearch] = useState("");
   // A grade change reloads the board. Keep the same map area for comparison.
   const stationCamera = useRef<StationCamera | null>(null);
@@ -263,12 +271,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
       setStorageFailed(true);
     }
     const id = query.get("station") ?? "";
+    const linkedStation = /^\d{1,15}$/.test(id) ? id : null;
     const grade = query.get("grade");
     const fuel = grade === "E10" || grade === "U91" ? grade : p.grade;
     setTab(start);
+    setLinkedDashboard(start === "dashboard" && !!linkedStation);
     setPrefs(p);
     setFilters({
-      station: /^\d{1,15}$/.test(id) ? id : p.primary,
+      station: linkedStation ?? p.primary ?? defaultStation,
       grade: fuel,
       radius: 5,
       sort: "price",
@@ -277,9 +287,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   }, []);
   useEffect(() => {
     if (!filters) return;
-    const params = new URLSearchParams({ tab, station: filters.station, grade: filters.grade });
+    const params = new URLSearchParams({
+      tab,
+      station: filters.station,
+      grade: filters.grade,
+    });
+    if (emptyDashboard) params.delete("station");
     window.history.replaceState(window.history.state, "", "/prices?" + params);
-  }, [filters, tab]);
+  }, [filters, tab, emptyDashboard]);
 
   function update(changes: Partial<Preferences>) {
     const next = { ...prefs, ...changes };
@@ -302,18 +317,19 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   }
   function go(next: Tab, id?: string, suburb = "") {
     stationCamera.current = null;
+    setLinkedDashboard(false);
     setSearch(
       next === "stations" && id ? (board?.sites?.find((s) => s.id === id)?.name ?? "") : suburb,
     );
     setFocusStation(next === "stations" ? id : undefined);
     if (id) choose(id);
-    else if (next === "dashboard" || next === "wallet" || next === "settings")
+    else if (prefs.primary && (next === "dashboard" || next === "wallet" || next === "settings"))
       choose(prefs.primary);
     setTab(next);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
-  function makePrimary(id: string) {
-    choose(id);
+  function setFavourite(id: string | null) {
+    if (id) choose(id);
     update({ primary: id });
   }
   const ready = body?.state === "ready" ? body : null;
@@ -359,7 +375,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         </button>
         <div className="ft-status">
           <span>Simulated</span>
-          <PushAlerts board={ready} hostedDemo={hostedDemo} />
+          <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} />
         </div>
       </header>
       <main className="ft-content" aria-busy={busy}>
@@ -377,7 +393,16 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             Your browser blocked saving. Changes last until you close or refresh this page.
           </p>
         )}
-        {board ? (
+        {emptyDashboard ? (
+          <section className="ft-card ft-notice">
+            <Star size={28} aria-hidden />
+            <h1>No favourite station</h1>
+            <p>Tap a star in Stations to see that station’s price and 7-day outlook here.</p>
+            <button className="ft-action" onClick={() => go("stations")}>
+              Choose a station
+            </button>
+          </section>
+        ) : board ? (
           <>
             {tab === "dashboard" && (
               <Dashboard
@@ -398,7 +423,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 prefs={active}
                 date={date}
                 choose={choose}
-                makePrimary={makePrimary}
+                setFavourite={setFavourite}
                 geoKey={geoKey}
                 query={search}
                 setQuery={(text) => {

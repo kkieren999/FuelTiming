@@ -22,6 +22,17 @@ const station: MapSite = {
   postcode: "4103",
 };
 const today = "2026-12-23";
+test("a dashboard favourite survives reload, replacement and deliberate removal", () => {
+  assert.equal(loadPreferences(null).primary, initialPreferences.primary);
+  const saved = loadPreferences(JSON.stringify({ ...initialPreferences, primary: "21" }));
+  assert.equal(saved.primary, "21");
+  const replacement = loadPreferences(JSON.stringify({ ...saved, primary: "42" }));
+  assert.equal(replacement.primary, "42");
+  const cleared = loadPreferences(JSON.stringify({ ...replacement, primary: null }));
+  assert.equal(cleared.primary, null);
+  assert.equal(loadPreferences(JSON.stringify({ ...cleared, grade: "U91" })).primary, null);
+});
+
 test("demo preferences validate inputs and never restore a map key", () => {
   assert.deepEqual(loadPreferences("{"), initialPreferences);
   const prefs = loadPreferences(

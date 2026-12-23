@@ -42,29 +42,31 @@ export function DemoWallet({ board, prefs, update, date }: Props & { date: strin
   const [price, setPrice] = useState("");
   return (
     <div className="ft-options">
-      <section className="ft-card">
-        <h2>
-          <WalletCards size={19} />
-          {board.selected?.name ?? "Choose a station"}
-        </h2>
-        {deal ? (
-          <>
-            <strong className="ft-large">
-              {money(deal.total)} <small>for {prefs.litres} L</small>
-            </strong>
-            <p>
-              {deal.offer
-                ? deal.offer +
-                  " saves " +
-                  money((deal.discount * prefs.litres) / 100) +
-                  " on this fill."
-                : "No matching discount selected."}
-            </p>
-          </>
-        ) : (
-          <p>No price available for {prefs.grade}.</p>
-        )}
-      </section>
+      {prefs.primary && (
+        <section className="ft-card">
+          <h2>
+            <WalletCards size={19} />
+            {board.selected?.name ?? "Choose a station"}
+          </h2>
+          {deal ? (
+            <>
+              <strong className="ft-large">
+                {money(deal.total)} <small>for {prefs.litres} L</small>
+              </strong>
+              <p>
+                {deal.offer
+                  ? deal.offer +
+                    " saves " +
+                    money((deal.discount * prefs.litres) / 100) +
+                    " on this fill."
+                  : "No matching discount selected."}
+              </p>
+            </>
+          ) : (
+            <p>No price available for {prefs.grade}.</p>
+          )}
+        </section>
+      )}
       <section className="ft-card">
         <h2>My discounts</h2>
         <p>
@@ -267,12 +269,16 @@ export function DemoSettings({
       <section className="ft-card">
         <h2>Demo &amp; data</h2>
         <p>
-          Manage notifications with the bell at the top. A new primary station doesn’t change an
-          existing alert subscription.
+          Changing your favourite leaves existing alerts in place. Use the bell to switch alerts to
+          another station or grade.
         </p>
         <a
           className="ft-linkrow"
-          href={"/prices?view=board&station=" + prefs.primary + "&grade=" + prefs.grade}
+          href={
+            "/prices?view=board&grade=" +
+            prefs.grade +
+            (prefs.primary ? "&station=" + prefs.primary : "")
+          }
         >
           Price comparison board
           <ChevronRight size={16} />

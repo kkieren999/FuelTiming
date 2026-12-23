@@ -101,6 +101,16 @@ test("search and distance stay anchored to the primary station when a different 
   assert.deepEqual(previous, { ...prefs, enabled: ["freedom", "linkt", "racq"] });
 });
 
+test("changing the favourite updates card distances without changing discounted prices", () => {
+  const saved = stationCards(sample, { ...prefs, primary: "4" }, date);
+  const cleared = stationCards(sample, { ...prefs, primary: null }, date);
+  assert.equal(saved.find((s) => s.id === "4")?.fromPrimary, 0);
+  assert.ok(saved[0].fromPrimary! > 0);
+  assert.ok(cleared.every((s) => s.fromPrimary === null));
+  assert.deepEqual(saved.map(cardPrice), cleared.map(cardPrice));
+  assert.equal(cleared[0].deal?.offer, "Friends of Freedom");
+});
+
 test("logos are local, including known aliases, and uncertain retailers have no logo", () => {
   for (const s of [
     ...sample,

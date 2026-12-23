@@ -7,7 +7,8 @@ import type { Grade } from "./types";
 export const demoKey = "fueltiming.demo.v1";
 
 export type Preferences = {
-  primary: string;
+  // null means the user explicitly cleared their dashboard favourite.
+  primary: string | null;
   grade: Grade;
   litres: number;
   minimum: number;
@@ -37,7 +38,7 @@ export function loadPreferences(raw: string | null): Preferences {
     const p = JSON.parse(raw) as Preferences;
     const lock = p.lock;
     return {
-      primary: id(p.primary) ? p.primary : defaultStation,
+      primary: p.primary === null || id(p.primary) ? p.primary : defaultStation,
       grade: p.grade === "U91" ? "U91" : "E10",
       litres: Number.isInteger(p.litres) && p.litres >= 5 && p.litres <= 100 ? p.litres : 45,
       minimum: Number.isInteger(p.minimum) && p.minimum >= 0 && p.minimum <= 20 ? p.minimum : 2,
