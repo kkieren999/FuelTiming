@@ -110,9 +110,12 @@ function Dashboard({
   const site = board.selected;
   if (!site)
     return (
-      <button className="ft-action" onClick={() => go("stations")}>
-        Choose a station
-      </button>
+      <div className="ft-heading">
+        <button className="ft-action" onClick={() => go("stations")}>
+          Choose a station
+        </button>
+        {gradePicker}
+      </div>
     );
   const signal = board.timing?.current;
   const action = signal?.action;
@@ -387,11 +390,11 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         </div>
       </header>
       <main className="ft-content" aria-busy={busy}>
-        {tab !== "dashboard" && (tab !== "stations" || !board) && (
+        {(tab !== "dashboard" || emptyDashboard) && (tab !== "stations" || !board) && (
           <div className="ft-heading">
             <div>
               <h1>{tabs.find(([id]) => id === tab)?.[1]}</h1>
-              <p>{descriptions[tab]}</p>
+              {descriptions[tab] && <p>{descriptions[tab]}</p>}
             </div>
             {tab !== "settings" && gradePicker}
           </div>
@@ -404,7 +407,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         {emptyDashboard ? (
           <section className="ft-card ft-notice">
             <Star size={28} aria-hidden />
-            <h1>No favourite station</h1>
+            <h2>No favourite station</h2>
             <p>Tap a star in Stations to see that station’s price and history here.</p>
             <button className="ft-action" onClick={() => go("stations")}>
               Choose a station

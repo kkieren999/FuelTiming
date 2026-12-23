@@ -106,15 +106,13 @@
   margin-top: 3px;
   color: var(--ft-muted);
 }
-.ft-app .ft-grade,
 .ft-app .ft-select {
   display: inline-flex;
   position: relative;
   flex: none;
   align-items: center;
 }
-.ft-app .ft-select select,
-.ft-app .ft-grade > span {
+.ft-app .ft-select select {
   display: inline-flex;
   align-items: center;
   appearance: none;
@@ -128,27 +126,9 @@
   border-radius: 12px;
   font-size: 14px;
 }
-.ft-app .ft-grade select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  font-size: 16px;
-  cursor: pointer;
-}
-.ft-grade:focus-within {
-  outline: 3px solid #369cd8;
-  outline-offset: 2px;
-  border-radius: 12px;
-}
-.ft-grade > span {
-  white-space: nowrap;
-}
 .ft-find-fuel {
   margin-top: 14px;
 }
-.ft-grade svg,
 .ft-select svg {
   pointer-events: none;
   position: absolute;

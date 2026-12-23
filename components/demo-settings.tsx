@@ -154,10 +154,10 @@ export function DemoSettings({
           <Settings2 size={19} />
           Fuel preferences
         </h2>
-        <label className="ft-option-row">
-          Fuel grade
+        <div className="ft-option-row">
+          <span>Fuel grade</span>
           <FuelPicker value={prefs.grade} change={changeGrade} />
-        </label>
+        </div>
         <label className="ft-option-row">
           Typical fill
           <span className="ft-select">
