@@ -1,14 +1,18 @@
 # FuelTiming Wallet
 
-These scenarios apply a **23 December 2026** snapshot of offer rules to one hypothetical E10 or U91 purchase of 5–100 litres. The Queensland archive supplies the pump price. It does not include a driver's memberships, redemptions or historical retailer participation.
+These scenarios apply a **23 December 2026** snapshot of offer rules to a hypothetical purchase of 5–100 litres. The phone demo uses simulated prices. The Brisbane replay uses historical E10 and U91 pump prices. It does not include a driver's memberships, redemptions or historical retailer participation.
 
 When you enable an offer, you assume you already qualify, have a valid voucher or barcode, have no prior redemptions preventing this purchase and can redeem at this site. The engine recognises networks from station names and brands. A match cannot confirm that a particular site accepts the offer. Site names can reflect a later rebrand. Check the provider's app or site before relying on a discount.
+
+## Fuel coverage
+
+The simulator assumes petrol and diesel discounts apply to E10, U91, premium petrol and both diesel categories at participating sites. The combined 95/96 category uses the 95 rate. Premium diesel uses the diesel rate. These are estimates. Eligibility for each product and site needs confirmation with the retailer. The only LPG discount modelled is RACQ at Caltex. The demo makes no discount assumptions for E85 or Opal and disables Fuel Lock for these products and LPG.
 
 ## Rules used in the calculator
 
 | Offer and source | Assumption for this fill |
 | --- | --- |
-| [Friends of Freedom](https://www.freedomfuels.com.au/friends-of-freedom/) | 8¢/L at participating Freedom Fuels. Show your member card. Limit one transaction of up to 120 L per day. |
+| [Friends of Freedom](https://www.freedomfuels.com.au/friends-of-freedom/) | 10¢/L on premium 95 and 98, 8¢/L on E10, U91 and diesel at participating Freedom Fuels. Show your member card. Limit one transaction of up to 120 L per day. |
 | [Linkt Rewards](https://www.linkt.com.au/legal/rewards/7-eleven/brisbane) | 6¢/L at 7-Eleven with the Linkt app barcode. Eligible personal accounts, 2–120 L per transaction, twice per 24 hours. |
 | [Budget Direct](https://www.budgetdirect.com.au/existing-customers/fuel-rewards.html) | 6¢/L at 7-Eleven with an eligible in-store barcode. Up to 100 L per transaction, twice daily. |
 | [RACQ](https://www.racq.com.au/car/queensland-fuel-prices) | 4¢/L with a member card at participating [Caltex](https://www.racq.com.au/membership/benefits-and-discounts/car-and-fuel/caltex) and Pacific Fuel Solutions stations. |

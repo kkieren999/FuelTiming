@@ -69,6 +69,13 @@ test("hosted demo sends once on signup, throttles tests and cancels a queued tes
 
   const config = await (await handle(new Request(url))).json();
   assert.deepEqual(config, { publicKey: keys.publicKey });
+  preference.grade = "Diesel";
+  assert.equal((await post("save")).status, 409);
+  preference.grade = "U91";
+  preference.station = "61451732"; // Mount Isa has U91 but no Brisbane forecast.
+  assert.equal((await post("save")).status, 409);
+  preference.grade = "E10";
+  preference.station = "61401545";
   assert.equal((await post("save")).status, 200);
   assert.ok(tasks.length > 0);
   await drain();

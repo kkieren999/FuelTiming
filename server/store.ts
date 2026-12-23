@@ -94,7 +94,7 @@ function currentQuotes(catalogue: Catalogue, batch: Quote[], previous?: Snapshot
   // quote is an explicit stock-out, which counts towards reporting coverage.
   const quotes = [...latest.values()];
   if (previous) {
-    for (const grade of ["E10", "U91"]) {
+    for (const grade of new Set(previous.quotes.map((q) => q.grade))) {
       const ids = (rows: Quote[]) => rows.filter((q) => q.grade === grade).map((q) => q.siteId);
       checkCoverage(ids(previous.quotes), new Set(ids(quotes)));
     }
@@ -186,7 +186,9 @@ export async function sync(
     let catalogue: Catalogue | undefined =
       typeof claim.catalogue === "string" ? JSON.parse(claim.catalogue) : undefined;
     let catalogueAt = Number(claim.catalogue_at);
-    if (!catalogue || started - catalogueAt >= CATALOGUE_INTERVAL) {
+    // An offline fixture can gain products or sites between app releases.
+    // Always read its bundled catalogue. Live upstream requests remain daily.
+    if (!catalogue || feed.simulation || started - catalogueAt >= CATALOGUE_INTERVAL) {
       const fresh = await feed.catalogue();
       validateCatalogue(fresh, catalogue);
       catalogue = fresh;

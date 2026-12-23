@@ -1,4 +1,4 @@
-import type { Grade } from "../lib/types";
+import type { Fuel } from "../lib/fuels";
 import type { Catalogue, Feed, Quote, Site } from "./feed";
 
 // Fuel Prices QLD Direct API (OUT) v1.7. Never accept a host from the caller.
@@ -40,13 +40,17 @@ function id(value: unknown) {
   return Number.isSafeInteger(n) && n > 0 ? String(n) : "";
 }
 
-function grade(value: unknown): Grade | undefined {
-  // Use the current country catalogue. Premium Unleaded is a separate product.
-  switch (
-    text(value)
-      .toUpperCase()
-      .replace(/[\s()-]/g, "")
-  ) {
+function grade(value: unknown): Fuel | undefined {
+  // Match complete names from the supplied catalogue. Do not guess the octane
+  // of an unspecified premium or turn a mixed label into regular unleaded.
+  const name = text(value)
+    .toUpperCase()
+    .replace(/[\s()-]/g, "");
+  const premium = /^(?:P?ULP|(?:PREMIUM)?UNLEADED|PREMIUM|P|U)(95(?:\/96)?|96|98)(?:RON)?$/.exec(
+    name,
+  );
+  if (premium) return premium[1] === "98" ? "P98" : "P95";
+  switch (name) {
     case "E10":
     case "UNLEADEDE10":
     case "E10UNLEADED":
@@ -58,6 +62,20 @@ function grade(value: unknown): Grade | undefined {
     case "ULP":
     case "ULP91":
       return "U91";
+    case "DIESEL":
+      return "Diesel";
+    case "PREMIUMDIESEL":
+    case "DIESELPREMIUM":
+      return "PremiumDiesel";
+    case "LPG":
+    case "LPGAS":
+    case "AUTOGAS":
+      return "LPG";
+    case "E85":
+      return "E85";
+    case "OPAL":
+    case "OPAL91":
+      return "Opal";
   }
 }
 

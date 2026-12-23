@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "FuelTiming · Brisbane",
+    name: "FuelTiming · Queensland",
     short_name: "FuelTiming",
-    description: "Compare Brisbane fuel prices, explore price cycles and follow your usual station.",
+    description: "Compare fuel prices across Queensland, explore price cycles and follow your usual station.",
     lang: "en-AU",
     id: "/",
     scope: "/",

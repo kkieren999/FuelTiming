@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { parseFilters, project } from "../../../server/board";
 import { database, dataPath, mode } from "../../../server/config";
-import { readDemoHistory, readTiming } from "../../../server/ledger";
+import { readTiming } from "../../../server/ledger";
+import { demoHistory } from "../../../server/demo-history";
 import { readSnapshot } from "../../../server/store";
 import type { Prices } from "../../../lib/board";
 
@@ -33,10 +34,11 @@ export function GET(request: Request) {
     const board = project(snapshot, source, filter, Date.now(), notice, dashboard);
     if (board.state === "ready" && snapshot) {
       board.timing = readTiming(database(source), source, snapshot, filter.station, filter.grade);
-      if (dashboard && board.timing) {
-        board.history = readDemoHistory(
-          database("demo"),
-          board.timing.day,
+      if (dashboard && board.selected && snapshot.simDay != null) {
+        board.history = demoHistory(
+          snapshot.sites,
+          snapshot.quotes,
+          snapshot.simDay,
           filter.station,
           filter.grade,
         );

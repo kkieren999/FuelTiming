@@ -194,7 +194,7 @@ export function TimingPanel({
   if (!timing)
     return (
       <p className="timing-unavailable muted">
-        Timing is unavailable here. Forecasts cover the Brisbane sample only.
+        Forecasts cover E10 and U91 in the Brisbane model area only.
       </p>
     );
   const { current, day, stepSeconds } = timing;

@@ -9,6 +9,8 @@ npm ci
 npm run demo
 ```
 
+The [Queensland station catalogue](DATA.md) uses the fuel codes `E10`, `U91`, `P95`, `P98`, `Diesel`, `PremiumDiesel`, `LPG`, `E85` and `Opal`. Use these exact values in the `grade` URL parameter. The live adapter resolves fuel IDs by name from the supplied catalogue. The expanded mapping has been tested with offline fixtures and still requires confirmation after API approval.
+
 Open [the price board](http://localhost:3000/prices). Each successful five-minute sync advances one simulated day. For a result in about 70 seconds, use `npm run demo:fast`. It sets `FUELTIMING_DEMO_FAST=1` and syncs every ten seconds. Both commands start the worker and dev server without Queensland API calls or credentials. Press Ctrl+C to stop both.
 
 A fresh demo seeds 79 synthetic days (indices 0–78). The first sync adds **Day 80** (index 79). At Freedom Fuels Mt Gravatt the E10 **Fill up** alert starts at 169.9¢/L. The price jumps on Day 83. Refresh on Day 87 to see the alert move from **Pending** to **Hit** after seven complete closes.
@@ -16,8 +18,8 @@ A fresh demo seeds 79 synthetic days (indices 0–78). The first sync adds **Day
 | `FUELTIMING_MODE` | What opens at `/` | Data source |
 | --- | --- | --- |
 | `off` (default) | Historical replay | Bundled [Brisbane archive](DATA.md). No worker needed. |
-| `demo` | `/prices` | Generated prices and availability at 228 archived Brisbane locations |
-| `qld` | `/prices` | Reported E10 and U91 prices at Queensland stations available to the subscriber |
+| `demo` | `/prices` | Generated prices and stock-outs across the nine fuel types at 1,825 Queensland locations |
+| `qld` | `/prices` | Reported prices for recognised Queensland fuel types available to the subscriber |
 
 The live [forecast](MODEL.md) uses only observations from the Queensland worker. Neither [historical replay](http://localhost:3000/replay) nor simulated prices fill gaps. Retailers have up to 30 minutes to report changes. Check the pump before buying.
 
@@ -39,7 +41,7 @@ Choose **Turn off alerts** before changing demo directories, switching modes or 
 
 ## How live forecasts become results
 
-Forecasts cover only the Brisbane sample rectangle (latitude −27.60 to −27.35, longitude 152.92 to 153.16). Allow at least seven consecutive daily prices per station and grade, plus enough comparable stations. Each successful refresh recalculates the provisional intraday forecast.
+Forecasts and demo alerts cover only E10 and U91 in the Brisbane sample rectangle (latitude −27.60 to −27.35, longitude 152.92 to 153.16). Allow at least seven consecutive daily prices per station and grade, plus enough comparable stations. Each successful refresh recalculates the provisional intraday forecast.
 
 At the first successful sync after midnight Brisbane time (AEST), the worker logs the previous day's final decision. The last successful snapshot before midnight must be under 30 minutes old at midnight, with a catalogue under 24 hours old. Monitor those final polls.
 

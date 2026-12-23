@@ -58,7 +58,7 @@ async function compile() {
   assets["/"] = [
     "text/html",
     `<!doctype html><html lang="en-AU">
-<head><meta charset="utf-8"><title>FuelTiming · Brisbane</title>
+<head><meta charset="utf-8"><title>FuelTiming · Queensland</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07533e"><meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FuelTiming">

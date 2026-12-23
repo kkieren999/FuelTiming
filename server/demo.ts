@@ -1,16 +1,26 @@
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
-import type { Market } from "../lib/types";
+import { fuels, type Fuel } from "../lib/fuels";
+import { loadCatalogue } from "./catalogue";
 import { cyclePrice, DEMO_DAY } from "./cycle";
 import type { Feed } from "./feed";
 import { qldFeed } from "./qld";
 
+// These IDs are local fixtures. The live decoder resolves IDs by catalogue name.
+const products: Record<Fuel, [number, string]> = {
+  E10: [12, "e10"],
+  U91: [2, "Unleaded"],
+  P95: [101, "PULP 95/96 RON"],
+  P98: [102, "PULP 98 RON"],
+  Diesel: [103, "Diesel"],
+  PremiumDiesel: [104, "Premium Diesel"],
+  LPG: [105, "LPG"],
+  E85: [106, "e85"],
+  Opal: [107, "OPAL"],
+};
+
 // Exercise the actual HTTP decoder with an in-memory transport. Locations come
 // from our open archive. None of the synthetic prices represent current reports.
 export function demoFeed(clock = Date.now, fast = false): Feed {
-  const { stations }: Market = JSON.parse(
-    gunzipSync(readFileSync("data/brisbane.json.gz")).toString("utf8"),
-  );
+  const stations = loadCatalogue();
   const brands = [...new Set(stations.map((s) => s.brand))];
   const suburbs = [...new Set(stations.map((s) => s.suburb))];
   const endpoints = {
@@ -25,10 +35,10 @@ export function demoFeed(clock = Date.now, fast = false): Feed {
       })),
     }),
     GetCountryFuelTypes: () => ({
-      Fuels: [
-        { FuelId: 2, Name: "Unleaded" },
-        { FuelId: 12, Name: "e10" },
-      ],
+      Fuels: fuels.map((grade) => {
+        const [FuelId, Name] = products[grade];
+        return { FuelId, Name };
+      }),
     }),
     GetFullSiteDetails: () => ({
       S: stations.map((s) => ({
@@ -47,18 +57,13 @@ export function demoFeed(clock = Date.now, fast = false): Feed {
       const timestamp = new Date(clock()).toISOString().slice(0, 19);
       return {
         SitePrices: stations.flatMap((site) =>
-          (["E10", "U91"] as const).flatMap((grade) => {
-            if (!site.prices[grade].some((value) => value !== null)) return [];
-            return [
-              {
-                SiteId: Number(site.id),
-                FuelId: grade === "E10" ? 12 : 2,
-                Price: cyclePrice(site.id, grade, day) ?? 9999,
-                TransactionDateUtc: timestamp,
-                CollectionMethod: "Q",
-              },
-            ];
-          }),
+          site.fuels.map((grade) => ({
+            SiteId: Number(site.id),
+            FuelId: products[grade][0],
+            Price: cyclePrice(site.id, grade, day) ?? 9999,
+            TransactionDateUtc: timestamp,
+            CollectionMethod: "Q",
+          })),
         ),
       };
     },

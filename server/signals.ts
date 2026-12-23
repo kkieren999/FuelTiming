@@ -1,4 +1,5 @@
 import { analyse } from "../lib/forecast";
+import { isModelGrade } from "../lib/fuels";
 import type { Classification } from "../lib/classify";
 import type { Market, Station } from "../lib/types";
 import type { Site } from "./feed";
@@ -38,7 +39,7 @@ export function derive(
   for (const { day, quotes } of ordered) {
     for (const { siteId, grade, tenths } of quotes) {
       const station = byId.get(siteId);
-      if (!station || tenths === null) continue;
+      if (!station || !isModelGrade(grade) || tenths === null) continue;
       if (!Number.isInteger(tenths) || tenths < 500 || tenths > 5000) continue;
       station.prices[grade][day - start] = tenths / 10;
     }

@@ -75,6 +75,7 @@ body:has(.st-tab) {
 }
 .st-map {
   position: relative;
+  container-type: size;
   isolation: isolate;
   background: #eef1ec;
   border: 1px solid var(--ft-border);
@@ -743,14 +744,15 @@ body:has(.st-tab) {
   }
 }
 
-@container (max-height: 410px) {
+/* Keep all four controls above the attribution strip on short phone maps. */
+@container (max-height: 240px) {
   .st-map-tools {
     top: 6px;
     gap: 3px;
   }
   .st-map-tools button {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: clamp(24px, calc((100cqh - 49px) / 4), 40px);
   }
 }
 @media (max-height: 660px) {

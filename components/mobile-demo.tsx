@@ -26,11 +26,12 @@ import {
   type Preferences,
 } from "../lib/demo-preferences";
 import { money } from "../lib/replay";
-import type { Grade } from "../lib/types";
+import { fuelName, fuelShort, isFuel, type Fuel } from "../lib/fuels";
+import { FuelPicker } from "./fuel-picker";
 import { PushAlerts } from "./push-alerts";
 import { TimingPanel } from "./timing";
 import { usePrices } from "./use-prices";
-import { Stations, type StationCamera } from "./stations";
+import { Brand, Stations, type StationCamera } from "./stations";
 import { Cycle } from "./cycle";
 import { DemoSettings, DemoWallet } from "./demo-settings";
 import "./mobile-demo.css";
@@ -45,7 +46,7 @@ const tabs = [
 type Tab = (typeof tabs)[number][0];
 const descriptions = {
   dashboard: "",
-  cycle: "Brisbane fuel market",
+  cycle: "Queensland fuel market",
   stations: "Lowest price first · ¢/L",
   wallet: "Compare discounts on your usual fill.",
   settings: "Saved on this device",
@@ -59,22 +60,6 @@ const messages: Record<Exclude<Prices, Board>["state"], string> = {
   unavailable: "Prices are temporarily unavailable.",
 };
 const amount = (v: number) => (v / 10).toFixed(1) + "¢";
-
-function GradePicker({ value, change }: { value: Grade; change: (grade: Grade) => void }) {
-  return (
-    <label className="ft-grade">
-      <select
-        aria-label="Fuel grade"
-        value={value}
-        onChange={(e) => change(e.target.value as Grade)}
-      >
-        <option>E10</option>
-        <option>U91</option>
-      </select>
-      <ChevronDown size={15} />
-    </label>
-  );
-}
 
 function Trend({ history }: { history: NonNullable<Board["history"]> }) {
   const values = history.market.slice(-30);
@@ -95,7 +80,7 @@ function Trend({ history }: { history: NonNullable<Board["history"]> }) {
       className="ft-trend"
       viewBox="0 0 100 36"
       role="img"
-      aria-label="Brisbane median over the last 30 simulated days"
+      aria-label="Queensland median over the last 30 simulated days"
     >
       <path
         d={points.join(" ")}
@@ -138,9 +123,7 @@ function Dashboard({
         ? "Wait if you can"
         : action === "Watch"
           ? "Watch prices"
-          : action === "Monitor"
-            ? "Keep an eye on prices"
-            : "No forecast";
+          : "Keep an eye on prices";
   const caption =
     action === "Fill up"
       ? "A rise of 10¢/L or more is possible in the next week."
@@ -148,23 +131,23 @@ function Dashboard({
         ? "There are early signs of a rise. Check again before filling up."
         : action === "Wait"
           ? "Prices may ease. Only wait if you have enough fuel."
-          : action === "Monitor"
-            ? "There’s no new fill-up signal for this station."
-            : site.tenths === null
-              ? "No current price for this grade. Try a different station or fuel."
-              : "Waiting for the next forecast.";
+          : "There’s no new fill-up signal for this station.";
   const deal = fillQuote(site, prefs, date);
   const other = deal && alternative(board.sites ?? [], site.id, prefs, date, deal.total);
   const median = board.history?.market.at(-1);
+  const gap = site.tenths != null && median != null ? site.tenths - median : null;
+  const comparison =
+    gap == null
+      ? "No comparison"
+      : gap === 0
+        ? "At the QLD median"
+        : amount(Math.abs(gap)) + "/L " + (gap < 0 ? "below" : "above") + " median";
+  const missing = site.reportedAt === null;
   return (
     <>
       <div className="ft-heading">
-        <button className="ft-chosen" onClick={() => go("stations", site.id)}>
-          {site.id === prefs.primary ? (
-            <Star className="ft-favourite" size={21} aria-label="Dashboard favourite" />
-          ) : (
-            <MapPin size={21} />
-          )}
+        <button className="ft-chosen" onClick={() => go("stations", missing ? undefined : site.id)}>
+          <Brand key={site.id} site={site} />
           <span>{site.name}</span>
           <ChevronDown size={17} />
         </button>
@@ -173,10 +156,34 @@ function Dashboard({
       <section className="ft-card ft-verdict" aria-label="Fuel timing" data-action={action}>
         <div className="ft-wash">
           <div className="ft-kicker">
-            <TrendingUp size={17} /> 7-day outlook
+            <TrendingUp size={17} />{" "}
+            {signal ? "7-day outlook" : "Queensland · " + fuelName[board.grade]}
           </div>
-          <h1>{title}</h1>
-          <p>{caption}</p>
+          <h1>
+            {signal
+              ? title
+              : missing
+                ? "No report here"
+                : site.tenths == null
+                  ? "Out of stock"
+                  : comparison}
+          </h1>
+          <p>
+            {signal
+              ? caption
+              : missing
+                ? "This station has no recorded price for " + fuelName[board.grade] + "."
+                : site.tenths == null
+                  ? "This fuel is temporarily unavailable in the simulation."
+                  : board.timing
+                    ? "Based on simulated pump prices. There’s no forecast for this station today."
+                    : "Based on simulated pump prices. Forecasts cover Brisbane E10 and U91 only."}
+          </p>
+          {site.tenths == null && (
+            <button className="ft-action ft-find-fuel" onClick={() => go("stations")}>
+              Find {fuelName[board.grade]} stations
+            </button>
+          )}
           {signal && (
             <details key={site.id + board.grade}>
               <summary>
@@ -188,7 +195,7 @@ function Dashboard({
         </div>
         <div className="ft-cost">
           <div>
-            Simulated {board.grade} price
+            Simulated {fuelShort[board.grade]} price
             <strong>
               {site.tenths === null ? "—" : amount(site.tenths)}
               <small>/L</small>
@@ -227,18 +234,18 @@ function Dashboard({
       )}
       <button className="ft-card ft-line-item" onClick={() => go("cycle")}>
         <span>
-          <small>Brisbane fuel cycle</small>
-          <strong>{signal?.phase ?? "Price history"}</strong>
+          <small>Queensland · {fuelName[board.grade]}</small>
+          <strong>Price history</strong>
           {median != null && <small>Median {amount(median)}/L</small>}
         </span>
         {board.history && <Trend history={board.history} />}
         <ChevronRight size={18} />
       </button>
       <div className="ft-card ft-links">
-        <TimingPanel logOnly board={board} choose={(id) => go("stations", id)} />
+        {board.timing && <TimingPanel logOnly board={board} choose={(id) => go("stations", id)} />}
         <a className="ft-linkrow" href="/replay">
           <History size={18} />
-          Historical replay
+          Brisbane replay · E10 &amp; U91
           <ChevronRight size={16} />
         </a>
       </div>
@@ -273,7 +280,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     const id = query.get("station") ?? "";
     const linkedStation = /^\d{1,15}$/.test(id) ? id : null;
     const grade = query.get("grade");
-    const fuel = grade === "E10" || grade === "U91" ? grade : p.grade;
+    const fuel = isFuel(grade) ? grade : p.grade;
     setTab(start);
     setLinkedDashboard(start === "dashboard" && !!linkedStation);
     setPrefs(p);
@@ -311,7 +318,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
       current && current.station !== station ? { ...current, station } : current,
     );
   }
-  function changeGrade(grade: Grade) {
+  function changeGrade(grade: Fuel) {
     update({ grade });
     setFilters((current) => current && { ...current, grade });
   }
@@ -349,11 +356,12 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         : null);
   const grade = filters?.grade ?? prefs.grade;
   const active = { ...prefs, grade };
-  const gradePicker = <GradePicker value={grade} change={changeGrade} />;
+  const gradePicker = <FuelPicker compact value={grade} change={changeGrade} />;
+  const day = board?.history?.day ?? board?.timing?.day;
   const date = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
   const footer = (
     <div className="ft-foot">
-      <span>{board?.timing && <>Simulated day {board.timing.day + 1} · </>}Test prices only</span>
+      <span>{day != null && <>Simulated day {day + 1} · </>}Test prices only</span>
       <button onClick={reload} disabled={busy} aria-label="Refresh prices">
         <RefreshCw size={14} />
         Refresh
@@ -397,7 +405,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           <section className="ft-card ft-notice">
             <Star size={28} aria-hidden />
             <h1>No favourite station</h1>
-            <p>Tap a star in Stations to see that station’s price and 7-day outlook here.</p>
+            <p>Tap a star in Stations to see that station’s price and history here.</p>
             <button className="ft-action" onClick={() => go("stations")}>
               Choose a station
             </button>

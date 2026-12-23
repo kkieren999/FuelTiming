@@ -27,27 +27,20 @@ function recentRange(values: Series) {
 
 function Phase({ board }: { board: Board }) {
   const range = recentRange(board.history?.market ?? []);
-  const phase = board.timing?.current?.phase;
-  const title =
-    phase === "Near low"
-      ? "Near cycle low"
-      : phase === "Near peak"
-        ? "Near cycle high"
-        : phase === "Rising" || phase === "Falling"
-          ? "Prices are " + phase.toLowerCase()
-          : phase === "Steady"
-            ? "Prices are steady"
-            : "Brisbane median";
+  const current = board.history?.market.at(-1) ?? null;
   return (
-    <section className="fc-phase" aria-label="Current cycle phase">
+    <section className="fc-phase" aria-label="Queensland price range">
       <div className="fc-label">
-        <Activity size={16} /> Current cycle phase
+        <Activity size={16} /> Queensland median
       </div>
-      <h2>{title}</h2>
+      <h2>
+        {cents(current)}
+        {current != null && "/L"}
+      </h2>
       {range ? (
         <>
           <p>
-            Brisbane’s median is{" "}
+            The simulated median is{" "}
             {range.gap === 0 ? <strong>at</strong> : <strong>{cents(range.gap)}/L above</strong>}{" "}
             its <span className="fc-low">{range.days}-day low.</span>
           </p>
@@ -64,7 +57,7 @@ function Phase({ board }: { board: Board }) {
           )}
         </>
       ) : (
-        <p>Waiting for enough Brisbane prices to compare.</p>
+        <p>Waiting for enough Queensland prices to compare.</p>
       )}
     </section>
   );
@@ -216,7 +209,7 @@ function Comparison({
     <>
       <div className="fc-legend" role="group" aria-label="Show price series">
         {(["market", "station"] as const).map((key) => {
-          const name = key === "market" ? "Brisbane median" : "Selected station";
+          const name = key === "market" ? "QLD median" : "Selected station";
           return (
             <button
               type="button"
@@ -253,7 +246,7 @@ function Comparison({
         className="fc-slider"
         type="range"
         aria-label="Price history day"
-        aria-valuetext={`${label(i)}, Brisbane median ${cents(median)}, station ${cents(price)}`}
+        aria-valuetext={`${label(i)}, Queensland median ${cents(median)}, station ${cents(price)}`}
         min={0}
         max={n - 1}
         value={i}
@@ -296,7 +289,9 @@ function Outlook({ board }: { board: Board }) {
     <section className="fc-outlook" aria-label="Current station outlook" data-action={action}>
       <div className="fc-row">
         <div>
-          <div className="fc-label">Next {ALERT_DAYS} days</div>
+          <div className="fc-label">
+            Next {ALERT_DAYS} days{current && " · Brisbane · " + current.phase}
+          </div>
           <h2>{action === "Fill up" ? "Fill up soon" : (action ?? "No signal")}</h2>
         </div>
         <span>
@@ -352,7 +347,7 @@ export function Cycle({ board, primary, choose }: Props) {
         <label className="fc-picker">
           <MapPin size={16} aria-hidden />
           <select
-            aria-label="Compare station with Brisbane"
+            aria-label="Compare station with Queensland"
             value={selected?.id ?? ""}
             onChange={(event) => choose(event.target.value)}
           >
@@ -383,7 +378,11 @@ export function Cycle({ board, primary, choose }: Props) {
           <p className="fc-empty">Price history is unavailable for this station.</p>
         )}
       </section>
-      <Outlook key={selected?.id} board={board} />
+      {board.timing ? (
+        <Outlook key={selected?.id} board={board} />
+      ) : (
+        <p className="fc-note">Forecasts cover E10 and U91 in the Brisbane model area only.</p>
+      )}
     </div>
   );
 }

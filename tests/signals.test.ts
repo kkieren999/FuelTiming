@@ -47,7 +47,12 @@ test("only catalogue sites inside the inclusive Brisbane rectangle contribute", 
   const tape = frames();
   const expected = derive(sites, tape, 7);
   for (const { quotes } of tape) {
-    quotes.push({ ...quotes[0], siteId: "outside" }, { ...quotes[0], siteId: "unknown" });
+    quotes.push(
+      { ...quotes[0], siteId: "outside" },
+      { ...quotes[0], siteId: "unknown" },
+      { ...quotes[0], grade: "P95", tenths: 2359 },
+      { ...quotes[0], grade: "Diesel", tenths: 1829 },
+    );
   }
   const outside = { ...site, id: "outside", lng: 154 };
   assert.deepEqual(derive([...sites, outside], tape, 7), expected);

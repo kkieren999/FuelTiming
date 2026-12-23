@@ -2,9 +2,9 @@
 
 [**Open the private phone demo**](https://fueltiming-brisbane.racingelm2048.chatgpt.site) · [Cycle](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=cycle) · [Stations](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=stations) · [Phone testing guide](HOSTED.md)
 
-**Should I fill up at my usual servo or wait?** Watch the Brisbane fuel cycle, compare nearby E10 and U91 prices and check how often each alert came before a price rise.
+**Should I fill up at my usual servo or wait?** Compare fuel prices across Queensland and check your usual station’s price history. The demo includes 1,825 reporting sites and nine fuel types from the [Queensland catalogue](DATA.md). Forecasts and the historical backtest remain specific to E10 and U91 in the Brisbane study area.
 
-The private phone demo uses **simulated prices**. Sign in as the site owner. In **Stations**, the map labels the five cheapest prices in view. The fixed panel shows up to three cards. Tap a dot or label to put that station first and tap **×** to clear the selection. Drag down to hide the cards and give the map more space. Tap **Show stations** or pull the handle up to bring them back. Manage offers in **Wallet → My discounts**. The map and station cards automatically use your discounted prices. Tap the star beside a price to make that station your **Dashboard** favourite. Tap the filled star to clear it or another star to switch. **Undo** reverses the last change. Tap a card for fill costs without changing your favourite. The choice stays in this browser. Manage push alerts separately with the bell. Open **Cycle** to compare pump prices with the Brisbane median. Set a Fuel Lock in **Wallet** and your usual fill size in **Settings**. The full price comparison board and historical replay are still available from Settings.
+The private phone demo uses **simulated prices**. Sign in as the site owner. In **Stations**, the map labels the five cheapest prices in view. The fixed panel shows up to three cards. Tap a dot or label to put that station first and tap **×** to clear the selection. Drag down to hide the cards and give the map more space. Tap **Show stations** or pull the handle up to bring them back. Manage offers in **Wallet → My discounts**. The map and station cards automatically use your discounted prices. Tap the star beside a price to make that station your **Dashboard** favourite. Tap the filled star to clear it or another star to switch. **Undo** reverses the last change. Tap a card for fill costs without changing your favourite. The choice stays in this browser. Manage push alerts separately with the bell. Open **Cycle** to compare simulated pump prices with the Queensland median for that fuel. Set a Fuel Lock in **Wallet** and your usual fill size in **Settings**. The full price comparison board and historical replay are still available from Settings.
 
 To test push notifications, open the bell and select **Turn on alerts**. Choose **Test in 10 seconds** and lock your phone. For iPhone or iPad, first add the site to your Home Screen and launch it from the icon. The web app checks forecast alerts while the dashboard is open. The delayed test runs on the server after you leave the page.
 
@@ -17,7 +17,7 @@ npm ci
 npm run demo
 ```
 
-Open the [price board](http://localhost:3000/prices) in a browser with Web Push. The demo generates prices at 228 Brisbane locations and needs no Queensland token. **Notifications are real and prices are simulated.** Allow notifications only on a device you want to test.
+Open the [price board](http://localhost:3000/prices) in a browser with Web Push. The demo generates prices for historically reported fuels at 1,825 Queensland locations and needs no Queensland token. **Notifications are real and prices are simulated.** Allow notifications only on a device you want to test.
 
 1. Choose your station and grade. Open **Alerts** with the bell and optionally tick **Also send Watch alerts**. The default is **Fill up** only.
 2. Select **Turn on alerts**, allow the browser prompt and try **Send test**. Leave the demo process running. You can close the tab.

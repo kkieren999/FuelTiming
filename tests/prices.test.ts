@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { GET } from "../app/api/prices/route";
 import { defaultStation } from "../lib/board";
+import { fuels } from "../lib/fuels";
 import { parseFilters, project } from "../server/board";
+import { loadCatalogue } from "../server/catalogue";
 import { dataPath, database, mode } from "../server/config";
 import { demoFeed } from "../server/demo";
 import type { Feed, Snapshot } from "../server/feed";
@@ -84,6 +86,10 @@ test("search can find a distant station, recover a missing station and distingui
     absent.rows.map((r) => r.id),
     ["4", "3", "2"],
   );
+  const search = project(snapshot, "demo", { ...filter, q: "Here" }, start, "");
+  assert.ok(search.state === "ready");
+  assert.ok(search.rows.some((r) => r.name === "Unavailable"));
+  assert.ok(!search.rows.some((r) => r.name === "No matching grade"));
 });
 
 test("old or future polls and expired catalogues never expose price data", () => {
@@ -140,7 +146,8 @@ test("HTTP route is read-only, restricts output and requires public notices for 
   assert.equal((await run(200)).state, "off");
   for (const query of [
     "radius=888",
-    "grade=Diesel",
+    "grade=Unknown",
+    "grade=__proto__",
     "sort=all",
     "station=../",
     "q=" + "x".repeat(81),
@@ -160,7 +167,8 @@ test("HTTP route is read-only, restricts output and requires public notices for 
   );
   assert.equal(dashboardResponse.status, 200);
   const dashboard = await dashboardResponse.json();
-  assert.equal(dashboard.sites.length, 183);
+  const catalogue = loadCatalogue();
+  assert.equal(dashboard.sites.length, catalogue.filter((s) => s.fuels.includes("E10")).length);
   assert.deepEqual(dashboard.rows, demo.rows);
   assert.equal(dashboard.history.day, demo.timing.day);
   assert.equal(dashboard.history.station.at(-1), demo.selected.tenths);
@@ -172,6 +180,25 @@ test("HTTP route is read-only, restricts output and requires public notices for 
   assert.equal(marker.lng, station.lng);
   assert.equal(marker.tenths, demo.selected.tenths);
   assert.equal((await run(200)).checkedAt, demo.checkedAt);
+  for (const grade of fuels) {
+    const sellers = catalogue.filter((s) => s.fuels.includes(grade));
+    const regional = sellers.find((s) => s.lat > -25);
+    assert.ok(regional, grade);
+    const params = new URLSearchParams({ dashboard: "1", grade, station: regional.id });
+    const response = GET(new Request("https://example.test/api/prices?" + params));
+    assert.equal(response.status, 200);
+    const area = await response.json();
+    assert.equal(area.grade, grade);
+    assert.equal(area.selected.id, regional.id);
+    assert.equal(area.timing, undefined, "no Brisbane forecast outside the validated area");
+    assert.equal(area.history.station.at(-1), area.selected.tenths);
+    assert.ok(area.history.market.some(Number.isFinite));
+    assert.deepEqual(
+      area.sites.map((s: { id: string }) => s.id),
+      sellers.map((s) => s.id),
+    );
+  }
+  assert.equal((await run(200, "grade=Diesel")).timing, undefined);
   process.env.FUELTIMING_MODE = "qld";
   assert.equal((await run(503)).state, "waiting");
   await sync(database("qld"), "qld", feed);
@@ -199,6 +226,9 @@ test("demo uses the wire-format decoder, persists and changes over a five-minute
   const dir = mkdtempSync(".fuel-demo-test-");
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, "demo.sqlite");
+  const catalogue = loadCatalogue();
+  assert.ok(catalogue.length > 1500);
+  const expectedPairs = catalogue.flatMap((s) => s.fuels.map((grade) => [s.id, grade]));
   const observations = [];
   for (const now of [start, start + 300_000]) {
     assert.equal(
@@ -211,8 +241,11 @@ test("demo uses the wire-format decoder, persists and changes over a five-minute
       "updated",
     );
     const stored = readSnapshot(file, "demo")!;
-    assert.equal(stored.sites.length, 228);
-    assert.equal(stored.quotes.length, 402);
+    assert.equal(stored.sites.length, catalogue.length);
+    assert.deepEqual(
+      stored.quotes.map((q) => [q.siteId, q.grade]),
+      expectedPairs,
+    );
     const home = stored.quotes.find((q) => q.siteId === defaultStation && q.grade === "E10")!;
     assert.equal(home.reportedAt, now);
     observations.push(home.tenths);

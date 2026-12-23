@@ -1,3 +1,21 @@
+.board .ft-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.board .ft-select select {
+  appearance: none;
+  height: 44px;
+  padding: 0 27px 0 10px;
+  font-size: 16px;
+  border: 1px solid #dce6e0;
+  background: #e4f4ec;
+  color: #126349;
+  border-radius: 12px;
+}
+.board .controls {
+  flex-wrap: wrap;
+}
 .board .wordmark,
 .board .primary,
 .archive-link {

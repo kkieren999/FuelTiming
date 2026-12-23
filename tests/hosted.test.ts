@@ -8,7 +8,10 @@ import { buildTape } from "../hosted/tape";
 import { parseFilters, project } from "../server/board";
 import { DEMO_DAY } from "../server/cycle";
 import { demoFeed } from "../server/demo";
-import { readDemoHistory, readTiming } from "../server/ledger";
+import { readTiming } from "../server/ledger";
+import { demoHistory } from "../server/demo-history";
+import { fuels } from "../lib/fuels";
+import { loadCatalogue } from "../server/catalogue";
 import { readSnapshot, sync } from "../server/store";
 
 const checkedAt = Date.UTC(2025, 0, 1, 0, 0, 0, 234);
@@ -19,8 +22,30 @@ test("the 33-day tape is reproducible, compact and contains no archive price his
   assert.equal(CYCLE_DAYS, 33);
   assert.equal(JSON.stringify(buildTape()), json);
   assert.ok(gzipSync(json).length < 250_000);
-  assert.equal(tape.sites.length, 228);
+  assert.equal(tape.sites.length, 1825);
   assert.ok(tape.sites.every((site) => !("prices" in site)));
+});
+
+test("the phone demo offers all nine recorded products at exactly their reporting sites", () => {
+  const catalogue = loadCatalogue();
+  assert.equal(fuels.length, 9);
+  const served = new Set<string>();
+  for (const grade of fuels) {
+    const sellers = catalogue.filter((site) => site.fuels.includes(grade));
+    const picked = sellers.find((s) => s.lat > -26)!;
+    const params = new URLSearchParams({ station: picked.id, grade, dashboard: "1" });
+    const board = demoBoard(tape, 0, checkedAt, checkedAt, params);
+    assert.equal(board?.state, "ready");
+    assert.equal(board.selected?.id, picked.id);
+    assert.equal(board.timing, undefined);
+    assert.equal(board.history?.station.at(-1), board.selected?.tenths);
+    assert.deepEqual(
+      board.sites?.map((s) => s.id),
+      sellers.map((s) => s.id),
+    );
+    for (const site of board.sites!) served.add(site.id);
+  }
+  assert.equal(served.size, catalogue.length);
 });
 
 test("phone boards match the SQLite demo across dates, grades, searches and stock-outs", async (t) => {
@@ -38,6 +63,10 @@ test("phone boards match the SQLite demo across dates, grades, searches and stoc
       "",
       "station=61401150&grade=E10&sort=distance&radius=25",
       "station=61401545&grade=U91&q=Freedom",
+      "station=61470160&grade=Opal&q=Camooweal",
+      "station=61401545&grade=Diesel&q=Cairns",
+      "station=61401545&grade=PremiumDiesel",
+      "station=61401545&grade=P98&q=Gold+Coast",
       `station=${unavailable.siteId}&grade=${unavailable.grade}`,
     ]) {
       const params = new URLSearchParams(query);
@@ -45,14 +74,21 @@ test("phone boards match the SQLite demo across dates, grades, searches and stoc
       const now = checkedAt + 1234;
       const expected = project(snapshot, "demo", filter, now, "");
       assert.equal(expected.state, "ready");
-      expected.timing = readTiming(file, "demo", snapshot, filter.station, filter.grade);
+      const timing = readTiming(file, "demo", snapshot, filter.station, filter.grade);
+      if (timing) expected.timing = timing;
       assert.deepEqual(demoBoard(tape, index, checkedAt, now, params), expected);
 
       params.set("dashboard", "1");
       const dashboard = demoBoard(tape, index, checkedAt, now, params);
       assert.equal(dashboard?.state, "ready");
       const day = DEMO_DAY + index;
-      const history = readDemoHistory(file, day, filter.station, filter.grade);
+      const history = demoHistory(
+        snapshot.sites,
+        snapshot.quotes,
+        day,
+        filter.station,
+        filter.grade,
+      );
       assert.equal(history.day, day);
       assert.equal(history.market.length, Math.min(90, day + 1));
       assert.equal(history.station.length, history.market.length);
@@ -69,7 +105,7 @@ test("phone boards match the SQLite demo across dates, grades, searches and stoc
       );
       assert.deepEqual(dashboard, {
         ...project(snapshot, "demo", filter, now, "", true),
-        timing: expected.timing,
+        ...(timing && { timing }),
         history,
       });
     }

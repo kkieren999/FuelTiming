@@ -113,7 +113,10 @@
   flex: none;
   align-items: center;
 }
-.ft-app :is(.ft-grade, .ft-select) select {
+.ft-app .ft-select select,
+.ft-app .ft-grade > span {
+  display: inline-flex;
+  align-items: center;
   appearance: none;
   border: 0;
   padding: 0 30px 0 13px;
@@ -124,6 +127,26 @@
   color: var(--ft-accent);
   border-radius: 12px;
   font-size: 14px;
+}
+.ft-app .ft-grade select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ft-grade:focus-within {
+  outline: 3px solid #369cd8;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.ft-grade > span {
+  white-space: nowrap;
+}
+.ft-find-fuel {
+  margin-top: 14px;
 }
 .ft-grade svg,
 .ft-select svg {
@@ -142,7 +165,12 @@
 .ft-chosen svg {
   color: var(--ft-accent);
 }
-.ft-chosen .ft-favourite,
+.ft-chosen .st-logo {
+  height: 38px;
+  width: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
 .st-star[aria-pressed="true"] svg {
   color: #a5680b;
   fill: #ffcb55;

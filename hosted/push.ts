@@ -2,6 +2,7 @@ import type { Grade } from "../lib/types";
 import type { Payload } from "../server/push-types";
 import { demoBoard, type Tape } from "./board";
 import { parseSubscription, send } from "./transport";
+import { inBrisbane } from "../server/signals";
 
 export type Database = {
   prepare(query: string): {
@@ -95,6 +96,7 @@ export async function handlePush(
       (grade !== "E10" && grade !== "U91") ||
       typeof watch !== "boolean" ||
       slot < 0 ||
+      !inBrisbane(tape.sites[slot]) ||
       !tape[grade as Grade].offered.includes(slot)
     )
       return json({ error: "selection" }, 409);

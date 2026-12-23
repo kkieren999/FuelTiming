@@ -1,12 +1,12 @@
 import type { Timing } from "./predictions";
-import type { Grade } from "./types";
+import type { Fuel } from "./fuels";
 
 // Only the demo dashboard may request the wider sample and price history.
 export const defaultStation = "61401545";
 export const radii = [2, 5, 10, 25];
 export type Filters = {
   station: string;
-  grade: Grade;
+  grade: Fuel;
   radius: number;
   sort: "price" | "distance";
   q: string;
@@ -35,7 +35,7 @@ export type CycleHistory = {
 export type Board = {
   state: "ready";
   source: "demo" | "qld";
-  grade: Grade;
+  grade: Fuel;
   checkedAt: number;
   validForMs: number;
   selected: PriceRow | null;

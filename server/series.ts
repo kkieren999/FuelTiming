@@ -1,15 +1,13 @@
 import type { Quote } from "./feed";
-import type { Grade } from "../lib/types";
+import type { Fuel } from "../lib/fuels";
 
 export type { Decision } from "../lib/predictions";
 export type Frame = { day: number; quotes: Quote[] };
 
 export const chartStart = (day: number) => Math.max(0, day - 89);
 
-/** Same unweighted daily median as the forecast, ignoring stock-outs.
- * Both the ledger frames and the hosted tape already cover Brisbane only.
- */
-export function medianClose(quotes: Quote[], grade: Grade): number | null {
+/** Unweighted median of the supplied region and grade, ignoring stock-outs. */
+export function medianClose(quotes: Quote[], grade: Fuel): number | null {
   const values = quotes
     .filter((q) => q.grade === grade && q.tenths !== null)
     .map((q) => q.tenths!)

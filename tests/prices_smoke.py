@@ -57,7 +57,7 @@ def check(browser, url, width, height):
     fits()
     page.get_by_label("Litres to fill").press("ArrowRight")
     expect(page.locator(".fill-row")).to_contain_text("46 L")
-    button("U91").click()
+    page.get_by_label("Fuel grade").select_option("U91")
     expect(page.locator(".price-hero")).to_contain_text("Simulated U91 price")
     button("2 km").click()
     expect(page.locator(".price-list")).to_contain_text("Within 2 km")

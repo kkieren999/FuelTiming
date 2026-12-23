@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell, BellRing, Check, Clock3, Eye, Send, X } from "lucide-react";
 import type { Board } from "../lib/board";
+import { fuelShort, isModelGrade } from "../lib/fuels";
 import type { Preference } from "../server/push-types";
 import "./push-alerts.css";
 
@@ -109,7 +110,8 @@ export function PushAlerts({
   const selected = board?.selected;
   const same = !!saved && saved.station === selected?.id && saved.grade === board?.grade;
   const changed = !same || saved?.watch !== watch;
-  const canSelect = board?.source === "demo" && selected && selected.reportedAt !== null;
+  const canSelect =
+    board?.source === "demo" && board.timing && selected && selected.reportedAt !== null;
   const active = !!saved;
   const fast = board?.timing?.stepSeconds === 10;
 
@@ -190,7 +192,7 @@ export function PushAlerts({
     setError("");
     setMessage("");
     try {
-      if (action === "save" && board && canSelect) {
+      if (action === "save" && board && isModelGrade(board.grade) && canSelect) {
         // subscribe() must run directly from this explicit user gesture.
         const current =
           sub ??
@@ -278,7 +280,8 @@ export function PushAlerts({
               </span>
               <div>
                 <small>
-                  {same ? "Alerts on" : "Selected on the board"} · {board?.grade ?? "Demo"}
+                  {same ? "Alerts on" : "Selected on the board"} ·{" "}
+                  {board ? fuelShort[board.grade] : "Demo"}
                 </small>
                 <h3>{selected?.name ?? "Choose a station"}</h3>
               </div>
@@ -338,7 +341,7 @@ export function PushAlerts({
             </p>
             {!canSelect && !blocked && (
               <p className="muted">
-                Choose a station and grade with a reported price to set alerts.
+                Alerts cover E10 and U91 at reporting stations in the Brisbane model area.
               </p>
             )}
             {blocked && (

@@ -101,6 +101,37 @@ test("even after a slow catalogue, price calls stay at least one minute apart", 
   assert.equal(await sync(file, "qld", worker), "updated");
 });
 
+test("a missing regional product cannot silently disappear in a partial refresh", async (t) => {
+  const file = database(t);
+  const worker: Feed = {
+    catalogue: async () => ({ ...catalogue, fuels: { ...catalogue.fuels, "7": "Opal" } }),
+    prices: async () => [...prices, { ...prices[0], grade: "Opal" }],
+  };
+  await sync(file, "qld", worker, start);
+  const original = readSnapshot(file, "qld");
+  await assert.rejects(sync(file, "qld", feed(), start + poll), /coverage/);
+  assert.deepEqual(readSnapshot(file, "qld"), original);
+});
+
+test("an existing demo picks up an expanded bundled catalogue on the next tick", async (t) => {
+  const file = database(t);
+  const simulation = { firstDay: 0, fast: false };
+  await sync(file, "demo", { ...feed(), simulation }, start);
+  const expanded: Feed = {
+    simulation,
+    catalogue: async () => ({
+      sites: [...catalogue.sites, { ...catalogue.sites[0], id: "100", lat: -16.9, lng: 145.8 }],
+      fuels: { ...catalogue.fuels, "7": "Diesel" },
+    }),
+    prices: async () => [...prices, { ...prices[0], siteId: "100", grade: "Diesel" }],
+  };
+  await sync(file, "demo", expanded, start + poll);
+  const updated = readSnapshot(file, "demo")!;
+  assert.equal(updated.simDay, 1);
+  assert.equal(updated.sites.length, catalogue.sites.length + 1);
+  assert.equal(updated.quotes.at(-1)?.grade, "Diesel");
+});
+
 test("a price failure retains the daily catalogue but never publishes a partial refresh", async (t) => {
   const file = database(t);
   let requests = 0;

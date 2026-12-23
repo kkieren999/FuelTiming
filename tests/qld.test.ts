@@ -106,7 +106,7 @@ test("statewide v1.7 requests send credentials only to the production host", asy
 test("compact QLD sites join level-one regions, brands and fuel IDs without a Brisbane filter", async () => {
   const { feed } = offline();
   const data = await feed.catalogue();
-  assert.deepEqual(data.fuels, { 2: "U91", 12: "E10" });
+  assert.deepEqual(data.fuels, { 2: "U91", 5: "P95", 12: "E10" });
   assert.equal(data.sites.length, 2);
   assert.deepEqual(data.sites[0], {
     id: "61400001",
@@ -129,7 +129,34 @@ test("compact QLD sites join level-one regions, brands and fuel IDs without a Br
       tenths: null,
       reportedAt: Date.UTC(2025, 0, 30, 14, 10, 1, 234),
     },
+    { siteId: "61400001", grade: "P95", tenths: 1679, reportedAt: Date.UTC(2025, 0, 30, 14) },
   ]);
+});
+
+test("catalogue names keep all nine Queensland fuels distinct and ignore ambiguous blends", async () => {
+  const names = [
+    "e10",
+    "Unleaded",
+    "PULP 95/96 RON",
+    "PULP 98 RON",
+    "Diesel",
+    "Premium Diesel",
+    "LPG",
+    "e85",
+    "OPAL",
+    "Premium Unleaded",
+    "e10/Unleaded",
+  ];
+  const { feed } = offline({
+    GetCountryFuelTypes: names.map((Name, i) => ({ Name, FuelId: 40 + i })),
+    GetSitesPrices: names.map((_, i) => ({ ...price, FuelId: 40 + i, Price: 1300 + i })),
+  });
+  const batch = await feed.prices(await feed.catalogue());
+  assert.deepEqual(
+    batch.map((q) => q.grade),
+    ["E10", "U91", "P95", "P98", "Diesel", "PremiumDiesel", "LPG", "E85", "Opal"],
+  );
+  assert.ok(batch.every((q, i) => q.tenths === 1300 + i));
 });
 
 test("bare lists use supplied fuel IDs and skip individual invalid prices, IDs and timestamps", async () => {
@@ -157,7 +184,7 @@ test("unusable responses reject the refresh instead of publishing empty data", a
   for (const overrides of [
     { GetCountryBrands: { Brands: [] } },
     { GetCountryGeographicRegions: { GeographicRegions: [null, {}] } },
-    { GetCountryFuelTypes: { Fuels: [{ FuelId: 5, Name: "Premium Unleaded 95" }] } },
+    { GetCountryFuelTypes: { Fuels: [{ FuelId: 5, Name: "Premium Unleaded" }] } },
     { GetFullSiteDetails: { S: [{ ...site, Lng: 181 }] } },
   ]) {
     await assert.rejects(offline(overrides).feed.catalogue(), /no usable/);

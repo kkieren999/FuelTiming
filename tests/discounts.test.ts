@@ -22,6 +22,19 @@ const lock: FuelLock = { price: 159.9, grade: "E10", start: "2025-12-30" };
 const day = "2026-01-04";
 const all = offers.map(({ id }) => id);
 
+test("premium, diesel and specialist products use the correct discount or stay at pump price", () => {
+  const freedom = station("Freedom Fuels");
+  for (const grade of ["P95", "P98"] as const)
+    assert.equal(quote(freedom, grade, 199.9, 45, day, all, null).price, 189.9);
+  assert.equal(quote(freedom, "Diesel", 199.9, 45, day, all, null).price, 191.9);
+  assert.equal(quote(servo, "PremiumDiesel", 199.9, 45, day, all, lock).price, 193.9);
+  assert.equal(quote(station("Caltex"), "LPG", 99.9, 45, day, all, null).discount, 4);
+  for (const grade of ["LPG", "E85", "Opal"] as const) {
+    assert.equal(quote(servo, grade, 199.9, 45, day, all, { ...lock, grade }).discount, 0);
+    assert.equal(quote(freedom, grade, 199.9, 45, day, all, null).discount, 0);
+  }
+});
+
 test("7-Eleven variants identify the same network, excluding other Mobil retailers", () => {
   for (const name of ["7-Eleven", "7 Eleven", "7ELEVEN"]) {
     assert.ok(isSevenEleven(station(name)));

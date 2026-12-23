@@ -30,6 +30,8 @@ import { PushAlerts } from "./push-alerts";
 import "./prices.css";
 import { usePrices } from "./use-prices";
 import { MobileDemo } from "./mobile-demo";
+import { fuelShort, isFuel } from "../lib/fuels";
+import { FuelPicker } from "./fuel-picker";
 
 const initial: Filters = { station: defaultStation, grade: "E10", radius: 5, sort: "price", q: "" };
 const localTime = new Intl.DateTimeFormat("en-AU", {
@@ -72,7 +74,7 @@ function PriceSummary({
         <div>
           <span className="badge">
             <Fuel />
-            {demo ? `Simulated ${grade} price` : `${grade} pump price`}
+            {demo ? `Simulated ${fuelShort[grade]} price` : `${fuelShort[grade]} pump price`}
           </span>
           <h2>
             {amount !== null ? (
@@ -242,10 +244,11 @@ function ClassicBoard({
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const station = params.get("station") || "";
+    const grade = params.get("grade");
     const radius = Number(params.get("radius"));
     setFilters({
       ...initial,
-      grade: params.get("grade") === "U91" ? "U91" : "E10",
+      grade: isFuel(grade) ? grade : "E10",
       station: /^\d{1,15}$/.test(station) ? station : defaultStation,
       radius: radii.includes(radius) ? radius : initial.radius,
     });
@@ -343,17 +346,7 @@ function ClassicBoard({
                   >
                     <Search size={16} /> Change station
                   </button>
-                  <div className="segments grade" aria-label="Fuel grade">
-                    {(["E10", "U91"] as const).map((grade) => (
-                      <button
-                        key={grade}
-                        aria-pressed={grade === filters.grade}
-                        onClick={() => change({ grade })}
-                      >
-                        {grade}
-                      </button>
-                    ))}
-                  </div>
+                  <FuelPicker value={filters.grade} change={(grade) => change({ grade })} />
                 </div>
               </div>
               {ready && <TimingPanel board={ready} choose={choose} />}

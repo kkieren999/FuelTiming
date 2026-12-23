@@ -11,16 +11,19 @@ import {
   Settings2,
   WalletCards,
 } from "lucide-react";
-import { isLockActive, offers } from "../lib/discounts";
+import { freedomRate, isLockActive, offers, supportsLock } from "../lib/discounts";
 import { fillQuote, type Preferences } from "../lib/demo-preferences";
 import { money, toggle } from "../lib/replay";
 import type { Board } from "../lib/board";
-import type { Grade } from "../lib/types";
+import { fuelName, fuelShort, type Fuel as Grade } from "../lib/fuels";
+import { FuelPicker } from "./fuel-picker";
 
 type Props = { board: Board; prefs: Preferences; update: (options: Partial<Preferences>) => void };
 
 function DiscountOptions({ prefs, update }: Pick<Props, "prefs" | "update">) {
-  return offers.map((offer) => (
+  if (prefs.grade === "Opal" || prefs.grade === "E85") return null;
+  const available = prefs.grade === "LPG" ? offers.filter((o) => o.id === "racq") : offers;
+  return available.map((offer) => (
     <label key={offer.id} className="ft-offer">
       <input
         type="checkbox"
@@ -31,7 +34,7 @@ function DiscountOptions({ prefs, update }: Pick<Props, "prefs" | "update">) {
         <b>{offer.name}</b>
         <small>{offer.description}</small>
       </span>
-      <strong>{offer.rate}</strong>
+      <strong>{offer.id === "freedom" ? freedomRate(prefs.grade) + "¢/L" : offer.rate}</strong>
     </label>
   ));
 }
@@ -63,15 +66,18 @@ export function DemoWallet({ board, prefs, update, date }: Props & { date: strin
               </p>
             </>
           ) : (
-            <p>No price available for {prefs.grade}.</p>
+            <p>No price available for {fuelName[prefs.grade]}.</p>
           )}
         </section>
       )}
       <section className="ft-card">
         <h2>My discounts</h2>
         <p>
-          Switch on offers you can use. These estimates assume eligibility and participating
-          stations.
+          {prefs.grade === "LPG"
+            ? "For LPG, only RACQ at Caltex is modelled."
+            : prefs.grade === "Opal" || prefs.grade === "E85"
+              ? "No discounts are modelled for this fuel."
+              : "Switch on offers you can use. These estimates assume eligibility and participating stations."}
         </p>
         <DiscountOptions prefs={prefs} update={update} />
       </section>
@@ -81,12 +87,14 @@ export function DemoWallet({ board, prefs, update, date }: Props & { date: strin
           7-Eleven Fuel Lock
         </h2>
         <p>
-          Model a lock for seven calendar days. This won’t create or redeem a lock with 7-Eleven.
+          {supportsLock(prefs.grade)
+            ? "Model a lock for seven calendar days. This won’t create or redeem a lock with 7-Eleven."
+            : "Fuel Lock is unavailable for " + fuelName[prefs.grade] + " in the demo."}
         </p>
         {lock && (
           <div className="ft-lock">
             <span>
-              {lock.grade} · {lock.price.toFixed(1)}¢/L
+              {fuelShort[lock.grade]} · {lock.price.toFixed(1)}¢/L
               <small>
                 {isLockActive(lock, lock.grade, date) ? "From " + lock.start : "Expired"}
               </small>
@@ -94,28 +102,30 @@ export function DemoWallet({ board, prefs, update, date }: Props & { date: strin
             <button onClick={() => update({ lock: null })}>Remove</button>
           </div>
         )}
-        <form
-          className="ft-inline"
-          onSubmit={(event) => {
-            event.preventDefault();
-            update({ lock: { grade: prefs.grade, price: Number(price), start: date } });
-            setPrice("");
-          }}
-        >
-          <input
-            type="number"
-            required
-            min="50"
-            max="350"
-            step="0.1"
-            inputMode="decimal"
-            aria-label="Locked price in cents per litre"
-            value={price}
-            placeholder={prefs.grade + " price (¢/L)"}
-            onChange={(e) => setPrice(e.target.value)}
-          />
-          <button className="ft-action">{lock ? "Replace" : "Add lock"}</button>
-        </form>
+        {supportsLock(prefs.grade) && (
+          <form
+            className="ft-inline"
+            onSubmit={(event) => {
+              event.preventDefault();
+              update({ lock: { grade: prefs.grade, price: Number(price), start: date } });
+              setPrice("");
+            }}
+          >
+            <input
+              type="number"
+              required
+              min="50"
+              max="350"
+              step="0.1"
+              inputMode="decimal"
+              aria-label="Locked price in cents per litre"
+              value={price}
+              placeholder={fuelShort[prefs.grade] + " price (¢/L)"}
+              onChange={(e) => setPrice(e.target.value)}
+            />
+            <button className="ft-action">{lock ? "Replace" : "Add lock"}</button>
+          </form>
+        )}
       </section>
     </div>
   );
@@ -146,13 +156,7 @@ export function DemoSettings({
         </h2>
         <label className="ft-option-row">
           Fuel grade
-          <span className="ft-select">
-            <select value={prefs.grade} onChange={(e) => changeGrade(e.target.value as Grade)}>
-              <option>E10</option>
-              <option>U91</option>
-            </select>
-            <ChevronDown size={15} />
-          </span>
+          <FuelPicker value={prefs.grade} change={changeGrade} />
         </label>
         <label className="ft-option-row">
           Typical fill

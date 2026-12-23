@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { MapSite } from "../lib/board";
 import { initialPreferences } from "../lib/demo-preferences";
 import { stationCards } from "../lib/station-cards";
-import { layoutStations, previewPins, type StationPin } from "../lib/station-viewport";
+import { displayPins, layoutStations, previewPins, type StationPin } from "../lib/station-viewport";
 
 function site(id: string, tenths: number | null = 1720, brand = "Liberty"): MapSite {
   return {
@@ -49,7 +49,7 @@ function checkLabels(pins: StationPin[], width: number, height: number, count = 
   assert.equal(labels.length, count);
   for (const [index, { left, top }] of labels.entries()) {
     assert.ok(left >= 45 && left <= width - 45 && top >= 18 && top <= height - 30 - 18);
-    assert.ok(left + 45 <= width - 56 || top - 18 >= 156);
+    assert.ok(left + 45 <= width - 56 || top - 18 >= 206);
     for (const previous of labels.slice(0, index)) {
       assert.ok(Math.abs(left - previous.left) >= 90 || Math.abs(top - previous.top) >= 36);
     }
@@ -222,4 +222,25 @@ test("a sparse, empty or unmeasured map never promotes unavailable prices", () =
     layoutStations(rows, () => ({ x: NaN, y: 120 }), 285, 270),
     { leaders: [], pins: [] },
   );
+});
+
+test("statewide dot thinning preserves the five lowest prices, preview, and a selected dot", () => {
+  const statewide = Array.from({ length: 1800 }, (_, i) => ({ ...rows[0], id: String(i) }));
+  const { pins } = layoutStations(
+    statewide,
+    (s) => ({ x: s.id === "1200" ? 160 : 100, y: 100 }),
+    390,
+    480,
+    "1780",
+  );
+  const visible = displayPins(pins);
+  assert.deepEqual(
+    visible.map((pin) => pin.site.id),
+    ["0", "1", "2", "3", "4", "5", "1200", "1780"],
+  );
+  assert.equal(visible.filter((p) => !p.dot).length, 6);
+  assert.deepEqual(previewPins(visible, "1780"), previewPins(pins, "1780"));
+  assert.equal(pins.length, 1800);
+  const street = pins.slice(0, 25);
+  assert.equal(displayPins(street), street);
 });

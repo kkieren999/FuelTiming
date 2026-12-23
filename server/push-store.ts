@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { DEMO_DAY } from "./cycle";
 import type { Snapshot } from "./feed";
+import { inBrisbane } from "./signals";
 import type { Payload, Preference, Send, Subscription } from "./push-types";
 
 // This store shares the demo worker's private file. A delivery key survives
@@ -102,7 +103,7 @@ export function save(file: string, sub: Subscription, pref: Preference, now = Da
         live.checkedAt > now ||
         typeof watch !== "boolean" ||
         (grade !== "E10" && grade !== "U91") ||
-        !live.sites.some((s) => s.id === station) ||
+        !live.sites.some((s) => s.id === station && inBrisbane(s)) ||
         !live.quotes.some((q) => q.siteId === station && q.grade === grade)
       )
         return false;

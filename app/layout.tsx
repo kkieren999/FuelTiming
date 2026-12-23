@@ -3,7 +3,7 @@ import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "FuelTiming · Brisbane",
+  title: "FuelTiming · Queensland",
   icons: { apple: "/icon-192.png" },
   appleWebApp: { capable: true, title: "FuelTiming" },
   description:

@@ -6,6 +6,7 @@ import {
   type PriceRow,
   type Prices,
 } from "../lib/board";
+import { isFuel } from "../lib/fuels";
 import { distance } from "../lib/replay";
 import { stationSearch } from "../lib/station-search";
 import type { Snapshot, Source } from "./feed";
@@ -19,7 +20,7 @@ export function parseFilters(params: URLSearchParams): Filters | null {
   const q = (params.get("q") ?? "").trim();
   if (
     !/^\d{1,15}$/.test(station) ||
-    (grade !== "E10" && grade !== "U91") ||
+    !isFuel(grade) ||
     !radii.includes(radius) ||
     (sort !== "price" && sort !== "distance") ||
     q.length > 80
@@ -58,7 +59,8 @@ export function project(
     const local = km !== null && km <= radius;
     if (local && quote?.tenths != null) prices.push(quote.tenths);
     const address = [site.address, site.suburb, site.postcode].filter(Boolean).join(", ");
-    const match = q ? matches(site) : site !== origin && local && !!quote;
+    // Stock-outs have a report, unlike stations that don't sell this fuel.
+    const match = !!quote && (q ? matches(site) : site !== origin && local);
     if (!match && site !== origin && !(sites && quote)) continue;
     const row = {
       id: site.id,

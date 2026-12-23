@@ -25,7 +25,21 @@ for (const name of readdirSync("public/brands").filter(file => /\.(svg|png)$/.te
   assert.deepEqual(Buffer.from(await logo.arrayBuffer()), readFileSync("public" + path));
 }
 const dash = await (await get("/api/prices?dashboard=1")).json();
-assert.ok(dash.sites.length > 150);
+assert.equal(dash.sites.length, 1016);
+const catalogue = JSON.parse(readFileSync("data/queensland.json", "utf8"));
+const fuels = new Set(catalogue.flatMap(s => s.fuels));
+assert.equal(fuels.size, 9);
+for (const grade of fuels) {
+  const sellers = catalogue.filter(s => s.fuels.includes(grade));
+  const station = sellers.find(s => s.lat > -26).id;
+  const response = await get("/api/prices?" + new URLSearchParams({dashboard:"1", station, grade}));
+  const board = await response.json();
+  assert.equal(board.grade, grade);
+  assert.equal(board.selected.id, station);
+  assert.equal(board.history.station.at(-1), board.selected.tenths);
+  assert.equal(board.timing, undefined);
+  assert.deepEqual(board.sites.map(s => s.id), sellers.map(s => s.id));
+}
 assert.equal(dash.history.market.length, 80);
 assert.equal(dash.history.station.at(-1), dash.selected.tenths);
 const script = await (await get("/client.js")).text();

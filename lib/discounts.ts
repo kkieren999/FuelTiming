@@ -1,7 +1,8 @@
-import type { Grade, Station } from "./types";
+import type { Station } from "./types";
+import type { Fuel } from "./fuels";
 
 /** A single unused lock for a hypothetical fill on the selected Brisbane date. */
-export type FuelLock = { price: number; grade: Grade; start: string };
+export type FuelLock = { price: number; grade: Fuel; start: string };
 export type Quote = {
   price: number;
   discount: number;
@@ -11,7 +12,7 @@ export type Quote = {
 
 export const lockTerms = "https://www.7eleven.com.au/my-7-eleven/my-7-eleven-faqs.html";
 
-// Terms snapshot for E10 and U91 only. See OFFERS.md for exclusions.
+// See OFFERS.md for fuel eligibility and assumptions.
 export const offers = [
   {
     id: "freedom",
@@ -73,7 +74,17 @@ function calendarDay(iso: string): number {
     : NaN;
 }
 
-export function isLockActive(lock: FuelLock | null, grade: Grade, date: string): boolean {
+export function supportsLock(grade: Fuel) {
+  return grade !== "Opal" && grade !== "E85" && grade !== "LPG";
+}
+
+export function freedomRate(grade: Fuel) {
+  if (grade === "Opal" || grade === "E85" || grade === "LPG") return 0;
+  return grade === "P95" || grade === "P98" ? 10 : 8;
+}
+
+export function isLockActive(lock: FuelLock | null, grade: Fuel, date: string): boolean {
+  if (!supportsLock(grade)) return false;
   if (!lock || lock.grade !== grade || !Number.isFinite(lock.price) || lock.price <= 0)
     return false;
   const age = calendarDay(date) - calendarDay(lock.start);
@@ -99,7 +110,7 @@ export function isSevenEleven(station: Pick<Station, "brand" | "name">): boolean
  */
 export function quote(
   station: Pick<Station, "brand" | "name">,
-  grade: Grade,
+  grade: Fuel,
   pump: number,
   litres: number,
   date: string,
@@ -115,6 +126,13 @@ export function quote(
     return { price: (full - tenths) / 10, discount: tenths / 10, offer, isLock };
   };
   const has = (id: string) => enabled.includes(id);
+  if (grade === "Opal" || grade === "E85") return base;
+  if (grade === "LPG") {
+    const caltex = [station.brand, station.name].some((value) =>
+      /^caltex\b/.test(normalise(value)),
+    );
+    return caltex && has("racq") ? apply(40, "RACQ") : base;
+  }
   if (isSevenEleven(station)) {
     const alternate = has("linkt") ? "Linkt Rewards" : has("budget") ? "Budget Direct" : null;
     const saving =
@@ -129,7 +147,8 @@ export function quote(
   const brand = normalise(station.brand);
   const name = normalise(station.name);
   const matches = (pattern: RegExp) => pattern.test(brand) || pattern.test(name);
-  if (has("freedom") && matches(/^freedom fuels?\b/)) return apply(80, "Friends of Freedom");
+  if (has("freedom") && matches(/^freedom fuels?\b/))
+    return apply(freedomRate(grade) * 10, "Friends of Freedom");
   if (has("racq") && matches(/^(caltex|pacific fuel solutions)\b/)) return apply(40, "RACQ");
   if (has("coles") && matches(/^(shell )?(reddy|coles) express\b/))
     return apply(40, "Coles fuel docket");

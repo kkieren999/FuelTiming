@@ -98,3 +98,32 @@ test("blank search clears the filter, punctuation alone matches nothing", () => 
   assert.equal(matching("  ").length, tape.sites.length);
   assert.deepEqual(matching(" . / - "), []);
 });
+
+test("regional search finds surrounding suburbs without following city names on distant roads", () => {
+  for (const [area, suburb] of [
+    ["Townsville", "Aitkenvale"],
+    ["Cairns", "Smithfield"],
+    ["Gold Coast", "Southport"],
+    ["Sunshine Coast", "Maroochydore"],
+    ["Mt Isa", "Townview"],
+  ]) {
+    assert.ok(
+      tape.sites.filter(stationSearch(area)).some((s) => s.suburb === suburb),
+      area,
+    );
+  }
+  const shop = {
+    name: "BP",
+    brand: "BP",
+    address: "1 Townsville Road",
+    suburb: "Woree",
+    postcode: "4868",
+  };
+  assert.ok(stationSearch("BP Cairns")(shop));
+  assert.ok(stationSearch("4868")(shop));
+  assert.ok(!stationSearch("Townsville")(shop));
+  assert.ok(!stationSearch("BP Townsville")(shop));
+  assert.ok(stationSearch("Townsville Rd")(shop));
+  assert.ok(!stationSearch("Cairns Rd")(shop));
+  assert.ok(!stationSearch("4103")({ ...shop, address: "4103 Main Road" }));
+});

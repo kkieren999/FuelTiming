@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { ALERT_DAYS } from "../lib/alerts";
 import type { CycleHistory } from "../lib/board";
+import { isModelGrade, type Fuel } from "../lib/fuels";
 import type { Decision, LoggedAlert, Outcome, Scorecard, Timing } from "../lib/predictions";
 import type { Grade } from "../lib/types";
 import { cyclePrice } from "./cycle";
@@ -47,7 +48,7 @@ function result(row: Row): Decision & Outcome {
 
 function frame(snapshot: Snapshot, day: number): Frame {
   const ids = new Set(snapshot.sites.filter(inBrisbane).map((s) => s.id));
-  return { day, quotes: snapshot.quotes.filter((q) => ids.has(q.siteId)) };
+  return { day, quotes: snapshot.quotes.filter((q) => ids.has(q.siteId) && isModelGrade(q.grade)) };
 }
 
 function record(db: DatabaseSync, source: Source, decisions: Decision[], at: number) {
@@ -200,8 +201,9 @@ export function readTiming(
   source: Source,
   snapshot: Snapshot,
   id: string,
-  grade: Grade,
+  grade: Fuel,
 ): Timing | undefined {
+  if (!isModelGrade(grade)) return;
   const selected = snapshot.sites.find((s) => s.id === id);
   if (!selected || !inBrisbane(selected)) return;
   const db = new DatabaseSync(file, { readOnly: true });

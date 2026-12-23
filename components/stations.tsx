@@ -5,6 +5,7 @@ import {
   Eye,
   Fuel,
   LocateFixed,
+  Maximize,
   Minus,
   Plus,
   Search,
@@ -14,7 +15,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { Map as StreetMap } from "maplibre-gl";
-import type { Board, MapSite } from "../lib/board";
+import type { Board, MapSite, PriceRow } from "../lib/board";
+import { fuelName } from "../lib/fuels";
 import { offers } from "../lib/discounts";
 import { cost, money } from "../lib/replay";
 import type { Preferences } from "../lib/demo-preferences";
@@ -27,12 +29,17 @@ import {
   stationInitials,
   type StationCardData,
 } from "../lib/station-cards";
-import { layoutStations, previewPins } from "../lib/station-viewport";
+import { displayPins, layoutStations, previewPins } from "../lib/station-viewport";
 import { StationSheet } from "./station-sheet";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./stations.css";
 
-export type StationCamera = { center: [number, number]; zoom: number; filter: string };
+export type StationCamera = {
+  center: [number, number];
+  zoom: number;
+  filter: string;
+  grade: Board["grade"];
+};
 type StationProps = {
   camera: React.RefObject<StationCamera | null>;
   board: Board;
@@ -58,7 +65,7 @@ function positionMap(
   filtered: boolean,
 ) {
   if (!sites.length) return;
-  if (!filtered || sites.length === 1) {
+  if ((!filtered && focused) || sites.length === 1) {
     map.easeTo({ center: point(focused ?? sites[0]), zoom: filtered ? 14 : 11.45, duration: 350 });
     return;
   }
@@ -69,13 +76,14 @@ function positionMap(
       [Math.min(...lngs), Math.min(...lats)],
       [Math.max(...lngs), Math.max(...lats)],
     ],
-    { padding: { top: 52, right: 99, bottom: 40, left: 45 }, maxZoom: 14, duration: 350 },
+    { padding: { top: 32, right: 65, bottom: 42, left: 24 }, maxZoom: 14, duration: 350 },
   );
 }
 
 type MapProps = Pick<StationProps, "geoKey" | "camera"> & {
   sites: StationCardData[];
   selected?: StationCardData;
+  grade: Board["grade"];
   filter: string;
   pinnedId?: string;
   onPin: (id: string | undefined) => void;
@@ -146,6 +154,7 @@ function StationMap({
   camera,
   sites,
   selected,
+  grade,
   filter,
   onPin,
   geoKey,
@@ -159,6 +168,7 @@ function StationMap({
   const [viewport, setViewport] = useState<Viewport>();
   const [loaded, setLoaded] = useState(false);
   const lastFilter = useRef<string | null>(null);
+  const lastGrade = useRef<Board["grade"] | undefined>(undefined);
   const lastSize = useRef({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -173,11 +183,12 @@ function StationMap({
       if (disposed || !host.current) return;
       const saved = camera.current;
       lastFilter.current = saved?.filter ?? null;
+      lastGrade.current = saved?.grade;
       instance = new maplibre.Map({
         container: host.current,
         center: saved?.center ?? point(initial.current),
         zoom: saved?.zoom ?? 11.45,
-        minZoom: 8,
+        minZoom: 1,
         maxZoom: 18,
         dragRotate: false,
         pitchWithRotate: false,
@@ -215,8 +226,12 @@ function StationMap({
     if (!map || !loaded) return;
     const redraw = () => {
       const { clientWidth, clientHeight } = map.getContainer();
+      // Project only local candidates on each pan. At statewide zoom the
+      // full price order still drives the labels and cards.
+      const bounds = map.getBounds?.();
+      const candidates = bounds ? sites.filter((s) => bounds.contains(point(s))) : sites;
       const next = layoutStations(
-        sites,
+        candidates,
         (site) => map.project(point(site)),
         clientWidth,
         clientHeight,
@@ -240,27 +255,37 @@ function StationMap({
         }
         onPin(undefined);
       }
-      setViewport(next);
+      setViewport({ ...next, pins: displayPins(next.pins) });
     };
     const remember = () => {
-      camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), filter };
+      camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), filter, grade };
       redraw();
     };
+    map.on("move", redraw);
+    map.on("moveend", remember);
+    map.on("resize", redraw);
     // A price refresh, discount or pin selection must not move the camera.
     if (lastFilter.current !== filter) {
       positionMap(map, sites, selected, !!filter);
       lastFilter.current = filter;
+    } else if (lastGrade.current !== grade) {
+      // Keep the previous area for comparison unless the new fuel has no
+      // stations there, e.g. switching from E10 in Brisbane to Opal.
+      const { clientWidth, clientHeight } = map.getContainer();
+      const nearby = sites.some((site) => {
+        const { x, y } = map.project(point(site));
+        return x >= 0 && x <= clientWidth && y >= 0 && y <= clientHeight;
+      });
+      if (!nearby) positionMap(map, sites, undefined, true);
     }
-    map.on("move", redraw);
-    map.on("moveend", remember);
-    map.on("resize", redraw);
+    lastGrade.current = grade;
     redraw();
     return () => {
       map.off("move", redraw);
       map.off("moveend", remember);
       map.off("resize", redraw);
     };
-  }, [map, loaded, filter, selected, sites, camera, pinnedId, onPin]);
+  }, [map, loaded, filter, grade, selected, sites, camera, pinnedId, onPin]);
 
   const recenter = () => {
     if (map) positionMap(map, sites, selected, !!filter);
@@ -270,7 +295,7 @@ function StationMap({
       <div
         className="st-map"
         role="group"
-        aria-label="Brisbane fuel stations"
+        aria-label="Queensland fuel stations"
         onClick={(event) => {
           if (event.target instanceof HTMLCanvasElement) onPin(undefined);
         }}
@@ -297,6 +322,13 @@ function StationMap({
           <button type="button" aria-label="Recenter map" onClick={recenter}>
             <LocateFixed size={18} />
           </button>
+          <button
+            type="button"
+            aria-label={filter ? "Fit all matching stations" : "Fit all Queensland stations"}
+            onClick={() => map && positionMap(map, sites, undefined, true)}
+          >
+            <Maximize size={18} />
+          </button>
         </div>
       </div>
       {children(viewport, recenter)}
@@ -304,29 +336,29 @@ function StationMap({
   );
 }
 
-function Brand({
+export function Brand({
   site,
   rank,
   pin = false,
 }: {
-  site: StationCardData;
+  site: Pick<PriceRow, "name" | "brand"> & { suburb?: string };
   rank?: number;
   pin?: boolean;
 }) {
   const src = brandLogo(site);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   return (
     <span className={pin ? "st-pin-logo" : "st-logo"} aria-hidden>
       {!src ? (
         <span className="st-initials">{stationInitials(site)}</span>
-      ) : !failed ? (
+      ) : failed !== src ? (
         <img
           src={src}
           draggable={false}
           alt=""
           width={36}
           height={36}
-          onError={() => setFailed(true)}
+          onError={() => setFailed(src)}
         />
       ) : (
         <Fuel size={pin ? 16 : 22} />
@@ -625,7 +657,7 @@ export function Stations(props: StationProps) {
           <Search size={18} aria-hidden />
           <input
             type="search"
-            placeholder="Station or suburb"
+            placeholder="Station or place"
             aria-label="Search for a station"
             value={query}
             maxLength={80}
@@ -647,7 +679,7 @@ export function Stations(props: StationProps) {
       </div>
       {!sites.length ? (
         <div className="st-empty" role="status">
-          <p>No matching stations for {board.grade}.</p>
+          <p>No matching stations for {fuelName[board.grade]}.</p>
           <button type="button" onClick={() => search("")}>
             Show all stations
           </button>
@@ -672,6 +704,7 @@ export function Stations(props: StationProps) {
               key={geoKey ? "geo" : "open"}
               camera={props.camera}
               sites={sites}
+              grade={board.grade}
               filter={query.trim()}
               selected={selected}
               pinnedId={pinnedId}

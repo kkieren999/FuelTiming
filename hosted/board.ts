@@ -1,12 +1,14 @@
 import { ALERT_DAYS } from "../lib/alerts";
 import type { Prices } from "../lib/board";
 import type { Decision, LoggedAlert, Outcome } from "../lib/predictions";
-import type { Grade } from "../lib/types";
+import { isModelGrade, type Fuel } from "../lib/fuels";
 import { parseFilters, project } from "../server/board";
 import { cyclePrice, DEMO_DAY } from "../server/cycle";
 import type { Site } from "../server/feed";
 import { summarise } from "../server/results";
 import { chartStart } from "../server/series";
+import { stationHistory } from "../server/demo-history";
+import { inBrisbane } from "../server/signals";
 
 export const CYCLE_DAYS = 33;
 
@@ -14,13 +16,13 @@ type Signal = Pick<Decision, "action" | "reason" | "phase" | "rising" | "observe
 type Series = {
   offered: number[];
   market: (number | null)[];
-  // Each displayed day has one shared signal index per site, or null if unavailable.
-  days: (number | null)[][];
+  // Only stations with a model signal have an entry for that day.
+  days: Record<number, number>[];
   alerts: [day: number, site: number, signal: number, outcome: Outcome][];
 };
 
 /** Build-time data for the server only. Send the projected board to the phone. */
-export type Tape = { sites: Site[]; signals: Signal[] } & Record<Grade, Series>;
+export type Tape = { sites: Site[]; signals: Signal[] } & Record<Fuel, Series>;
 
 export function demoBoard(
   tape: Tape,
@@ -53,9 +55,22 @@ export function demoBoard(
   );
   if (board.state !== "ready" || !board.selected) return board;
 
+  const i = sites.findIndex((s) => s.id === station);
+  if (board.sites) {
+    const market = series.market.slice(chartStart(day), day + 1);
+    board.history = stationHistory(market, day, station, grade, series.offered.includes(i));
+  }
+  if (!isModelGrade(grade) || !inBrisbane(sites[i])) return board;
+  const modelGrade = grade;
   function decision(i: number, d: number, signal: number): Decision {
     const siteId = sites[i].id;
-    return { ...signals[signal], day: d, grade, siteId, tenths: cyclePrice(siteId, grade, d)! };
+    return {
+      ...signals[signal],
+      day: d,
+      grade: modelGrade,
+      siteId,
+      tenths: cyclePrice(siteId, modelGrade, d)!,
+    };
   }
 
   // Match the SQLite log at this close. Never reveal a lead, outcome or
@@ -74,23 +89,12 @@ export function demoBoard(
       alerts.filter((a) => a.action === action && (a.status === "Pending") === pending).slice(0, 4),
     ),
   );
-  const i = sites.findIndex((s) => s.id === station);
-  if (board.sites) {
-    const first = chartStart(day);
-    const market = series.market.slice(first, day + 1);
-    const offered = series.offered.includes(i);
-    board.history = {
-      day,
-      market,
-      station: market.map((_, n) => (offered ? cyclePrice(station, grade, first + n) : null)),
-    };
-  }
   const signal = series.days[index][i];
   board.timing = {
     day,
     through: day,
     stepSeconds: 300,
-    current: signal === null ? null : decision(i, day, signal),
+    current: signal == null ? null : decision(i, day, signal),
     station: { scores: summarise(own), alerts: own.slice(0, 12) },
     sample: { scores: summarise(alerts), alerts: recent.sort((a, b) => b.day - a.day) },
   };

@@ -84,9 +84,9 @@ export function brandLogo(site: Pick<MapSite, "brand" | "name">) {
 }
 
 // Use a text fallback for independent stations without a verified brand mark.
-export function stationInitials(site: Pick<MapSite, "name" | "suburb">) {
+export function stationInitials(site: Pick<MapSite, "name"> & { suburb?: string }) {
   const name = site.name.trim();
-  const suffix = " " + site.suburb.trim();
+  const suffix = " " + (site.suburb ?? "").trim();
   const business = name.toLowerCase().endsWith(suffix.toLowerCase())
     ? name.slice(0, -suffix.length)
     : name;

@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
-import type { Grade, Market } from "../lib/types";
+import { fuels, isModelGrade, type Fuel } from "../lib/fuels";
+import { loadCatalogue } from "../server/catalogue";
+import { marketPrices } from "../server/demo-history";
 import { cyclePrice, DEMO_DAY } from "../server/cycle";
 import { settle } from "../server/results";
-import { medianClose } from "../server/series";
 import { derive, inBrisbane } from "../server/signals";
 import { CYCLE_DAYS, type Tape } from "./board";
 
@@ -11,21 +10,26 @@ export type { Tape } from "./board";
 
 /** Generate once at build time from the same site coverage and synthetic cycle as demoFeed. */
 export function buildTape(): Tape {
-  const archive: Market = JSON.parse(gunzipSync(readFileSync("data/brisbane.json.gz")).toString());
-  const stations = archive.stations.filter(inBrisbane);
-  const sites = stations.map(({ prices: _, ...site }) => site);
+  const stations = loadCatalogue();
+  const sites = stations.map(({ fuels: _, ...site }) => site);
   const indices = new Map(sites.map((site, i) => [site.id, i]));
   const last = DEMO_DAY + CYCLE_DAYS - 1;
   const signals: Tape["signals"] = [];
   const keys = new Map<string, number>();
 
-  function buildGrade(grade: Grade): Tape[Grade] {
-    const offered = stations.flatMap((s, i) =>
-      s.prices[grade].some((p) => p !== null) ? [i] : [],
+  function buildGrade(grade: Fuel): Tape[Fuel] {
+    const offered = stations.flatMap((s, i) => (s.fuels.includes(grade) ? [i] : []));
+    const market = marketPrices(
+      offered.map((i) => sites[i].id),
+      grade,
+      0,
+      last,
     );
+    if (!isModelGrade(grade)) return { offered, market, days: [], alerts: [] };
+    const modelSites = offered.filter((i) => inBrisbane(sites[i]));
     const frames = Array.from({ length: last + 1 }, (_, day) => ({
       day,
-      quotes: offered.map((i) => ({
+      quotes: modelSites.map((i) => ({
         siteId: sites[i].id,
         grade,
         tenths: cyclePrice(sites[i].id, grade, day),
@@ -43,13 +47,11 @@ export function buildTape(): Tape {
       keys.set(key, id);
       return id;
     };
-    const days = Array.from({ length: CYCLE_DAYS }, () =>
-      Array<number | null>(sites.length).fill(null),
-    );
+    const days = Array.from({ length: CYCLE_DAYS }, (): Record<number, number> => ({}));
     for (const d of decisions) {
       if (d.day >= DEMO_DAY) days[d.day - DEMO_DAY][indices.get(d.siteId)!] = signalIndex(d);
     }
-    const alerts: Tape[Grade]["alerts"] = settle(decisions, frames, last)
+    const alerts: Tape[Fuel]["alerts"] = settle(decisions, frames, last)
       .sort((a, b) => b.day - a.day || a.siteId.localeCompare(b.siteId))
       .map((d) => [
         d.day,
@@ -61,9 +63,13 @@ export function buildTape(): Tape {
       offered,
       days,
       alerts,
-      market: frames.map((frame) => medianClose(frame.quotes, grade)),
+      market,
     };
   }
 
-  return { sites, signals, E10: buildGrade("E10"), U91: buildGrade("U91") };
+  const series = Object.fromEntries(fuels.map((grade) => [grade, buildGrade(grade)])) as Record<
+    Fuel,
+    Tape[Fuel]
+  >;
+  return { sites, signals, ...series };
 }

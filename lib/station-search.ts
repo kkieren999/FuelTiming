@@ -30,12 +30,43 @@ const aliases = new Map([
   ["freedom", "freedom fuels"],
 ]);
 
+// Search shortcuts for groups of suburbs in the QLD catalogue, not council
+// boundaries. A city-only query must not bring in distant roads named after it.
+const cityPostcodes = new Map([
+  ["brisbane", /^4(?:0\d\d|1[0-7]\d)$/],
+  ["gold coast", /^42(?:0[89]|1\d|2[0-8])$/],
+  ["sunshine coast", /^45(?:5\d|6[0-8]|7[2-5])$/],
+  ["toowoomba", /^4350$/],
+  ["ipswich", /^430[0-5]$/],
+  ["hervey bay", /^4655$/],
+  ["bundaberg", /^4670$/],
+  ["gladstone", /^4680$/],
+  ["rockhampton", /^470[01]$/],
+  ["mackay", /^47(?:40|50|51)$/],
+  ["townsville", /^481[0124578]$/],
+  ["mount isa", /^4825$/],
+  ["cairns", /^(?:486[589]|487[089])$/],
+]);
+
 /** Compile once per search. Keep partial words and allow any word order. */
 export function stationSearch(query: string): (station: Searchable) => boolean {
   if (!query.trim()) return () => true;
-  const terms = normalise(query).split(" ").filter(Boolean);
-  if (!terms.length) return () => false;
+  const text = normalise(query);
+  if (/^4\d{3}$/.test(text)) return (site) => site.postcode === text;
+  const city = /\b(street|road|avenue|highway|drive|lane|terrace|way)\b/.test(text)
+    ? undefined
+    : Array.from(cityPostcodes).find(([name]) => (" " + text + " ").includes(" " + name + " "));
+  if (!text) return () => false;
+  const terms = (city ? text.replace(city[0], "") : text).split(" ").filter(Boolean);
   return (site) => {
+    if (city) {
+      // A remote Lakeland station also has postcode 4870 in the source.
+      const inArea =
+        city[1].test(site.postcode) && !(city[0] === "cairns" && site.suburb === "Lakeland");
+      if (!inArea && normalise(site.suburb) !== city[0])
+        return normalise(site.name) === text || normalise(site.address) === text;
+      if (!terms.length) return true;
+    }
     const brand = normalise(site.brand);
     const name = normalise(site.name);
     const extra = aliases.get(brand.split(" ")[0]) ?? aliases.get(name.split(" ")[0]);

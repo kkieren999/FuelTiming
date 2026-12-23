@@ -7,6 +7,7 @@ import {
   loadPreferences,
 } from "../lib/demo-preferences";
 import type { MapSite } from "../lib/board";
+import { fuels } from "../lib/fuels";
 
 const station: MapSite = {
   id: "21",
@@ -22,6 +23,15 @@ const station: MapSite = {
   postcode: "4103",
 };
 const today = "2026-12-23";
+test("all Queensland fuels persist independently of the historical replay", () => {
+  for (const grade of fuels) {
+    const p = loadPreferences(JSON.stringify({ ...initialPreferences, grade }));
+    assert.equal(p.grade, grade);
+  }
+  const lock = { grade: "PremiumDiesel", price: 173.9, start: today };
+  assert.deepEqual(loadPreferences(JSON.stringify({ ...initialPreferences, lock })).lock, lock);
+});
+
 test("a dashboard favourite survives reload, replacement and deliberate removal", () => {
   assert.equal(loadPreferences(null).primary, initialPreferences.primary);
   const saved = loadPreferences(JSON.stringify({ ...initialPreferences, primary: "21" }));

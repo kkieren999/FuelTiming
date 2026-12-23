@@ -1,7 +1,7 @@
 import { defaultStation, type MapSite } from "./board";
 import { isLockActive, offers, quote, type FuelLock } from "./discounts";
 import { cost } from "./replay";
-import type { Grade } from "./types";
+import { isFuel, type Fuel } from "./fuels";
 
 // The demo and historical replay have independent choices and clocks.
 export const demoKey = "fueltiming.demo.v1";
@@ -9,7 +9,7 @@ export const demoKey = "fueltiming.demo.v1";
 export type Preferences = {
   // null means the user explicitly cleared their dashboard favourite.
   primary: string | null;
-  grade: Grade;
+  grade: Fuel;
   litres: number;
   minimum: number;
   enabled: string[];
@@ -39,7 +39,7 @@ export function loadPreferences(raw: string | null): Preferences {
     const lock = p.lock;
     return {
       primary: p.primary === null || id(p.primary) ? p.primary : defaultStation,
-      grade: p.grade === "U91" ? "U91" : "E10",
+      grade: isFuel(p.grade) ? p.grade : "E10",
       litres: Number.isInteger(p.litres) && p.litres >= 5 && p.litres <= 100 ? p.litres : 45,
       minimum: Number.isInteger(p.minimum) && p.minimum >= 0 && p.minimum <= 20 ? p.minimum : 2,
       enabled: offers
@@ -47,7 +47,7 @@ export function loadPreferences(raw: string | null): Preferences {
         .map((o) => o.id),
       lock:
         lock &&
-        (lock.grade === "E10" || lock.grade === "U91") &&
+        isFuel(lock.grade) &&
         isLockActive(lock, lock.grade, lock.start) &&
         lock.price <= 350
           ? lock

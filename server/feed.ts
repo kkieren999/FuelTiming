@@ -1,4 +1,4 @@
-import type { Grade } from "../lib/types";
+import type { Fuel } from "../lib/fuels";
 
 export type Source = "demo" | "qld";
 export type Site = {
@@ -11,11 +11,11 @@ export type Site = {
   lat: number;
   lng: number;
 };
-export type Catalogue = { sites: Site[]; fuels: Record<string, Grade> };
+export type Catalogue = { sites: Site[]; fuels: Record<string, Fuel> };
 // Timestamps are UTC milliseconds. A reported stock-out has a null price.
 export type Quote = {
   siteId: string;
-  grade: Grade;
+  grade: Fuel;
   tenths: number | null;
   reportedAt: number;
 };
