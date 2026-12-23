@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { existsSync, mkdirSync, readFileSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, copyFileSync } from "node:fs";
 import { basename } from "node:path";
 import manifest from "../app/manifest";
 import { buildTape } from "./tape";
@@ -36,6 +36,11 @@ async function compile() {
   }
   for (const size of [192, 512])
     binary(`/icon-${size}.png`, "image/png", `public/icon-${size}.png`);
+  for (const file of readdirSync("public/brands").sort()) {
+    if (!/^[a-z0-9-]+\.(svg|png)$/.test(file)) continue;
+    const type = file.endsWith(".svg") ? "image/svg+xml" : "image/png";
+    binary("/brands/" + file, type, "public/brands/" + file);
+  }
   for (const font of ["inter", "manrope"])
     binary(
       `/${font}.woff2`,

@@ -6,9 +6,10 @@ This private deployment is for testing while Queensland API approval is pending.
 
 ## Try the mobile dashboard
 
-1. In [Stations](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=stations), search for **Liberty Oil Annerley**, tap a price pin and save it with the heart. **Use on dashboard** changes the primary station. The list works even when the map cannot load.
+1. In [Stations](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=stations), open **My discounts** and switch on **Friends of Freedom**. Search for **Freedom Mt Gravatt** to check the 8¢/L discount. Tap its card to see the fill cost and savings. Choose **Use on dashboard** to set a primary station. Distances are straight lines from that station. The **Map** button opens the same prices on a street map.
 2. In [Cycle](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=cycle), compare the selected station with Brisbane. Drag the slider to inspect a day. The 90-day view starts with 80 days and grows as the demo runs. A gap means the price was unavailable.
-3. In **Wallet**, enable discounts you can use to compare estimated costs. In **Settings**, change the fill size, fuel grade and savings threshold. Optional home and work suburbs are shortcuts to station search. These preferences stay in the current browser.
+3. **Wallet** and **Stations** share your discount choices. Offers start disabled on a fresh device. An eligible 7-Eleven Fuel Lock competes with other 7-Eleven offers. The lowest eligible price wins. The [offer rules](OFFERS.md) assume the station participates. Forecasts and price history still use pump prices.
+4. In **Settings**, change the fill size, grade and savings threshold. Dashboard suggestions compare discounted alternatives within 5 km, before travel costs. Optional home and work suburbs are shortcuts to station search. These preferences stay in the current browser.
 
 MapLibre displays a light OpenFreeMap street map by default. Opening the map requests tiles for the viewed area from the map provider. For Geoapify, choose **Settings → Street map → Use Geoapify** and enter a browser key restricted to the demo origin. The app keeps the key in memory until reload and uses it for Geoapify requests. Keep keys out of GitHub.
 

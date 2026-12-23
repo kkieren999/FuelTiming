@@ -8,7 +8,6 @@ export const demoKey = "fueltiming.demo.v1";
 
 export type Preferences = {
   primary: string;
-  favourites: string[];
   grade: Grade;
   litres: number;
   minimum: number;
@@ -20,7 +19,6 @@ export type Preferences = {
 
 export const initialPreferences: Preferences = {
   primary: defaultStation,
-  favourites: [defaultStation, "61477691"],
   grade: "E10",
   litres: 45,
   minimum: 2,
@@ -40,9 +38,6 @@ export function loadPreferences(raw: string | null): Preferences {
     const lock = p.lock;
     return {
       primary: id(p.primary) ? p.primary : defaultStation,
-      favourites: Array.isArray(p.favourites)
-        ? [...new Set(p.favourites.filter(id))]
-        : fallback.favourites,
       grade: p.grade === "U91" ? "U91" : "E10",
       litres: Number.isInteger(p.litres) && p.litres >= 5 && p.litres <= 100 ? p.litres : 45,
       minimum: Number.isInteger(p.minimum) && p.minimum >= 0 && p.minimum <= 20 ? p.minimum : 2,
@@ -84,7 +79,7 @@ export function alternative(
   if (!p.enabled.length && !p.lock) return null;
   let best: { site: MapSite; saving: number; offer: string } | null = null;
   for (const site of sites) {
-    if (site.id === current || !p.favourites.includes(site.id)) continue;
+    if (site.id === current || site.km === null || site.km > 5) continue;
     const deal = fillQuote(site, p, date);
     if (!deal?.offer) continue;
     const saving = Math.round((total - deal.total) * 100) / 100;

@@ -1,6 +1,7 @@
 // Exercise the packaged module in process, without listening on a port or
 // making any external requests. Browser API tests use the separate test suite.
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import worker from "../dist/server/index.js";
 
 const origin = "https://example.test";
@@ -15,6 +16,13 @@ for (const path of ["/prices","/prices?tab=cycle","/prices?tab=stations","/repla
   const r = await get(path);
   assert.equal(r.status,200,path);
   assert.ok((await r.arrayBuffer()).byteLength>100,path);
+}
+for (const name of readdirSync("public/brands").filter(file => /\.(svg|png)$/.test(file))) {
+  const path = "/brands/" + name;
+  const logo = await get(path);
+  assert.equal(logo.status, 200, path);
+  assert.equal(logo.headers.get("content-type"), name.endsWith(".svg") ? "image/svg+xml" : "image/png");
+  assert.deepEqual(Buffer.from(await logo.arrayBuffer()), readFileSync("public" + path));
 }
 const dash = await (await get("/api/prices?dashboard=1")).json();
 assert.ok(dash.sites.length > 150);

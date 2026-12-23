@@ -19,6 +19,27 @@ import type { Grade } from "../lib/types";
 
 type Props = { board: Board; prefs: Preferences; update: (options: Partial<Preferences>) => void };
 
+export function DiscountOptions({
+  prefs,
+  update,
+  compact = false,
+}: Pick<Props, "prefs" | "update"> & { compact?: boolean }) {
+  return offers.map((offer) => (
+    <label key={offer.id} className="ft-offer">
+      <input
+        type="checkbox"
+        checked={prefs.enabled.includes(offer.id)}
+        onChange={() => update({ enabled: toggle(prefs.enabled, offer.id) })}
+      />
+      <span>
+        <b>{offer.name}</b>
+        {!compact && <small>{offer.description}</small>}
+      </span>
+      <strong>{offer.rate}</strong>
+    </label>
+  ));
+}
+
 export function DemoWallet({ board, prefs, update, date }: Props & { date: string }) {
   const deal = board.selected && fillQuote(board.selected, prefs, date);
   const lock = prefs.lock;
@@ -54,20 +75,7 @@ export function DemoWallet({ board, prefs, update, date }: Props & { date: strin
           Switch on offers you can use. These estimates assume eligibility and participating
           stations.
         </p>
-        {offers.map((offer) => (
-          <label key={offer.id} className="ft-offer">
-            <input
-              type="checkbox"
-              checked={prefs.enabled.includes(offer.id)}
-              onChange={() => update({ enabled: toggle(prefs.enabled, offer.id) })}
-            />
-            <span>
-              <b>{offer.name}</b>
-              <small>{offer.description}</small>
-            </span>
-            <strong>{offer.rate}</strong>
-          </label>
-        ))}
+        <DiscountOptions prefs={prefs} update={update} />
       </section>
       <section className="ft-card">
         <h2>
@@ -181,8 +189,8 @@ export function DemoSettings({
           </span>
         </label>
         <p>
-          Show a discounted favourite on the dashboard when it saves at least this much per fill,
-          before travel costs.
+          Suggest a discounted station within 5 km of your dashboard station when it saves at
+          least this much per fill, before travel costs.
         </p>
       </section>
       <section className="ft-card">

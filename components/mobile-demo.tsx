@@ -24,7 +24,7 @@ import {
   loadPreferences,
   type Preferences,
 } from "../lib/demo-preferences";
-import { money, toggle } from "../lib/replay";
+import { money } from "../lib/replay";
 import type { Grade } from "../lib/types";
 import { PushAlerts } from "./push-alerts";
 import { TimingPanel } from "./timing";
@@ -45,7 +45,7 @@ type Tab = (typeof tabs)[number][0];
 const descriptions = {
   dashboard: "",
   cycle: "Brisbane fuel market",
-  stations: "Choose the stations you want to track.",
+  stations: "Lowest price first · ¢/L",
   wallet: "Compare discounts on your usual fill.",
   settings: "Saved on this device",
 };
@@ -158,7 +158,7 @@ function Dashboard({
   return (
     <>
       <div className="ft-heading">
-        <button className="ft-chosen" onClick={() => go("stations")}>
+        <button className="ft-chosen" onClick={() => go("stations", site.id)}>
           <MapPin size={21} />
           <span>{site.name}</span>
           <ChevronDown size={17} />
@@ -246,6 +246,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [filters, setFilters] = useState<Filters | null>(null);
   const [search, setSearch] = useState("");
+  const [focusStation, setFocusStation] = useState<string>();
   const [geoKey, setGeoKey] = useState("");
   const [storageFailed, setStorageFailed] = useState(false);
   const { body, previous, busy, reload } = usePrices(filters, true);
@@ -298,7 +299,10 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     setFilters((current) => current && { ...current, grade });
   }
   function go(next: Tab, id?: string, suburb = "") {
-    setSearch(suburb);
+    setSearch(
+      next === "stations" && id ? (board?.sites?.find((s) => s.id === id)?.name ?? "") : suburb,
+    );
+    setFocusStation(next === "stations" ? id : undefined);
     if (id) choose(id);
     else if (next === "dashboard" || next === "wallet" || next === "settings")
       choose(prefs.primary);
@@ -307,10 +311,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   }
   function makePrimary(id: string) {
     choose(id);
-    update({
-      primary: id,
-      favourites: prefs.favourites.includes(id) ? prefs.favourites : [...prefs.favourites, id],
-    });
+    update({ primary: id });
   }
   const ready = body?.state === "ready" ? body : null;
   // A pin selection can be previewed from the current, unexpired demo sample.
@@ -375,24 +376,23 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 gradePicker={gradePicker}
               />
             )}
-            {tab === "cycle" && (
-              <Cycle
-                board={board}
-                favourites={prefs.favourites}
-                primary={prefs.primary}
-                choose={choose}
-              />
-            )}
+            {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} />}
             {tab === "stations" && (
               <Stations
                 board={board}
-                favourites={prefs.favourites}
-                primary={prefs.primary}
+                prefs={active}
+                date={date}
+                update={update}
+                openWallet={() => go("wallet")}
                 choose={choose}
                 makePrimary={makePrimary}
                 geoKey={geoKey}
-                initialSearch={search}
-                toggle={(id) => update({ favourites: toggle(prefs.favourites, id) })}
+                query={search}
+                setQuery={(text) => {
+                  setFocusStation(undefined);
+                  setSearch(text);
+                }}
+                focusStation={focusStation}
               />
             )}
             {tab === "wallet" && (

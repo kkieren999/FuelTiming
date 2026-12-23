@@ -4,7 +4,7 @@ import {
   Clock3,
   Eye,
   Fuel,
-  Heart,
+  ChevronDown,
   LayoutDashboard,
   List,
   LocateFixed,
@@ -12,38 +12,46 @@ import {
   Minus,
   Plus,
   Search,
+  Tag,
+  X,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import type { Map as StreetMap } from "maplibre-gl";
 import type { Board, MapSite } from "../lib/board";
-import { stationSearch } from "../lib/station-search";
+import { isLockActive, offers } from "../lib/discounts";
+import { cost, money } from "../lib/replay";
+import type { Preferences } from "../lib/demo-preferences";
+import {
+  brandLogo,
+  cardPrice,
+  offerName,
+  stationCards,
+  stationTitle,
+  type StationCardData,
+} from "../lib/station-cards";
+import { DiscountOptions } from "./demo-settings";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./stations.css";
 
 type StationProps = {
   board: Board;
-  favourites: string[];
-  primary: string;
+  prefs: Preferences;
+  date: string;
+  update: (changes: Partial<Preferences>) => void;
+  openWallet: () => void;
+  focusStation?: string;
   choose: (id: string) => void;
-  toggle: (id: string) => void;
   makePrimary: (id: string) => void;
   geoKey: string;
-  initialSearch?: string;
+  query: string;
+  setQuery: (value: string) => void;
 };
-type Pin = { site: MapSite; x: number; y: number; dot: boolean };
+type Pin = { site: StationCardData; x: number; y: number; dot: boolean };
 
 const point = (site: MapSite): [number, number] => [site.lng, site.lat];
-const price = ({ tenths, reportedAt }: MapSite) =>
-  tenths === null
-    ? reportedAt === null
-      ? "No report"
-      : "Out of stock"
-    : (tenths / 10).toFixed(1) + "¢";
-
-// Place selected and saved stations first. Keep nearby stations visible as dots
-// until there is enough room to show their full price without obscuring others.
-function placePins(map: StreetMap, ordered: MapSite[]) {
+// Prioritise the selected pin, then the cheapest available offers.
+function placePins(map: StreetMap, ordered: StationCardData[]) {
   const { clientWidth: w, clientHeight: h } = map.getContainer();
   const pins: Pin[] = [];
   for (const site of ordered) {
@@ -83,14 +91,14 @@ function positionMap(
   );
 }
 
-type MapProps = Pick<StationProps, "geoKey" | "choose" | "favourites"> & {
-  sites: MapSite[];
-  selected?: MapSite;
+type MapProps = Pick<StationProps, "geoKey" | "choose"> & {
+  sites: StationCardData[];
+  selected?: StationCardData;
   filter: string;
   onFailure: () => void;
 };
 
-function StationMap({ sites, selected, filter, favourites, choose, geoKey, onFailure }: MapProps) {
+function StationMap({ sites, selected, filter, choose, geoKey, onFailure }: MapProps) {
   const host = useRef<HTMLDivElement>(null);
   const initial = useRef(selected ?? sites[0]);
   const [map, setMap] = useState<StreetMap>();
@@ -148,11 +156,7 @@ function StationMap({ sites, selected, filter, favourites, choose, geoKey, onFai
 
   useEffect(() => {
     if (!map) return;
-    const saved = new Set(favourites);
-    const rank = (s: MapSite) => (s.id === selected?.id ? 0 : saved.has(s.id) ? 1 : 2);
-    const ordered = [...sites].sort(
-      (a, b) => rank(a) - rank(b) || (a.tenths ?? Infinity) - (b.tenths ?? Infinity),
-    );
+    const ordered = selected ? [selected, ...sites.filter((s) => s.id !== selected.id)] : sites;
     const redraw = () => setPins(placePins(map, ordered));
     if (lastFilter.current !== filter) {
       positionMap(map, sites, selected, !!filter);
@@ -165,24 +169,20 @@ function StationMap({ sites, selected, filter, favourites, choose, geoKey, onFai
       map.off("move", redraw);
       map.off("resize", redraw);
     };
-  }, [map, filter, favourites, selected, sites]);
+  }, [map, filter, selected, sites]);
 
   return (
     <div className="st-map" role="group" aria-label="Brisbane fuel stations">
       <div className="st-map-host" ref={host} />
       {pins.map(({ site, x, y, dot }) => {
-        const saved = favourites.includes(site.id);
         const active = site.id === selected?.id;
         return (
           <button
             key={site.id}
             type="button"
             className={dot ? "st-pin st-dot" : "st-pin"}
-            data-saved={saved}
             aria-pressed={active}
-            aria-label={[site.name, price(site), saved ? "favourite" : ""]
-              .filter(Boolean)
-              .join(", ")}
+            aria-label={[site.name, cardPrice(site), site.deal?.offer].filter(Boolean).join(", ")}
             style={{ left: x, top: y }}
             onClick={() => {
               if (dot && map)
@@ -197,8 +197,8 @@ function StationMap({ sites, selected, filter, favourites, choose, geoKey, onFai
             <span>
               {!dot && (
                 <>
-                  {saved && <Heart size={12} fill="currentColor" />}
-                  {site.tenths === null ? "—" : price(site)}
+                  {site.deal?.offer && <Tag size={12} aria-hidden />}
+                  {site.deal ? cardPrice(site) : "—"}
                 </>
               )}
             </span>
@@ -229,16 +229,30 @@ function StationMap({ sites, selected, filter, favourites, choose, geoKey, onFai
   );
 }
 
-function StationCard({
-  site,
-  board,
-  favourites,
-  primary,
-  toggle,
-  makePrimary,
-}: StationProps & { site: MapSite }) {
-  const saved = favourites.includes(site.id);
-  const isPrimary = primary === site.id;
+function Brand({ site }: { site: StationCardData }) {
+  const src = brandLogo(site);
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="st-logo" aria-hidden>
+      {src && !failed ? (
+        <img src={src} alt="" width={36} height={36} onError={() => setFailed(true)} />
+      ) : (
+        <Fuel size={22} />
+      )}
+    </span>
+  );
+}
+
+type CardProps = Pick<StationProps, "board" | "prefs" | "makePrimary"> & {
+  site: StationCardData;
+  expanded: boolean;
+  onOpen?: () => void;
+};
+
+function StationCard({ site, board, prefs, makePrimary, expanded, onOpen }: CardProps) {
+  const primary = prefs.primary === site.id;
+  const { deal, fromPrimary } = site;
+  const { name, location } = stationTitle(site);
   const signal = board.timing?.current;
   const action = signal?.siteId === site.id ? signal.action : undefined;
   const Trend =
@@ -249,151 +263,219 @@ function StationCard({
         : action === "Wait"
           ? TrendingDown
           : Clock3;
-  return (
-    <section className="st-detail" aria-live="polite">
-      <div className="st-heading">
-        <span className="st-logo">
-          <Fuel size={21} />
-        </span>
-        <div>
-          <h2>{site.name}</h2>
-          <p>{site.address}</p>
-        </div>
-        {site.tenths !== null && (
-          <div className="st-amount">
-            {price(site)}
-            <small>{board.grade} · per litre</small>
-          </div>
+  const instruction = deal?.isLock
+    ? "Use your active Fuel Lock in the 7-Eleven app."
+    : deal?.offer === "Origin + Woolworths"
+      ? "Use your Origin offer and eligible Woolworths fuel voucher."
+      : offers.find((item) => item.name === deal?.offer)?.description;
+  const summary = (
+    <>
+      <Brand site={site} />
+      <span className="st-identity">
+        <strong>{name}</strong>
+        <small>
+          {location}
+          {primary
+            ? " · Primary"
+            : fromPrimary != null && (
+                <>
+                  {" "}
+                  · <span>{fromPrimary.toFixed(1)} km</span>
+                </>
+              )}
+        </small>
+      </span>
+      <span className="st-quote">
+        {deal ? (
+          <strong>
+            {deal.price.toFixed(1)}
+            <span>¢</span>
+          </strong>
+        ) : (
+          <small>{cardPrice(site)}</small>
         )}
-      </div>
-      {site.tenths === null ? (
-        <p className="st-availability">
-          {board.grade} · {price(site)}
-        </p>
-      ) : (
-        action && (
-          <p className="st-outlook" data-action={action}>
-            <Trend size={15} />
-            {action === "Fill up" ? "Fill up soon" : action} · 7-day outlook
-          </p>
-        )
-      )}
-      <div className="st-actions">
+        {deal?.offer && (
+          <span className="st-offer">
+            {offerName(deal.offer)} <b>−{deal.discount}¢</b>
+          </span>
+        )}
+      </span>
+    </>
+  );
+  return (
+    <article className="st-card" id={"station-" + site.id}>
+      {onOpen ? (
         <button
           type="button"
-          aria-pressed={saved}
-          aria-label={saved ? "Remove from favourites" : "Add to favourites"}
-          onClick={() => toggle(site.id)}
+          className="st-row"
+          aria-expanded={expanded}
+          onClick={onOpen}
+          aria-label={[
+            site.name,
+            cardPrice(site),
+            deal?.offer && deal.offer + " minus " + deal.discount + " cents per litre",
+            primary && "Primary station",
+          ]
+            .filter(Boolean)
+            .join(", ")}
         >
-          <Heart size={16} fill={saved ? "currentColor" : "none"} />
-          {saved ? "Saved" : "Save"}
+          {summary}
         </button>
-        <button type="button" disabled={isPrimary} onClick={() => makePrimary(site.id)}>
-          {isPrimary ? <Check size={17} /> : <LayoutDashboard size={16} />}
-          {isPrimary ? "Primary station" : "Use on dashboard"}
-        </button>
-      </div>
-    </section>
+      ) : (
+        <div className="st-row">{summary}</div>
+      )}
+      {expanded && (
+        <div className="st-detail">
+          <p>{site.address}</p>
+          {deal && (
+            <div className="st-cost">
+              <span>
+                {prefs.litres} L fill<strong>{money(deal.total)}</strong>
+              </span>
+              {deal.offer && (
+                <span>
+                  You save<strong>{money(cost(deal.discount, prefs.litres))}</strong>
+                </span>
+              )}
+            </div>
+          )}
+          {deal?.offer && (
+            <p className="st-redeem">
+              <b>
+                {deal.offer} · {deal.discount}¢/L off
+              </b>
+              {instruction}
+            </p>
+          )}
+          {action && deal && (
+            <p className="st-outlook" data-action={action}>
+              <Trend size={15} />
+              {action === "Fill up" ? "Fill up soon" : action} · 7-day outlook
+            </p>
+          )}
+          <button
+            type="button"
+            className="st-primary"
+            disabled={primary}
+            onClick={() => makePrimary(site.id)}
+          >
+            {primary ? <Check size={17} /> : <LayoutDashboard size={16} />}
+            {primary ? "Primary station" : "Use on dashboard"}
+          </button>
+        </div>
+      )}
+    </article>
   );
 }
 
+function MyDiscounts({
+  prefs,
+  date,
+  update,
+  openWallet,
+}: Pick<StationProps, "prefs" | "date" | "update" | "openWallet">) {
+  const lockActive = isLockActive(prefs.lock, prefs.grade, date);
+  return (
+    <details className="st-discounts">
+      <summary>
+        My discounts <ChevronDown size={15} />
+        <span>{prefs.enabled.length + Number(lockActive)} enabled</span>
+      </summary>
+      <div>
+        <p>Only enable offers you can use. Check that the station accepts your offer.</p>
+        <DiscountOptions prefs={prefs} update={update} compact />
+        <button type="button" onClick={openWallet}>
+          {lockActive && prefs.lock
+            ? "Fuel Lock · " + prefs.lock.price.toFixed(1) + "¢/L"
+            : "Manage Fuel Lock in Wallet"}
+        </button>
+      </div>
+    </details>
+  );
+}
+
+const pageSize = 15;
+
 export function Stations(props: StationProps) {
-  const { board, favourites, choose, geoKey } = props;
-  const [query, setQuery] = useState(props.initialSearch ?? "");
-  const [savedOnly, setSavedOnly] = useState(false);
-  const [list, setList] = useState(false);
+  const { board, prefs, choose, geoKey, date, focusStation, query, setQuery } = props;
+  const [expanded, setExpanded] = useState(focusStation);
+  const [list, setList] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [limit, setLimit] = useState(15);
+  const [limit, setLimit] = useState(pageSize);
   const onFailure = useCallback(() => {
     setList(true);
     setFailed(true);
   }, []);
-  const favouriteCount = board.sites?.filter((s) => favourites.includes(s.id)).length ?? 0;
-  const sites = useMemo(() => {
-    const matches = stationSearch(query);
-    return (board.sites ?? [])
-      .filter((s) => (!savedOnly || favourites.includes(s.id)) && matches(s))
-      .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity) || a.name.localeCompare(b.name));
-  }, [board.sites, favourites, query, savedOnly]);
+  const sites = useMemo(
+    () => stationCards(board.sites ?? [], prefs, date, query),
+    [board.sites, prefs, date, query],
+  );
   const selected = sites.find((s) => s.id === board.selected?.id);
-  const filter = (savedOnly ? "saved:" : "") + query.trim();
-  function reset() {
-    setQuery("");
-    setSavedOnly(false);
-    setLimit(15);
+  function search(value: string) {
+    setQuery(value);
+    setExpanded(undefined);
+    setLimit(pageSize);
+  }
+  function inspect(id: string) {
+    setExpanded(id);
+    choose(id);
+  }
+  function changeView() {
+    setFailed(false);
+    if (!list && selected) {
+      const i = sites.indexOf(selected);
+      setLimit(Math.max(limit, i + 1));
+      setExpanded(selected.id);
+      requestAnimationFrame(() =>
+        document.getElementById("station-" + selected.id)?.scrollIntoView({ block: "nearest" }),
+      );
+    }
+    setList(!list);
   }
   return (
     <div className="st-tab">
-      <label className="st-query">
-        <Search size={18} />
-        <input
-          type="search"
-          placeholder="Station, suburb or postcode"
-          aria-label="Search for a station"
-          maxLength={80}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setLimit(15);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && sites.length === 1) {
-              choose(sites[0].id);
-              e.currentTarget.blur();
-            }
-          }}
-        />
-      </label>
-      <div className="st-controls">
-        <button
-          type="button"
-          aria-pressed={!savedOnly}
-          onClick={() => {
-            setSavedOnly(false);
-            setLimit(15);
-          }}
-        >
-          All stations
-        </button>
-        <button
-          type="button"
-          aria-pressed={savedOnly}
-          onClick={() => {
-            setSavedOnly(true);
-            setLimit(15);
-          }}
-        >
-          <Heart size={15} />
-          Favourites {favouriteCount}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setFailed(false);
-            setList(!list);
-          }}
-        >
+      <div className="st-tools">
+        <div className="st-query">
+          <Search size={18} aria-hidden />
+          <input
+            type="search"
+            placeholder="Station or suburb"
+            aria-label="Search for a station"
+            value={query}
+            maxLength={80}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && sites.length === 1) {
+                inspect(sites[0].id);
+                e.currentTarget.blur();
+              }
+            }}
+          />
+          {query && (
+            <button type="button" aria-label="Clear search" onClick={() => search("")}>
+              <X size={17} />
+            </button>
+          )}
+        </div>
+        <button className="st-view" type="button" onClick={changeView}>
           {list ? (
             <>
-              <MapIcon size={16} />
+              <MapIcon size={17} />
               Map
             </>
           ) : (
             <>
-              <List size={16} />
+              <List size={17} />
               List
             </>
           )}
         </button>
       </div>
+      <MyDiscounts {...props} />
       {!sites.length ? (
         <div className="st-empty" role="status">
-          <p>
-            {savedOnly && !favouriteCount
-              ? "No saved stations for " + board.grade + "."
-              : "No matching stations."}
-          </p>
-          <button type="button" onClick={reset}>
+          <p>No matching stations for {board.grade}.</p>
+          <button type="button" onClick={() => search("")}>
             Show all stations
           </button>
         </div>
@@ -405,54 +487,50 @@ export function Stations(props: StationProps) {
               select a station.
             </p>
           )}
-          {!list && (
-            <StationMap
-              key={geoKey ? "geo" : "open"}
-              sites={sites}
-              filter={filter}
-              selected={selected}
-              choose={choose}
-              geoKey={geoKey}
-              favourites={favourites}
-              onFailure={onFailure}
-            />
-          )}
-          {!list && !selected && sites.length === 1 && (
-            <button type="button" className="st-single" onClick={() => choose(sites[0].id)}>
-              Select {sites[0].name}
-            </button>
-          )}
-          {selected && <StationCard {...props} site={selected} />}
-          {list && (
+          {list ? (
             <section className="st-list" aria-label="Station results">
               {sites.slice(0, limit).map((site) => (
-                <button
-                  type="button"
+                <StationCard
                   key={site.id}
-                  className="st-row"
-                  aria-pressed={site.id === selected?.id}
-                  onClick={() => {
-                    choose(site.id);
-                    window.scrollTo({ top: 0, behavior: "instant" });
-                  }}
-                >
-                  <span>
-                    <strong>{site.name}</strong>
-                    <small>{site.address}</small>
-                  </span>
-                  {favourites.includes(site.id) && (
-                    <Heart size={14} fill="currentColor" aria-label="Favourite" />
-                  )}
-                  <strong>{price(site)}</strong>
-                </button>
+                  {...props}
+                  site={site}
+                  expanded={expanded === site.id}
+                  onOpen={() => (expanded === site.id ? setExpanded(undefined) : inspect(site.id))}
+                />
               ))}
               {sites.length > limit && (
-                <button type="button" className="st-more" onClick={() => setLimit(limit + 15)}>
+                <button
+                  type="button"
+                  className="st-more"
+                  onClick={() => setLimit(limit + pageSize)}
+                >
                   Show more ({sites.length - limit} remaining)
                 </button>
               )}
             </section>
+          ) : (
+            <>
+              <StationMap
+                key={geoKey ? "geo" : "open"}
+                sites={sites}
+                filter={query.trim()}
+                selected={selected}
+                choose={inspect}
+                geoKey={geoKey}
+                onFailure={onFailure}
+              />
+              {!selected && sites.length === 1 && (
+                <button type="button" className="st-single" onClick={() => inspect(sites[0].id)}>
+                  Select {sites[0].name}
+                </button>
+              )}
+              {selected && <StationCard key={selected.id} {...props} site={selected} expanded />}
+            </>
           )}
+          <p className="st-notice">
+            Prices include enabled offers where applicable. Check eligibility at the station.
+            Distances are straight lines from your primary station.
+          </p>
         </>
       )}
     </div>

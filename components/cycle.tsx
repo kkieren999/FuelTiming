@@ -7,7 +7,6 @@ import "./cycle.css";
 type Series = (number | null)[];
 type Props = {
   board: Board;
-  favourites: string[];
   primary: string;
   choose: (id: string) => void;
 };
@@ -323,14 +322,13 @@ function Outlook({ board }: { board: Board }) {
   );
 }
 
-export function Cycle({ board, favourites, primary, choose }: Props) {
+export function Cycle({ board, primary, choose }: Props) {
   const [range, setRange] = useState(30);
   const { history, selected } = board;
   const sites = new Map(board.sites?.map((s) => [s.id, s.name]));
   if (selected) sites.set(selected.id, selected.name);
-  const ids = [...new Set([primary, ...favourites])].filter((id) => sites.has(id));
   const others = Array.from(sites)
-    .filter(([id]) => !ids.includes(id))
+    .filter(([id]) => id !== primary)
     .sort((a, b) => a[1].localeCompare(b[1]));
   return (
     <div className="ft-cycle">
@@ -359,16 +357,7 @@ export function Cycle({ board, favourites, primary, choose }: Props) {
             onChange={(event) => choose(event.target.value)}
           >
             {!selected && <option value="">Choose a station</option>}
-            {ids.length > 0 && (
-              <optgroup label="Favourites">
-                {ids.map((id) => (
-                  <option key={id} value={id}>
-                    {sites.get(id)}
-                    {id === primary ? " · Primary" : ""}
-                  </option>
-                ))}
-              </optgroup>
-            )}
+            {sites.has(primary) && <option value={primary}>{sites.get(primary)} · Primary</option>}
             {others.length > 0 && (
               <optgroup label="Other stations">
                 {others.map(([id, name]) => (

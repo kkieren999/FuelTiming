@@ -38,7 +38,6 @@ test("demo preferences validate inputs and never restore a map key", () => {
   );
   assert.deepEqual(prefs, {
     ...initialPreferences,
-    favourites: ["21"],
     enabled: ["racq"],
     home: "Annerley",
   });
@@ -52,10 +51,13 @@ test("wallet uses pump price, active grade and volume, with stock gaps preserved
   assert.equal(fillQuote(seven, lock, today)?.price, 160);
   assert.equal(fillQuote(seven, { ...lock, grade: "U91" }, today)?.price, 171.9);
 });
-test("only flag a different discounted favourite meeting the per-fill savings threshold", () => {
-  const prefs = { ...initialPreferences, enabled: ["racq"], favourites: ["21"] };
+test("flag discounted alternatives within 5 km meeting the per-fill savings threshold", () => {
+  const prefs = { ...initialPreferences, enabled: ["racq"] };
   assert.equal(alternative([station], "12", prefs, today, 77.55), null);
   assert.equal(alternative([station], "12", prefs, today, 77.56)?.saving, 2);
   assert.equal(alternative([station], "21", prefs, today, 80), null);
-  assert.equal(alternative([station], "12", { ...prefs, favourites: [] }, today, 80), null);
+  assert.ok(alternative([{ ...station, km: 5 }], "12", prefs, today, 80));
+  for (const km of [5.01, null]) {
+    assert.equal(alternative([{ ...station, km }], "12", prefs, today, 80), null);
+  }
 });
