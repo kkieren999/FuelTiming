@@ -1,4 +1,11 @@
-import { defaultStation, radii, type Filters, type PriceRow, type Prices } from "../lib/board";
+import {
+  defaultStation,
+  radii,
+  type Filters,
+  type MapSite,
+  type PriceRow,
+  type Prices,
+} from "../lib/board";
 import { distance } from "../lib/replay";
 import { stationSearch } from "../lib/station-search";
 import type { Snapshot, Source } from "./feed";
@@ -27,6 +34,7 @@ export function project(
   filter: Filters,
   now: number,
   notice: string,
+  dashboard = false,
 ): Prices {
   if (!data) return { state: "waiting" };
   const { catalogueAt, checkedAt } = data;
@@ -41,6 +49,7 @@ export function project(
   const quotes = new Map(data.quotes.filter((p) => p.grade === grade).map((p) => [p.siteId, p]));
   const matches = stationSearch(q);
   const rows: PriceRow[] = [];
+  const sites: MapSite[] | undefined = dashboard && source === "demo" ? [] : undefined;
   const prices: number[] = [];
   let selected: PriceRow | null = null;
   for (const site of data.sites) {
@@ -50,7 +59,7 @@ export function project(
     if (local && quote?.tenths != null) prices.push(quote.tenths);
     const address = [site.address, site.suburb, site.postcode].filter(Boolean).join(", ");
     const match = q ? matches(site) : site !== origin && local && !!quote;
-    if (!match && site !== origin) continue;
+    if (!match && site !== origin && !(sites && quote)) continue;
     const row = {
       id: site.id,
       name: site.name,
@@ -62,6 +71,10 @@ export function project(
     };
     if (site === origin) selected = row;
     if (match) rows.push(row);
+    if (sites && quote) {
+      const { lat, lng, suburb, postcode } = site;
+      sites.push({ ...row, lat, lng, suburb, postcode });
+    }
   }
   rows.sort(
     (a, b) =>
@@ -89,6 +102,7 @@ export function project(
     area,
     matches: rows.length,
     rows: rows.slice(0, 15),
+    ...(sites && { sites }),
     notice,
   };
 }

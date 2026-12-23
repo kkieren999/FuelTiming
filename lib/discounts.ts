@@ -87,7 +87,7 @@ function normalise(value: string) {
     .trim();
 }
 
-export function isSevenEleven(station: Station): boolean {
+export function isSevenEleven(station: Pick<Station, "brand" | "name">): boolean {
   return (
     /^7 ?eleven$/.test(normalise(station.brand)) || /^7 ?eleven\b/.test(normalise(station.name))
   );
@@ -98,7 +98,7 @@ export function isSevenEleven(station: Station): boolean {
  * a quote. Prices and discounts are in cents/L, computed in tenths to match QLD.
  */
 export function quote(
-  station: Station,
+  station: Pick<Station, "brand" | "name">,
   grade: Grade,
   pump: number,
   litres: number,

@@ -1,11 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
 import { ALERT_DAYS } from "../lib/alerts";
+import type { CycleHistory } from "../lib/board";
 import type { Decision, LoggedAlert, Outcome, Scorecard, Timing } from "../lib/predictions";
 import type { Grade } from "../lib/types";
 import { cyclePrice } from "./cycle";
 import type { Snapshot, Source } from "./feed";
 import { settle, summarise } from "./results";
-import type { Frame } from "./series";
+import { chartStart, medianClose, type Frame } from "./series";
 import { derive, inBrisbane } from "./signals";
 
 const DAY = 86_400_000;
@@ -167,6 +168,31 @@ export function track(
     JSON.stringify(output.filter((d) => d.day === day)),
     aggregate,
   );
+}
+
+/** Read only committed demo closes up to the snapshot selected by readTiming().
+ * Nulls preserve gaps in the chart, including a day when the site was out of stock.
+ */
+export function readDemoHistory(file: string, day: number, id: string, grade: Grade): CycleHistory {
+  const first = chartStart(day);
+  const market = Array<number | null>(day - first + 1).fill(null);
+  const station = market.slice();
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    db.exec("PRAGMA busy_timeout=2000");
+    const frames = db.prepare(
+      "SELECT day, quotes FROM forecast_days WHERE source='demo' AND day BETWEEN ? AND ?",
+    );
+    for (const row of frames.iterate(first, day)) {
+      const quotes: Frame["quotes"] = JSON.parse(String(row.quotes));
+      const offset = Number(row.day) - first;
+      market[offset] = medianClose(quotes, grade);
+      station[offset] = quotes.find((q) => q.siteId === id && q.grade === grade)?.tenths ?? null;
+    }
+    return { day, market, station };
+  } finally {
+    db.close();
+  }
 }
 
 export function readTiming(

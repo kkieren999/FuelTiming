@@ -6,12 +6,14 @@ import { parseFilters, project } from "../server/board";
 import { cyclePrice, DEMO_DAY } from "../server/cycle";
 import type { Site } from "../server/feed";
 import { summarise } from "../server/results";
+import { chartStart } from "../server/series";
 
 export const CYCLE_DAYS = 33;
 
 type Signal = Pick<Decision, "action" | "reason" | "phase" | "rising" | "observed">;
 type Series = {
   offered: number[];
+  market: (number | null)[];
   // Each displayed day has one shared signal index per site, or null if unavailable.
   days: (number | null)[][];
   alerts: [day: number, site: number, signal: number, outcome: Outcome][];
@@ -47,6 +49,7 @@ export function demoBoard(
     filter,
     now,
     "",
+    params.get("dashboard") === "1",
   );
   if (board.state !== "ready" || !board.selected) return board;
 
@@ -72,6 +75,16 @@ export function demoBoard(
     ),
   );
   const i = sites.findIndex((s) => s.id === station);
+  if (board.sites) {
+    const first = chartStart(day);
+    const market = series.market.slice(first, day + 1);
+    const offered = series.offered.includes(i);
+    board.history = {
+      day,
+      market,
+      station: market.map((_, n) => (offered ? cyclePrice(station, grade, first + n) : null)),
+    };
+  }
   const signal = series.days[index][i];
   board.timing = {
     day,

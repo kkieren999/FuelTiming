@@ -8,7 +8,7 @@ import { buildTape } from "../hosted/tape";
 import { parseFilters, project } from "../server/board";
 import { DEMO_DAY } from "../server/cycle";
 import { demoFeed } from "../server/demo";
-import { readTiming } from "../server/ledger";
+import { readDemoHistory, readTiming } from "../server/ledger";
 import { readSnapshot, sync } from "../server/store";
 
 const checkedAt = Date.UTC(2025, 0, 1, 0, 0, 0, 234);
@@ -47,8 +47,47 @@ test("phone boards match the SQLite demo across dates, grades, searches and stoc
       assert.equal(expected.state, "ready");
       expected.timing = readTiming(file, "demo", snapshot, filter.station, filter.grade);
       assert.deepEqual(demoBoard(tape, index, checkedAt, now, params), expected);
+
+      params.set("dashboard", "1");
+      const dashboard = demoBoard(tape, index, checkedAt, now, params);
+      assert.equal(dashboard?.state, "ready");
+      const day = DEMO_DAY + index;
+      const history = readDemoHistory(file, day, filter.station, filter.grade);
+      assert.equal(history.day, day);
+      assert.equal(history.market.length, Math.min(90, day + 1));
+      assert.equal(history.station.length, history.market.length);
+      assert.equal(history.station.at(-1), expected.selected?.tenths);
+      const sites = dashboard.sites!;
+      assert.equal(sites.length, tape[filter.grade].offered.length);
+      const prices = sites
+        .flatMap((s) => (s.tenths === null ? [] : [s.tenths]))
+        .sort((a, b) => a - b);
+      const mid = Math.floor(prices.length / 2);
+      assert.equal(
+        history.market.at(-1),
+        prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2,
+      );
+      assert.deepEqual(dashboard, {
+        ...project(snapshot, "demo", filter, now, "", true),
+        timing: expected.timing,
+        history,
+      });
     }
   }
+});
+
+test("a station without the chosen grade never gets synthetic history or a pin for it", () => {
+  const i = tape.sites.findIndex((_, index) => !tape.E10.offered.includes(index));
+  const station = tape.sites[i].id;
+  const params = new URLSearchParams({ station, dashboard: "1" });
+  const board = demoBoard(tape, 0, checkedAt, checkedAt, params);
+  assert.equal(board?.state, "ready");
+  assert.equal(board.selected?.reportedAt, null);
+  assert.equal(
+    board.sites!.some((s) => s.id === station),
+    false,
+  );
+  assert.deepEqual(board.history!.station, Array(DEMO_DAY + 1).fill(null));
 });
 
 test("no future decisions or outcomes appear before the seventh subsequent close", () => {

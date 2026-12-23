@@ -66,7 +66,7 @@ def check(browser, origin, width):
         return page.get_by_role("button", name=name, exact=True)
 
     page.goto(origin + "/prices")
-    expect(page.locator(".timing-card")).to_be_visible()
+    expect(page.locator(".ft-verdict")).to_be_visible()
     assert not actions
     button("Alerts").click()
     panel = page.locator(".push-dialog")
@@ -112,8 +112,9 @@ def check(browser, origin, width):
     button("Alerts").click()
     expect(watch).to_be_checked()
     button("Close alerts").click()
-    button("U91").click()
-    expect(page.locator(".price-hero")).to_contain_text("Simulated U91 price")
+    page.get_by_label("Fuel grade", exact=True).select_option("U91")
+    expect(page.locator(".ft-verdict")).to_be_visible()
+    expect(page.get_by_label("Fuel grade", exact=True)).to_have_value("U91")
     button("Alerts").click()
     expect(panel).to_contain_text("Currently following")
     button("Switch alerts here").click()

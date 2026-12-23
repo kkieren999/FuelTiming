@@ -3,6 +3,7 @@ import { gunzipSync } from "node:zlib";
 import type { Grade, Market } from "../lib/types";
 import { cyclePrice, DEMO_DAY } from "../server/cycle";
 import { settle } from "../server/results";
+import { medianClose } from "../server/series";
 import { derive, inBrisbane } from "../server/signals";
 import { CYCLE_DAYS, type Tape } from "./board";
 
@@ -56,7 +57,12 @@ export function buildTape(): Tape {
         signalIndex(d),
         { status: d.status, leadDays: d.leadDays, change: d.change },
       ]);
-    return { offered, days, alerts };
+    return {
+      offered,
+      days,
+      alerts,
+      market: frames.map((frame) => medianClose(frame.quotes, grade)),
+    };
   }
 
   return { sites, signals, E10: buildGrade("E10"), U91: buildGrade("U91") };

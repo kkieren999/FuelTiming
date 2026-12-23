@@ -1,0 +1,347 @@
+.st-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: var(--ft-ink);
+  container-type: inline-size;
+}
+.st-query,
+.st-controls button,
+.st-detail,
+.st-list,
+.st-empty,
+.st-actions button {
+  border: 1px solid var(--ft-border);
+  border-radius: 16px;
+  background: var(--ft-panel);
+}
+.st-query {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--ft-muted);
+}
+.st-query:focus-within {
+  border-color: var(--ft-accent);
+  box-shadow: 0 0 0 2px var(--ft-soft);
+}
+.st-query input[type="search"] {
+  width: 100%;
+  height: 46px;
+  background: transparent;
+  color: var(--ft-ink);
+  border: none;
+  outline: none;
+  padding: 0;
+  font-size: 16px;
+}
+.st-query input::placeholder {
+  color: var(--ft-muted);
+  font-size: 14px;
+}
+.st-controls,
+.st-actions,
+.st-heading,
+.st-row,
+.st-outlook {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-controls button,
+.st-actions button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 650;
+  gap: 6px;
+  white-space: nowrap;
+}
+.st-controls button:last-child {
+  margin-left: auto;
+}
+.st-controls button[aria-pressed="true"],
+.st-actions button[aria-pressed="true"],
+.st-actions button:disabled,
+.st-logo {
+  background: var(--ft-soft);
+  border-color: transparent;
+  color: var(--ft-accent);
+  opacity: 1;
+}
+.st-map {
+  position: relative;
+  isolation: isolate;
+  background: #eef1ec;
+  border: 1px solid var(--ft-border);
+  border-radius: 17px;
+  overflow: hidden;
+  height: clamp(316px, 96cqw, 430px);
+}
+.st-map-host {
+  position: absolute;
+  inset: 0;
+}
+.st-map .maplibregl-ctrl-attrib {
+  font-size: 11px;
+  color: #243b33;
+  background: #ffffffec;
+}
+.st-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+.st-map-tools {
+  display: grid;
+  gap: 5px;
+  position: absolute;
+  right: 9px;
+  top: 10px;
+  z-index: 4;
+}
+.st-map-tools button,
+.st-loader {
+  border-radius: 11px;
+  background: var(--ft-panel);
+  border: 1px solid var(--ft-border);
+  box-shadow: 0 2px 8px #112a201c;
+}
+.st-map-tools button {
+  width: 44px;
+  height: 44px;
+}
+.st-loader {
+  position: absolute;
+  left: 10px;
+  bottom: 38px;
+  z-index: 4;
+  font-size: 12px;
+  color: var(--ft-muted);
+  padding: 8px;
+  pointer-events: none;
+}
+.st-pin {
+  position: absolute;
+  height: 44px;
+  z-index: 2;
+  transform: translate(-50%, -100%);
+  padding: 5px 0 7px;
+  font-size: 12.5px;
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.15px;
+  --pin-surface: var(--ft-panel);
+  --pin-edge: #cfdad3;
+  --pin-heart: var(--ft-accent);
+}
+.st-pin span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 54px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--pin-surface);
+  border: 1px solid var(--pin-edge);
+  box-shadow: 0 3px 8px #18392a26;
+}
+.st-pin svg {
+  color: var(--pin-heart);
+}
+.st-pin:not(.st-dot) span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  background: var(--pin-surface);
+  border: solid var(--pin-edge);
+  border-width: 0 1px 1px 0;
+  border-radius: 0 0 2px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.st-pin[data-saved="true"] {
+  --pin-edge: var(--ft-accent);
+}
+.st-pin[aria-pressed="true"] {
+  --pin-surface: var(--ft-accent);
+  --pin-edge: var(--ft-accent);
+  --pin-heart: white;
+  color: white;
+  z-index: 3;
+  filter: drop-shadow(0 2px 3px #14352840);
+}
+.st-dot {
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  z-index: 1;
+}
+.st-dot span {
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid white;
+  background: #58746b;
+  box-shadow: 0 1px 4px #16392a44;
+}
+.st-dot[data-saved="true"] span,
+.st-dot[aria-pressed="true"] span {
+  width: 13px;
+  height: 13px;
+  background: var(--ft-accent);
+}
+.st-detail,
+.st-empty {
+  padding: 15px;
+}
+.st-heading {
+  align-items: flex-start;
+  gap: 10px;
+}
+.st-logo {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.st-heading h2 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.st-heading p,
+.st-heading small,
+.st-row small,
+.st-empty,
+.st-notice {
+  display: block;
+  color: var(--ft-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.st-heading p,
+.st-heading small,
+.st-row small {
+  margin-top: 3px;
+}
+.st-amount {
+  text-align: right;
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 23px;
+  font-weight: 740;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.st-amount small {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.st-outlook,
+.st-availability {
+  margin-top: 13px;
+  color: var(--ft-muted);
+  font-size: 12px;
+  font-weight: 640;
+  gap: 5px;
+}
+.st-outlook[data-action="Fill up"] {
+  color: var(--ft-accent);
+}
+.st-outlook[data-action="Watch"] {
+  color: #89600c;
+}
+.st-actions {
+  margin-top: 14px;
+}
+.st-actions button:first-child {
+  min-width: 30%;
+}
+.st-actions button:last-child {
+  flex: 1;
+}
+.st-actions button:last-child:enabled {
+  background: var(--ft-accent);
+  color: white;
+  border-color: transparent;
+}
+.st-empty {
+  text-align: center;
+}
+.st-empty button,
+.st-more,
+.st-single {
+  color: var(--ft-accent);
+  min-height: 44px;
+  font-weight: 650;
+  width: 100%;
+}
+.st-list {
+  overflow: hidden;
+}
+.st-row {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  padding: 13px 14px;
+}
+.st-row span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.st-row svg {
+  color: var(--ft-accent);
+}
+.st-row[aria-pressed="true"] {
+  background: var(--ft-soft);
+}
+.st-row + button {
+  border-top: 1px solid var(--ft-border);
+}
+.st-row:focus-visible {
+  outline-offset: -3px;
+}
+@container (max-width: 337px) {
+  .st-controls,
+  .st-actions {
+    gap: 5px;
+  }
+  .st-controls button,
+  .st-actions button {
+    padding: 6px 8px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .st-detail {
+    padding: 12px;
+  }
+  .st-heading h2 {
+    font-size: 15px;
+  }
+  .st-amount {
+    font-size: 21px;
+  }
+  .st-logo {
+    display: none;
+  }
+}
+@container (max-width: 290px) {
+  .st-controls button {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .st-controls button:last-child svg,
+  .st-actions button:last-child svg {
+    display: none;
+  }
+}

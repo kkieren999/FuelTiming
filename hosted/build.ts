@@ -10,6 +10,9 @@ async function compile() {
   const client = await build({
     entryPoints: ["hosted/client.tsx"],
     outdir: "dist/ui",
+    format: "esm",
+    splitting: true,
+    chunkNames: "[name]-[hash]",
     write: false,
     bundle: true,
     minify: true,
@@ -58,7 +61,7 @@ async function compile() {
 <link rel="manifest" href="/manifest.webmanifest"><style>
 @font-face{font-family:'Inter Variable';font-weight:100 900;src:url('/inter.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Manrope Variable';font-weight:200 800;src:url('/manrope.woff2') format('woff2');font-display:swap}
-</style><link rel="stylesheet" href="/client.css"><script defer src="/client.js"></script></head>
+</style><link rel="stylesheet" href="/client.css"><script type="module" src="/client.js"></script></head>
 <body><div id="app"><div class="loading">Opening FuelTiming…</div></div></body></html>`,
     false,
   ];

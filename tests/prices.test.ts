@@ -155,6 +155,22 @@ test("HTTP route is read-only, restricts output and requires public notices for 
   assert.equal(demo.source, "demo");
   assert.equal(demo.rows.length, 15);
   assert.ok(demo.matches > 15);
+  const dashboardResponse = GET(
+    new Request("https://example.test/api/prices?dashboard=1&radius=25"),
+  );
+  assert.equal(dashboardResponse.status, 200);
+  const dashboard = await dashboardResponse.json();
+  assert.equal(dashboard.sites.length, 183);
+  assert.deepEqual(dashboard.rows, demo.rows);
+  assert.equal(dashboard.history.day, demo.timing.day);
+  assert.equal(dashboard.history.station.at(-1), demo.selected.tenths);
+  assert.equal(dashboard.history.market.length, 80);
+  const snapshot = readSnapshot(database("demo"), "demo")!;
+  const station = snapshot.sites.find((s) => s.id === defaultStation)!;
+  const marker = dashboard.sites.find((s: { id: string }) => s.id === defaultStation);
+  assert.equal(marker.lat, station.lat);
+  assert.equal(marker.lng, station.lng);
+  assert.equal(marker.tenths, demo.selected.tenths);
   assert.equal((await run(200)).checkedAt, demo.checkedAt);
   process.env.FUELTIMING_MODE = "qld";
   assert.equal((await run(503)).state, "waiting");
@@ -168,6 +184,10 @@ test("HTTP route is read-only, restricts output and requires public notices for 
   assert.equal(qld.source, "qld");
   assert.equal(qld.selected.name, "Home");
   assert.equal(qld.selected.tenths, 1759);
+  const qldDashboard = await run(200, "station=1&dashboard=1");
+  assert.equal(qldDashboard.sites, undefined);
+  assert.equal(qldDashboard.history, undefined);
+  assert.equal(qldDashboard.selected.tenths, 1759);
   process.env.FUELTIMING_DIR = "public/nested";
   assert.throws(() => database("qld"));
   process.env.FUELTIMING_MODE = "something-else";

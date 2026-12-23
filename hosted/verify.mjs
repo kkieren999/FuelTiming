@@ -8,13 +8,22 @@ const get = path => worker.fetch(new Request(origin+path), {}, {});
 const home = await get("/");
 const html = await home.text();
 assert.equal(home.status, 200);
+assert.equal(home.headers.get("referrer-policy"), "strict-origin");
 assert.match(html, /client\.js/);
 assert.match(home.headers.get("set-cookie"), /fuel_demo=/);
-for (const path of ["/prices","/replay","/client.js","/client.css","/manifest.webmanifest","/sw.js","/inter.woff2","/manrope.woff2","/icon.svg","/icon-192.png","/icon-512.png"]) {
+for (const path of ["/prices","/prices?tab=cycle","/prices?tab=stations","/replay","/client.js","/client.css","/manifest.webmanifest","/sw.js","/inter.woff2","/manrope.woff2","/icon.svg","/icon-192.png","/icon-512.png"]) {
   const r = await get(path);
   assert.equal(r.status,200,path);
   assert.ok((await r.arrayBuffer()).byteLength>100,path);
 }
+const dash = await (await get("/api/prices?dashboard=1")).json();
+assert.ok(dash.sites.length > 150);
+assert.equal(dash.history.market.length, 80);
+assert.equal(dash.history.station.at(-1), dash.selected.tenths);
+const script = await (await get("/client.js")).text();
+const chunks = [...script.matchAll(/import\("\.\/([^"]+\.js)"\)/g)];
+assert.ok(chunks.length, "MapLibre should load only on demand");
+for(const [, chunk] of chunks) assert.equal((await get("/" + chunk)).status, 200);
 const demo = await (await get("/api/prices")).json();
 assert.equal(demo.source,"demo");
 assert.equal(demo.timing.current.action,"Fill up");

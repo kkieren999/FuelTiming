@@ -1,0 +1,290 @@
+import { useState } from "react";
+import {
+  BriefcaseBusiness,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Fuel,
+  House,
+  MapPinned,
+  Search,
+  Settings2,
+  WalletCards,
+} from "lucide-react";
+import { isLockActive, offers } from "../lib/discounts";
+import { fillQuote, type Preferences } from "../lib/demo-preferences";
+import { money, toggle } from "../lib/replay";
+import type { Board } from "../lib/board";
+import type { Grade } from "../lib/types";
+
+type Props = { board: Board; prefs: Preferences; update: (options: Partial<Preferences>) => void };
+
+export function DemoWallet({ board, prefs, update, date }: Props & { date: string }) {
+  const deal = board.selected && fillQuote(board.selected, prefs, date);
+  const lock = prefs.lock;
+  const [price, setPrice] = useState("");
+  return (
+    <div className="ft-options">
+      <section className="ft-card">
+        <h2>
+          <WalletCards size={19} />
+          {board.selected?.name ?? "Choose a station"}
+        </h2>
+        {deal ? (
+          <>
+            <strong className="ft-large">
+              {money(deal.total)} <small>for {prefs.litres} L</small>
+            </strong>
+            <p>
+              {deal.offer
+                ? deal.offer +
+                  " saves " +
+                  money((deal.discount * prefs.litres) / 100) +
+                  " on this fill."
+                : "No matching discount selected."}
+            </p>
+          </>
+        ) : (
+          <p>No price available for {prefs.grade}.</p>
+        )}
+      </section>
+      <section className="ft-card">
+        <h2>My discounts</h2>
+        <p>
+          Switch on offers you can use. These estimates assume eligibility and participating
+          stations.
+        </p>
+        {offers.map((offer) => (
+          <label key={offer.id} className="ft-offer">
+            <input
+              type="checkbox"
+              checked={prefs.enabled.includes(offer.id)}
+              onChange={() => update({ enabled: toggle(prefs.enabled, offer.id) })}
+            />
+            <span>
+              <b>{offer.name}</b>
+              <small>{offer.description}</small>
+            </span>
+            <strong>{offer.rate}</strong>
+          </label>
+        ))}
+      </section>
+      <section className="ft-card">
+        <h2>
+          <Fuel size={19} />
+          7-Eleven Fuel Lock
+        </h2>
+        <p>
+          Model a lock for seven calendar days. This won’t create or redeem a lock with 7-Eleven.
+        </p>
+        {lock && (
+          <div className="ft-lock">
+            <span>
+              {lock.grade} · {lock.price.toFixed(1)}¢/L
+              <small>
+                {isLockActive(lock, lock.grade, date) ? "From " + lock.start : "Expired"}
+              </small>
+            </span>
+            <button onClick={() => update({ lock: null })}>Remove</button>
+          </div>
+        )}
+        <form
+          className="ft-inline"
+          onSubmit={(event) => {
+            event.preventDefault();
+            update({ lock: { grade: prefs.grade, price: Number(price), start: date } });
+            setPrice("");
+          }}
+        >
+          <input
+            type="number"
+            required
+            min="50"
+            max="350"
+            step="0.1"
+            inputMode="decimal"
+            aria-label="Locked price in cents per litre"
+            value={price}
+            placeholder={prefs.grade + " price (¢/L)"}
+            onChange={(e) => setPrice(e.target.value)}
+          />
+          <button className="ft-action">{lock ? "Replace" : "Add lock"}</button>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+export function DemoSettings({
+  board,
+  prefs,
+  update,
+  changeGrade,
+  viewPlace,
+  geoKey,
+  setGeoKey,
+}: Props & {
+  changeGrade: (grade: Grade) => void;
+  viewPlace: (suburb: string) => void;
+  geoKey: string;
+  setGeoKey: (key: string) => void;
+}) {
+  const [key, setKey] = useState("");
+  const suburbs = [...new Set(board.sites?.map((site) => site.suburb))].sort();
+  return (
+    <div className="ft-options">
+      <section className="ft-card">
+        <h2>
+          <Settings2 size={19} />
+          Fuel preferences
+        </h2>
+        <label className="ft-option-row">
+          Fuel grade
+          <span className="ft-select">
+            <select value={prefs.grade} onChange={(e) => changeGrade(e.target.value as Grade)}>
+              <option>E10</option>
+              <option>U91</option>
+            </select>
+            <ChevronDown size={15} />
+          </span>
+        </label>
+        <label className="ft-option-row">
+          Typical fill
+          <span className="ft-select">
+            <select
+              value={prefs.litres}
+              onChange={(e) => update({ litres: Number(e.target.value) })}
+            >
+              {Array.from({ length: 96 }, (_, i) => (
+                <option key={i} value={i + 5}>
+                  {i + 5} L
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={15} />
+          </span>
+        </label>
+        <label className="ft-option-row">
+          Minimum saving
+          <span className="ft-select">
+            <select
+              value={prefs.minimum}
+              onChange={(e) => update({ minimum: Number(e.target.value) })}
+            >
+              {Array.from({ length: 21 }, (_, i) => (
+                <option key={i} value={i}>
+                  {money(i)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={15} />
+          </span>
+        </label>
+        <p>
+          Show a discounted favourite on the dashboard when it saves at least this much per fill,
+          before travel costs.
+        </p>
+      </section>
+      <section className="ft-card">
+        <h2>
+          <MapPinned size={19} />
+          Saved suburbs
+        </h2>
+        <p>Use the search button to find stations in a suburb.</p>
+        <datalist id="ft-places">
+          {suburbs.map((place) => (
+            <option key={place} value={place} />
+          ))}
+        </datalist>
+        {(["home", "work"] as const).map((type) => (
+          <div key={type} className="ft-place">
+            {type === "home" ? <House size={18} /> : <BriefcaseBusiness size={18} />}
+            <input
+              list="ft-places"
+              placeholder={type === "home" ? "Home suburb" : "Work suburb"}
+              aria-label={type === "home" ? "Home suburb" : "Work suburb"}
+              maxLength={60}
+              value={prefs[type]}
+              onChange={(e) => update({ [type]: e.target.value })}
+            />
+            <button
+              aria-label={"Find stations in " + type + " suburb"}
+              disabled={!prefs[type].trim()}
+              onClick={() => viewPlace(prefs[type].trim())}
+            >
+              <Search size={18} />
+            </button>
+          </div>
+        ))}
+      </section>
+      <section className="ft-card">
+        <h2>Street map</h2>
+        <p>{geoKey ? "Geoapify · Light / Positron" : "OpenFreeMap · Light / Positron"}</p>
+        {geoKey ? (
+          <button className="ft-action" onClick={() => setGeoKey("")}>
+            Switch to OpenFreeMap
+          </button>
+        ) : (
+          <details>
+            <summary>
+              Use Geoapify <ChevronDown size={16} />
+            </summary>
+            <p>
+              Use a browser key restricted to this site. It goes to Geoapify for maps and clears
+              when you reload.
+            </p>
+            <form
+              className="ft-inline"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (key.trim()) {
+                  setGeoKey(key.trim());
+                  setKey("");
+                }
+              }}
+            >
+              <input
+                type="password"
+                value={key}
+                required
+                autoComplete="off"
+                onChange={(e) => setKey(e.target.value)}
+                aria-label="Geoapify browser key"
+                placeholder="Geoapify key"
+              />
+              <button className="ft-action" disabled={!key.trim()}>
+                <Check size={16} />
+                Apply
+              </button>
+            </form>
+          </details>
+        )}
+      </section>
+      <section className="ft-card">
+        <h2>Demo &amp; data</h2>
+        <p>
+          Manage notifications with the bell at the top. A new primary station doesn’t change an
+          existing alert subscription.
+        </p>
+        <a
+          className="ft-linkrow"
+          href={"/prices?view=board&station=" + prefs.primary + "&grade=" + prefs.grade}
+        >
+          Price comparison board
+          <ChevronRight size={16} />
+        </a>
+        <a className="ft-linkrow" href="/replay">
+          Historical replay
+          <ChevronRight size={16} />
+        </a>
+        <p>
+          Simulated prices. Locations adapted from State of Queensland (Queensland Treasury) fuel
+          reporting data for{" "}
+          <a href="https://www.data.qld.gov.au/dataset/fuel-price-reporting-2025">2025</a> and{" "}
+          <a href="https://www.data.qld.gov.au/dataset/fuel-price-reporting-2026">2026</a> under{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        </p>
+      </section>
+    </div>
+  );
+}

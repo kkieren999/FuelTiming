@@ -4,10 +4,18 @@
 
 This private deployment is for testing while Queensland API approval is pending. Sign in with the owner's ChatGPT account. The GitHub repository is public, but the demo requires access. The app uses generated prices and a separate historical archive. It has no Queensland API credentials.
 
+## Try the mobile dashboard
+
+1. In [Stations](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=stations), search for **Liberty Oil Annerley**, tap a price pin and save it with the heart. **Use on dashboard** changes the primary station. The list works even when the map cannot load.
+2. In [Cycle](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=cycle), compare the selected station with Brisbane. Drag the slider to inspect a day. The 90-day view starts with 80 days and grows as the demo runs. A gap means the price was unavailable.
+3. In **Wallet**, enable discounts you can use to compare estimated costs. In **Settings**, change the fill size, fuel grade and savings threshold. Optional home and work suburbs are shortcuts to station search. These preferences stay in the current browser.
+
+MapLibre displays a light OpenFreeMap street map by default. Opening the map requests tiles for the viewed area from the map provider. For Geoapify, choose **Settings → Street map → Use Geoapify** and enter a browser key restricted to the demo origin. The app keeps the key in memory until reload and uses it for Geoapify requests. Keep keys out of GitHub.
+
 ## Try a lock-screen alert
 
 1. Open the link in your phone’s browser outside any in-app browser. On [iPhone or iPad with iOS or iPadOS 16.4 or newer](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/), use Safari’s Share → Add to Home Screen, then launch the icon. Sign in again if asked. On Android, use Chrome and allow site notifications.
-2. Start with Freedom Fuels Mt Gravatt and E10. Select **Alerts**. Include **Watch** if desired, then select **Turn on alerts** and allow the browser prompt. Saving can send the current simulated forecast immediately.
+2. Start with Freedom Fuels Mt Gravatt and E10. Tap the **Alerts** bell. Include **Watch** if desired, then select **Turn on alerts** and allow the browser prompt. Saving can send the current simulated forecast immediately.
 3. Select **Test in 10 seconds** and lock your phone as soon as the app confirms the request. The server will attempt one Web Push delivery. Tap it to reopen the matching station and grade. The separate **Send test** button sends immediately. The two tests share a 30-second cooldown.
 4. To switch, choose another station or grade, open **Alerts** and choose **Switch alerts here**. To stop, select **Turn off alerts**. Removing or changing the subscription before the timer fires cancels the queued test.
 

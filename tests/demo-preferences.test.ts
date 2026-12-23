@@ -1,0 +1,61 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import {
+  alternative,
+  fillQuote,
+  initialPreferences,
+  loadPreferences,
+} from "../lib/demo-preferences";
+import type { MapSite } from "../lib/board";
+
+const station: MapSite = {
+  id: "21",
+  name: "Caltex",
+  brand: "Caltex",
+  address: "Test",
+  km: 1,
+  tenths: 1719,
+  reportedAt: 123,
+  lat: -27.5,
+  lng: 153.03,
+  suburb: "Annerley",
+  postcode: "4103",
+};
+const today = "2026-12-23";
+test("demo preferences validate inputs and never restore a map key", () => {
+  assert.deepEqual(loadPreferences("{"), initialPreferences);
+  const prefs = loadPreferences(
+    JSON.stringify({
+      ...initialPreferences,
+      geoKey: "discard",
+      litres: 1000,
+      primary: "invalid",
+      grade: "U98",
+      enabled: ["racq", "bad"],
+      favourites: ["21", "21", "abc", null],
+      home: "Annerley",
+    }),
+  );
+  assert.deepEqual(prefs, {
+    ...initialPreferences,
+    favourites: ["21"],
+    enabled: ["racq"],
+    home: "Annerley",
+  });
+});
+test("wallet uses pump price, active grade and volume, with stock gaps preserved", () => {
+  const prefs = { ...initialPreferences, enabled: ["racq"] };
+  assert.equal(fillQuote(station, prefs, today)?.total, 75.56);
+  assert.equal(fillQuote({ ...station, tenths: null }, prefs, today), null);
+  const lock = { ...prefs, lock: { price: 160, grade: "E10" as const, start: today } };
+  const seven = { ...station, brand: "7-Eleven", name: "7-Eleven" };
+  assert.equal(fillQuote(seven, lock, today)?.price, 160);
+  assert.equal(fillQuote(seven, { ...lock, grade: "U91" }, today)?.price, 171.9);
+});
+test("only flag a different discounted favourite meeting the per-fill savings threshold", () => {
+  const prefs = { ...initialPreferences, enabled: ["racq"], favourites: ["21"] };
+  assert.equal(alternative([station], "12", prefs, today, 77.55), null);
+  assert.equal(alternative([station], "12", prefs, today, 77.56)?.saving, 2);
+  assert.equal(alternative([station], "21", prefs, today, 80), null);
+  assert.equal(alternative([station], "12", { ...prefs, favourites: [] }, today, 80), null);
+});

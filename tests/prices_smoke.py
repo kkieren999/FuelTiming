@@ -19,7 +19,7 @@ def check(browser, url, width, height):
     def fits():
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
 
-    page.goto(url)
+    page.goto(url + "/prices?view=board")
     expect(page.locator(".demo")).to_contain_text("Simulated prices")
     expect(page.locator("h1")).to_contain_text("Freedom Fuels Mt Gravatt")
     expect(page.locator(".price-hero")).to_contain_text("Generated for testing only")
@@ -52,7 +52,7 @@ def check(browser, url, width, height):
     expect(page.locator("h1")).to_have_text(station)
     if opening:
         expect(card.locator("h2")).to_have_text("Watch")
-    page.goto(url)
+    page.goto(url + "/prices?view=board")
     expect(page.locator(".price-hero")).to_contain_text("Simulated E10 price")
     fits()
     page.get_by_label("Litres to fill").press("ArrowRight")
@@ -92,7 +92,9 @@ def check(browser, url, width, height):
     expect(page.locator(".date")).to_contain_text("Replay")
     fits()
     page.get_by_role("link", name="Prices", exact=True).click()
-    expect(page.locator(".demo")).to_be_visible()
+    expect(page.locator(".ft-verdict")).to_be_visible()
+    button("Settings").click()
+    page.get_by_role("link", name="Price comparison board").click()
     expect(page.locator(".price-hero")).to_be_visible()
 
     # A tab must stop displaying prices when the existing snapshot expires,

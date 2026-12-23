@@ -1,7 +1,7 @@
 import type { Timing } from "./predictions";
 import type { Grade } from "./types";
 
-// Only the selected station, the local comparison and a short list go to the browser.
+// Only the demo dashboard may request the wider sample and price history.
 export const defaultStation = "61401545";
 export const radii = [2, 5, 10, 25];
 export type Filters = {
@@ -20,6 +20,18 @@ export type PriceRow = {
   tenths: number | null;
   reportedAt: number | null;
 };
+export type MapSite = PriceRow & {
+  lat: number;
+  lng: number;
+  suburb: string;
+  postcode: string;
+};
+/** Daily closes in tenths of a cent per litre, ending at the current simulated day. */
+export type CycleHistory = {
+  day: number;
+  market: (number | null)[];
+  station: (number | null)[];
+};
 export type Board = {
   state: "ready";
   source: "demo" | "qld";
@@ -32,6 +44,8 @@ export type Board = {
   rows: PriceRow[];
   notice: string;
   timing?: Timing;
+  sites?: MapSite[];
+  history?: CycleHistory;
 };
 export type Prices =
   Board | { state: "off" | "waiting" | "unavailable" | "invalid" | "stale"; checkedAt?: number };

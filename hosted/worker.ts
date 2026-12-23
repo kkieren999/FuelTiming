@@ -37,7 +37,9 @@ async function serve(request: Request, env: Environment, ctx: Context): Promise<
   const headers = new Headers({
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "same-origin",
+    // Site-restricted map keys need the referring origin. Never send a
+    // station, grade or other URL parameters to a tile provider.
+    "Referrer-Policy": "strict-origin",
   });
   if (path === "/api/prices") {
     const board = demoBoard(tape, index, checkedAt, now, url.searchParams);

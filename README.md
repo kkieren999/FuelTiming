@@ -1,10 +1,12 @@
 # FuelTiming
 
-[**Open the private phone demo**](https://fueltiming-brisbane.racingelm2048.chatgpt.site) · [Phone testing guide](HOSTED.md)
+[**Open the private phone demo**](https://fueltiming-brisbane.racingelm2048.chatgpt.site) · [Cycle](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=cycle) · [Stations](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=stations) · [Phone testing guide](HOSTED.md)
 
 **Should I fill up at my usual servo or wait?** Watch the Brisbane fuel cycle, compare nearby E10 and U91 prices and check how often each alert came before a price rise.
 
-The hosted demo uses simulated prices. Sign in as the site owner, then select **Alerts → Turn on alerts**. Choose **Test in 10 seconds** and lock your phone. For iPhone or iPad, first add the site to your Home Screen and launch it from the icon. The web app checks forecast alerts while the board is open. The delayed test runs on the server after you leave the page.
+The private phone demo uses **simulated prices**. Sign in as the site owner. On **Stations**, tap a price pin, then **Use on dashboard**. Open **Cycle** to compare that station with the Brisbane median. Set your discounts in **Wallet** and your usual fill size in **Settings**. You can still open the full price comparison board and historical replay from Settings.
+
+To test push notifications, open the bell and select **Turn on alerts**. Choose **Test in 10 seconds** and lock your phone. For iPhone or iPad, first add the site to your Home Screen and launch it from the icon. The web app checks forecast alerts while the dashboard is open. The delayed test runs on the server after you leave the page.
 
 ## Try Phase 2C push notifications
 
@@ -17,7 +19,7 @@ npm run demo
 
 Open the [price board](http://localhost:3000/prices) in a browser with Web Push. The demo generates prices at 228 Brisbane locations and needs no Queensland token. **Notifications are real and prices are simulated.** Allow notifications only on a device you want to test.
 
-1. Choose your station and grade. Select **Alerts** and optionally tick **Also send Watch alerts**. The default is **Fill up** only.
+1. Choose your station and grade. Open **Alerts** with the bell and optionally tick **Also send Watch alerts**. The default is **Fill up** only.
 2. Select **Turn on alerts**, allow the browser prompt and try **Send test**. Leave the demo process running. You can close the tab.
 3. On the first simulated day, try **Freedom Fuels Mt Gravatt · E10** for Fill up or **BP Tingalpa · E10** for Watch. Each day lasts five minutes. Tap a notification to reopen the matching station and grade.
 4. Choose **Alerts → Turn off alerts** to unsubscribe. Changing the board alone leaves your saved choice in place. **Switch alerts here** replaces it.
@@ -42,7 +44,7 @@ These generated prices demonstrate how the app works. They cannot establish fore
 
 ## Historical replay
 
-Choose **Replay** on the board or run `npm run dev` with the default settings for the archive alone. This uses daily closes from 1 January 2025 to 30 November 2026. The replay and backtest stay separate from incoming prices. For a production build, run `npm run build` followed by `npm start`.
+Choose **Historical replay** on the dashboard or run `npm run dev` with the default settings for the archive alone. This uses daily closes from 1 January 2025 to 30 November 2026. The replay and backtest stay separate from incoming prices. For a production build, run `npm run build` followed by `npm start`.
 
 [Replay overview](docs/overview.jpg) · [Fill up example](docs/mobile.jpg) · [Watch example](docs/watch.jpg) · [Backtest screen](docs/backtest.jpg) · [Data coverage](DATA.md) · [Forecast rules](MODEL.md) · [Wallet assumptions](OFFERS.md)
 

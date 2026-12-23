@@ -179,7 +179,15 @@ function PredictionLog({
   );
 }
 
-export function TimingPanel({ board, choose }: { board: Board; choose: (id: string) => void }) {
+export function TimingPanel({
+  board,
+  choose,
+  logOnly,
+}: {
+  board: Board;
+  choose: (id: string) => void;
+  logOnly?: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const timing = board.timing;
   if (!board.selected) return null;
@@ -202,31 +210,37 @@ export function TimingPanel({ board, choose }: { board: Board; choose: (id: stri
   const demo = board.source === "demo";
   return (
     <>
-      <section className="timing-card" data-action={title} aria-label="Fuel timing">
-        <span className="timing-icon">
-          <Icon size={22} />
-        </span>
-        <div className="timing-text">
-          <div>
-            <h2>{title}</h2>
-            <span>
-              {demo
-                ? `Simulated day ${day + 1} · ${stepSeconds === 10 ? "10 sec" : "5 min"} per day`
-                : "Provisional · Updates until midnight AEST"}
-            </span>
-          </div>
-          <p>
-            {title === "Fill up" ? "A rise of 10¢/L or more is possible within a week. " : ""}
-            {current?.reason ?? "A current price is needed to make a prediction."}
-            {title === "Watch" && " Check again before filling up."}
-          </p>
-        </div>
-        <button className="outline" onClick={() => dialog.current?.showModal()}>
-          <History size={16} />
-          Prediction log
-          <ChevronRight size={15} />
+      {logOnly ? (
+        <button className="ft-linkrow" onClick={() => dialog.current?.showModal()}>
+          <History size={18} /> Prediction log <ChevronRight size={16} />
         </button>
-      </section>
+      ) : (
+        <section className="timing-card" data-action={title} aria-label="Fuel timing">
+          <span className="timing-icon">
+            <Icon size={22} />
+          </span>
+          <div className="timing-text">
+            <div>
+              <h2>{title}</h2>
+              <span>
+                {demo
+                  ? `Simulated day ${day + 1} · ${stepSeconds === 10 ? "10 sec" : "5 min"} per day`
+                  : "Provisional · Updates until midnight AEST"}
+              </span>
+            </div>
+            <p>
+              {title === "Fill up" ? "A rise of 10¢/L or more is possible within a week. " : ""}
+              {current?.reason ?? "A current price is needed to make a prediction."}
+              {title === "Watch" && " Check again before filling up."}
+            </p>
+          </div>
+          <button className="outline" onClick={() => dialog.current?.showModal()}>
+            <History size={16} />
+            Prediction log
+            <ChevronRight size={15} />
+          </button>
+        </section>
+      )}
       <dialog
         className="prediction-dialog"
         ref={dialog}

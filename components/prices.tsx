@@ -28,6 +28,8 @@ import { cost, money } from "../lib/replay";
 import { TimingPanel } from "./timing";
 import { PushAlerts } from "./push-alerts";
 import "./prices.css";
+import { usePrices } from "./use-prices";
+import { MobileDemo } from "./mobile-demo";
 
 const initial: Filters = { station: defaultStation, grade: "E10", radius: 5, sort: "price", q: "" };
 const localTime = new Intl.DateTimeFormat("en-AU", {
@@ -40,87 +42,6 @@ const localTime = new Intl.DateTimeFormat("en-AU", {
 const stamp = (time: number) => localTime.format(time);
 const cents = (tenths: number) => (tenths / 10).toFixed(1) + "¢";
 const missing = (row: PriceRow) => (row.reportedAt === null ? "No report" : "Out of stock");
-
-function usePrices(filters: Filters | null) {
-  const [result, setResult] = useState<{ url: string; body: Prices }>();
-  const [busy, setBusy] = useState(false);
-  const refresh = useRef<() => void>(() => {});
-  const url = filters
-    ? "/api/prices?" +
-      new URLSearchParams({
-        ...filters,
-        radius: String(filters.radius),
-      })
-    : "";
-  useEffect(() => {
-    if (!url) return;
-    let cancelled = false;
-    let active: AbortController | undefined;
-    let expiry: number | undefined;
-    let deadline = 0;
-    let timer: number | undefined;
-    let refreshMs = 60_000;
-    async function load() {
-      if (active || cancelled) return;
-      setBusy(true);
-      const start = Date.now();
-      active = new AbortController();
-      const limit = window.setTimeout(() => active?.abort(), 10_000);
-      try {
-        const result = await fetch(url, { cache: "no-store", signal: active.signal });
-        const body: Prices = await result.json();
-        if (cancelled) return;
-        if (!result.ok && body.state === "ready") throw Error();
-        window.clearTimeout(expiry);
-        if (body.state === "ready") {
-          refreshMs = body.timing?.stepSeconds === 10 ? 2500 : 60_000;
-          deadline = start + body.validForMs;
-          const hide = () =>
-            setResult({ url, body: { state: "stale", checkedAt: body.checkedAt } });
-          if (deadline <= Date.now()) return hide();
-          expiry = window.setTimeout(hide, deadline - Date.now());
-        }
-        setResult({ url, body });
-      } catch {
-        if (!cancelled) {
-          window.clearTimeout(expiry);
-          setResult({ url, body: { state: "unavailable" } });
-        }
-      } finally {
-        window.clearTimeout(limit);
-        active = undefined;
-        if (!cancelled) {
-          setBusy(false);
-          window.clearTimeout(timer);
-          timer = window.setTimeout(resume, refreshMs);
-        }
-      }
-    }
-    function resume() {
-      if (document.hidden) return;
-      if (deadline && Date.now() >= deadline) setResult({ url, body: { state: "stale" } });
-      void load();
-    }
-    refresh.current = load;
-    void load();
-
-    document.addEventListener("visibilitychange", resume);
-    window.addEventListener("pageshow", resume);
-    return () => {
-      cancelled = true;
-      active?.abort();
-      window.clearTimeout(timer);
-      window.clearTimeout(expiry);
-      document.removeEventListener("visibilitychange", resume);
-      window.removeEventListener("pageshow", resume);
-    };
-  }, [url]);
-  return {
-    body: result?.url === url ? result.body : undefined,
-    busy,
-    reload: () => refresh.current(),
-  };
-}
 
 function PriceSummary({
   board,
@@ -296,7 +217,17 @@ function ResultRow({ row, demo, choose }: { row: PriceRow; demo: boolean; choose
   );
 }
 
-export default function PriceBoard({
+type Props = { demoAlerts: boolean; hostedDemo?: boolean };
+
+export default function PriceBoard(props: Props) {
+  const [classic, setClassic] = useState<boolean | null>(null);
+  useEffect(() => setClassic(new URLSearchParams(location.search).get("view") === "board"), []);
+  if (!props.demoAlerts || classic) return <ClassicBoard {...props} />;
+  if (classic === null) return <div className="loading">Opening FuelTiming…</div>;
+  return <MobileDemo hostedDemo={!!props.hostedDemo} />;
+}
+
+function ClassicBoard({
   demoAlerts,
   hostedDemo = false,
 }: {
@@ -335,7 +266,7 @@ export default function PriceBoard({
     window.history.replaceState(
       null,
       "",
-      "/prices?" + new URLSearchParams({ station, grade, radius: String(radius) }),
+      "/prices?" + new URLSearchParams({ station, grade, radius: String(radius), view: "board" }),
     );
   }
   function choose(station: string) {
