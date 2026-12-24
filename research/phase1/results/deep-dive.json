@@ -1,0 +1,954 @@
+{
+  "E10": {
+    "periods": {
+      "2019\u201323": {
+        "matched_station_weeks": 39991,
+        "weekday_mean_deviation": [
+          0.1757,
+          0.0547,
+          -0.2086,
+          -0.3086,
+          -0.1443,
+          0.1034,
+          0.3276
+        ],
+        "reset_count": 49,
+        "gap_median_days": 35.0,
+        "gap_quantiles_days": [
+          29.0,
+          42.25
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 23982,
+            "rise10": 0.9163,
+            "save3": 0.0241,
+            "near_best2": 0.9692,
+            "mean_regret": 0.2634
+          },
+          "8\u201314": {
+            "n": 5574,
+            "rise10": 0.1864,
+            "save3": 0.7101,
+            "near_best2": 0.2851,
+            "mean_regret": 7.6317
+          },
+          "15\u201321": {
+            "n": 37182,
+            "rise10": 0.0877,
+            "save3": 0.8138,
+            "near_best2": 0.169,
+            "mean_regret": 8.3375
+          },
+          "22\u201328": {
+            "n": 45544,
+            "rise10": 0.2042,
+            "save3": 0.6295,
+            "near_best2": 0.3428,
+            "mean_regret": 5.5083
+          },
+          "29\u201335": {
+            "n": 29983,
+            "rise10": 0.277,
+            "save3": 0.4504,
+            "near_best2": 0.5224,
+            "mean_regret": 3.3779
+          },
+          "36\u201349": {
+            "n": 26934,
+            "rise10": 0.2103,
+            "save3": 0.4218,
+            "near_best2": 0.5593,
+            "mean_regret": 3.0144
+          },
+          "50\u2013+": {
+            "n": 3805,
+            "rise10": 0.5269,
+            "save3": 0.1671,
+            "near_best2": 0.8239,
+            "mean_regret": 1.2981
+          }
+        }
+      },
+      "2024": {
+        "matched_station_weeks": 8986,
+        "weekday_mean_deviation": [
+          -0.3723,
+          -0.0076,
+          0.087,
+          0.1375,
+          0.0732,
+          0.0534,
+          0.0287
+        ],
+        "reset_count": 9,
+        "gap_median_days": 40.5,
+        "gap_quantiles_days": [
+          35.0,
+          44.75
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 6468,
+            "rise10": 0.8381,
+            "save3": 0.0631,
+            "near_best2": 0.9309,
+            "mean_regret": 0.5307
+          },
+          "8\u201314": {
+            "n": 1757,
+            "rise10": 0.3233,
+            "save3": 0.4769,
+            "near_best2": 0.5191,
+            "mean_regret": 6.9832
+          },
+          "15\u201321": {
+            "n": 6075,
+            "rise10": 0.0081,
+            "save3": 0.8863,
+            "near_best2": 0.1091,
+            "mean_regret": 11.0078
+          },
+          "22\u201328": {
+            "n": 9244,
+            "rise10": 0.0749,
+            "save3": 0.7726,
+            "near_best2": 0.219,
+            "mean_regret": 7.2838
+          },
+          "29\u201335": {
+            "n": 7789,
+            "rise10": 0.1776,
+            "save3": 0.5415,
+            "near_best2": 0.4517,
+            "mean_regret": 4.3792
+          },
+          "36\u201349": {
+            "n": 7591,
+            "rise10": 0.1839,
+            "save3": 0.4816,
+            "near_best2": 0.5088,
+            "mean_regret": 3.6604
+          },
+          "50\u2013+": {
+            "n": 2106,
+            "rise10": 0.5133,
+            "save3": 0.3129,
+            "near_best2": 0.6785,
+            "mean_regret": 2.125
+          }
+        }
+      },
+      "2025\u201326": {
+        "matched_station_weeks": 17186,
+        "weekday_mean_deviation": [
+          0.0901,
+          0.1124,
+          0.0037,
+          0.0452,
+          -0.229,
+          -0.1129,
+          0.0903
+        ],
+        "reset_count": 13,
+        "gap_median_days": 42.0,
+        "gap_quantiles_days": [
+          37.0,
+          49.75
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 7563,
+            "rise10": 0.7188,
+            "save3": 0.0755,
+            "near_best2": 0.9187,
+            "mean_regret": 0.6175
+          },
+          "8\u201314": {
+            "n": 2592,
+            "rise10": 0.2913,
+            "save3": 0.3318,
+            "near_best2": 0.662,
+            "mean_regret": 4.2363
+          },
+          "15\u201321": {
+            "n": 8049,
+            "rise10": 0.0396,
+            "save3": 0.717,
+            "near_best2": 0.2771,
+            "mean_regret": 9.79
+          },
+          "22\u201328": {
+            "n": 11802,
+            "rise10": 0.0316,
+            "save3": 0.6389,
+            "near_best2": 0.3548,
+            "mean_regret": 6.0804
+          },
+          "29\u201335": {
+            "n": 12301,
+            "rise10": 0.1325,
+            "save3": 0.5495,
+            "near_best2": 0.4442,
+            "mean_regret": 4.2093
+          },
+          "36\u201349": {
+            "n": 13737,
+            "rise10": 0.1789,
+            "save3": 0.4457,
+            "near_best2": 0.5475,
+            "mean_regret": 3.8632
+          },
+          "50\u2013+": {
+            "n": 19291,
+            "rise10": 0.0766,
+            "save3": 0.616,
+            "near_best2": 0.3783,
+            "mean_regret": 6.3955
+          }
+        }
+      },
+      "all": {
+        "matched_station_weeks": 66336,
+        "weekday_mean_deviation": [
+          0.0837,
+          0.0632,
+          -0.1113,
+          -0.1558,
+          -0.1382,
+          0.0372,
+          0.2211
+        ],
+        "reset_count": 71,
+        "gap_median_days": 36.5,
+        "gap_quantiles_days": [
+          31.0,
+          47.0
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 38013,
+            "rise10": 0.8637,
+            "save3": 0.041,
+            "near_best2": 0.9526,
+            "mean_regret": 0.3793
+          },
+          "8\u201314": {
+            "n": 9923,
+            "rise10": 0.238,
+            "save3": 0.57,
+            "near_best2": 0.425,
+            "mean_regret": 6.63
+          },
+          "15\u201321": {
+            "n": 51375,
+            "rise10": 0.0706,
+            "save3": 0.8068,
+            "near_best2": 0.1792,
+            "mean_regret": 8.8764
+          },
+          "22\u201328": {
+            "n": 67297,
+            "rise10": 0.154,
+            "save3": 0.6508,
+            "near_best2": 0.3282,
+            "mean_regret": 5.8448
+          },
+          "29\u201335": {
+            "n": 50073,
+            "rise10": 0.226,
+            "save3": 0.4889,
+            "near_best2": 0.4922,
+            "mean_regret": 3.7379
+          },
+          "36\u201349": {
+            "n": 49431,
+            "rise10": 0.194,
+            "save3": 0.4322,
+            "near_best2": 0.5538,
+            "mean_regret": 3.3074
+          },
+          "50\u2013+": {
+            "n": 25202,
+            "rise10": 0.1811,
+            "save3": 0.5229,
+            "near_best2": 0.4706,
+            "mean_regret": 5.2691
+          }
+        }
+      }
+    },
+    "favorites": {
+      "61477691": {
+        "name": "Liberty Annerley",
+        "periods": {
+          "2019\u201323": {
+            "all": {
+              "n": 1784,
+              "rise10": 0.2085,
+              "save3": 0.6065,
+              "near_best2": 0.3924,
+              "mean_regret": 6.6083
+            },
+            "near_low_breadth_below5": {
+              "n": 861,
+              "rise10": 0.1731,
+              "save3": 0.5772,
+              "near_best2": 0.4216,
+              "mean_regret": 5.024
+            },
+            "near_low_breadth_15plus": {
+              "n": 135,
+              "rise10": 0.8667,
+              "save3": 0.0444,
+              "near_best2": 0.9556,
+              "mean_regret": 0.3407
+            }
+          },
+          "2024": {
+            "all": {
+              "n": 346,
+              "rise10": 0.1821,
+              "save3": 0.5347,
+              "near_best2": 0.4653,
+              "mean_regret": 6.6965
+            },
+            "near_low_breadth_below5": {
+              "n": 154,
+              "rise10": 0.026,
+              "save3": 0.6364,
+              "near_best2": 0.3636,
+              "mean_regret": 6.0584
+            },
+            "near_low_breadth_15plus": {
+              "n": 32,
+              "rise10": 0.9688,
+              "save3": 0.0625,
+              "near_best2": 0.9375,
+              "mean_regret": 0.5938
+            }
+          },
+          "2025\u201326": {
+            "all": {
+              "n": 607,
+              "rise10": 0.1796,
+              "save3": 0.4283,
+              "near_best2": 0.5601,
+              "mean_regret": 4.6234
+            },
+            "near_low_breadth_below5": {
+              "n": 287,
+              "rise10": 0.0732,
+              "save3": 0.4913,
+              "near_best2": 0.5052,
+              "mean_regret": 4.1721
+            },
+            "near_low_breadth_15plus": {
+              "n": 25,
+              "rise10": 0.6,
+              "save3": 0.12,
+              "near_best2": 0.88,
+              "mean_regret": 0.436
+            }
+          },
+          "all": {
+            "all": {
+              "n": 2751,
+              "rise10": 0.1977,
+              "save3": 0.5573,
+              "near_best2": 0.4395,
+              "mean_regret": 6.1783
+            },
+            "near_low_breadth_below5": {
+              "n": 1316,
+              "rise10": 0.1322,
+              "save3": 0.5638,
+              "near_best2": 0.4347,
+              "mean_regret": 4.9697
+            },
+            "near_low_breadth_15plus": {
+              "n": 192,
+              "rise10": 0.849,
+              "save3": 0.0573,
+              "near_best2": 0.9427,
+              "mean_regret": 0.3953
+            }
+          }
+        }
+      },
+      "61401545": {
+        "name": "Freedom Fuels Mt Gravatt",
+        "periods": {
+          "2019\u201323": {
+            "all": {
+              "n": 1801,
+              "rise10": 0.1904,
+              "save3": 0.6341,
+              "near_best2": 0.3654,
+              "mean_regret": 6.1932
+            },
+            "near_low_breadth_below5": {
+              "n": 924,
+              "rise10": 0.1602,
+              "save3": 0.7002,
+              "near_best2": 0.2987,
+              "mean_regret": 6.4237
+            },
+            "near_low_breadth_15plus": {
+              "n": 111,
+              "rise10": 0.9189,
+              "save3": 0.0,
+              "near_best2": 1.0,
+              "mean_regret": 0.0991
+            }
+          },
+          "2024": {
+            "all": {
+              "n": 359,
+              "rise10": 0.1755,
+              "save3": 0.6156,
+              "near_best2": 0.3844,
+              "mean_regret": 6.8245
+            },
+            "near_low_breadth_below5": {
+              "n": 175,
+              "rise10": 0.0229,
+              "save3": 0.8,
+              "near_best2": 0.2,
+              "mean_regret": 8.404
+            },
+            "near_low_breadth_15plus": {
+              "n": 33,
+              "rise10": 1.0,
+              "save3": 0.0,
+              "near_best2": 1.0,
+              "mean_regret": 0.4242
+            }
+          },
+          "2025\u201326": {
+            "all": {
+              "n": 657,
+              "rise10": 0.1857,
+              "save3": 0.4277,
+              "near_best2": 0.5723,
+              "mean_regret": 4.2247
+            },
+            "near_low_breadth_below5": {
+              "n": 363,
+              "rise10": 0.0496,
+              "save3": 0.6116,
+              "near_best2": 0.3884,
+              "mean_regret": 5.3609
+            },
+            "near_low_breadth_15plus": {
+              "n": 8,
+              "rise10": 1.0,
+              "save3": 0.0,
+              "near_best2": 1.0,
+              "mean_regret": 0.0
+            }
+          },
+          "all": {
+            "all": {
+              "n": 2829,
+              "rise10": 0.1866,
+              "save3": 0.5811,
+              "near_best2": 0.4185,
+              "mean_regret": 5.7899
+            },
+            "near_low_breadth_below5": {
+              "n": 1465,
+              "rise10": 0.116,
+              "save3": 0.6887,
+              "near_best2": 0.3106,
+              "mean_regret": 6.3838
+            },
+            "near_low_breadth_15plus": {
+              "n": 152,
+              "rise10": 0.9408,
+              "save3": 0.0,
+              "near_best2": 1.0,
+              "mean_regret": 0.1645
+            }
+          }
+        }
+      }
+    }
+  },
+  "U91": {
+    "periods": {
+      "2019\u201323": {
+        "matched_station_weeks": 52292,
+        "weekday_mean_deviation": [
+          0.1664,
+          0.0258,
+          -0.2093,
+          -0.2707,
+          -0.1415,
+          0.1046,
+          0.3247
+        ],
+        "reset_count": 49,
+        "gap_median_days": 35.0,
+        "gap_quantiles_days": [
+          29.75,
+          42.25
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 32551,
+            "rise10": 0.9154,
+            "save3": 0.023,
+            "near_best2": 0.9696,
+            "mean_regret": 0.2702
+          },
+          "8\u201314": {
+            "n": 6894,
+            "rise10": 0.1936,
+            "save3": 0.7023,
+            "near_best2": 0.2953,
+            "mean_regret": 7.6581
+          },
+          "15\u201321": {
+            "n": 48203,
+            "rise10": 0.0878,
+            "save3": 0.8223,
+            "near_best2": 0.1627,
+            "mean_regret": 8.4246
+          },
+          "22\u201328": {
+            "n": 59358,
+            "rise10": 0.1913,
+            "save3": 0.6414,
+            "near_best2": 0.3335,
+            "mean_regret": 5.5664
+          },
+          "29\u201335": {
+            "n": 38576,
+            "rise10": 0.2751,
+            "save3": 0.4609,
+            "near_best2": 0.5122,
+            "mean_regret": 3.4286
+          },
+          "36\u201349": {
+            "n": 34060,
+            "rise10": 0.2201,
+            "save3": 0.4029,
+            "near_best2": 0.5785,
+            "mean_regret": 2.8993
+          },
+          "50\u2013+": {
+            "n": 4869,
+            "rise10": 0.5701,
+            "save3": 0.1787,
+            "near_best2": 0.8133,
+            "mean_regret": 1.4241
+          }
+        }
+      },
+      "2024": {
+        "matched_station_weeks": 10841,
+        "weekday_mean_deviation": [
+          -0.3468,
+          -0.127,
+          0.054,
+          0.1583,
+          0.0862,
+          0.1061,
+          0.0691
+        ],
+        "reset_count": 9,
+        "gap_median_days": 41.0,
+        "gap_quantiles_days": [
+          35.5,
+          44.75
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 7857,
+            "rise10": 0.8246,
+            "save3": 0.0699,
+            "near_best2": 0.9233,
+            "mean_regret": 0.6503
+          },
+          "8\u201314": {
+            "n": 2173,
+            "rise10": 0.33,
+            "save3": 0.4574,
+            "near_best2": 0.5407,
+            "mean_regret": 6.8382
+          },
+          "15\u201321": {
+            "n": 7181,
+            "rise10": 0.006,
+            "save3": 0.8854,
+            "near_best2": 0.11,
+            "mean_regret": 11.1015
+          },
+          "22\u201328": {
+            "n": 11093,
+            "rise10": 0.0717,
+            "save3": 0.7749,
+            "near_best2": 0.2164,
+            "mean_regret": 7.3577
+          },
+          "29\u201335": {
+            "n": 9452,
+            "rise10": 0.1687,
+            "save3": 0.5507,
+            "near_best2": 0.4414,
+            "mean_regret": 4.4939
+          },
+          "36\u201349": {
+            "n": 9077,
+            "rise10": 0.1984,
+            "save3": 0.4841,
+            "near_best2": 0.5068,
+            "mean_regret": 3.7305
+          },
+          "50\u2013+": {
+            "n": 2559,
+            "rise10": 0.4791,
+            "save3": 0.297,
+            "near_best2": 0.6921,
+            "mean_regret": 1.9717
+          }
+        }
+      },
+      "2025\u201326": {
+        "matched_station_weeks": 20744,
+        "weekday_mean_deviation": [
+          0.0794,
+          0.1318,
+          -0.0093,
+          0.0143,
+          -0.2249,
+          -0.0893,
+          0.0979
+        ],
+        "reset_count": 13,
+        "gap_median_days": 43.0,
+        "gap_quantiles_days": [
+          36.5,
+          49.75
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 9987,
+            "rise10": 0.6385,
+            "save3": 0.1109,
+            "near_best2": 0.8842,
+            "mean_regret": 0.7642
+          },
+          "8\u201314": {
+            "n": 3759,
+            "rise10": 0.4291,
+            "save3": 0.207,
+            "near_best2": 0.7848,
+            "mean_regret": 2.6536
+          },
+          "15\u201321": {
+            "n": 9069,
+            "rise10": 0.0646,
+            "save3": 0.6664,
+            "near_best2": 0.3283,
+            "mean_regret": 9.0813
+          },
+          "22\u201328": {
+            "n": 13526,
+            "rise10": 0.0276,
+            "save3": 0.6781,
+            "near_best2": 0.3172,
+            "mean_regret": 7.0878
+          },
+          "29\u201335": {
+            "n": 14759,
+            "rise10": 0.1186,
+            "save3": 0.578,
+            "near_best2": 0.4155,
+            "mean_regret": 4.4322
+          },
+          "36\u201349": {
+            "n": 16074,
+            "rise10": 0.1698,
+            "save3": 0.4186,
+            "near_best2": 0.5758,
+            "mean_regret": 3.5527
+          },
+          "50\u2013+": {
+            "n": 23674,
+            "rise10": 0.066,
+            "save3": 0.6459,
+            "near_best2": 0.3487,
+            "mean_regret": 6.6426
+          }
+        }
+      },
+      "all": {
+        "matched_station_weeks": 84091,
+        "weekday_mean_deviation": [
+          0.0831,
+          0.0343,
+          -0.1239,
+          -0.1446,
+          -0.1342,
+          0.0537,
+          0.2316
+        ],
+        "reset_count": 71,
+        "gap_median_days": 36.0,
+        "gap_quantiles_days": [
+          31.25,
+          47.0
+        ],
+        "cycle_age_bands_near_low": {
+          "0\u20137": {
+            "n": 50395,
+            "rise10": 0.8464,
+            "save3": 0.0477,
+            "near_best2": 0.9455,
+            "mean_regret": 0.4273
+          },
+          "8\u201314": {
+            "n": 12826,
+            "rise10": 0.2857,
+            "save3": 0.5157,
+            "near_best2": 0.4804,
+            "mean_regret": 6.0525
+          },
+          "15\u201321": {
+            "n": 64546,
+            "rise10": 0.0753,
+            "save3": 0.8071,
+            "near_best2": 0.1804,
+            "mean_regret": 8.8101
+          },
+          "22\u201328": {
+            "n": 84873,
+            "rise10": 0.1476,
+            "save3": 0.6648,
+            "near_best2": 0.3158,
+            "mean_regret": 6.0353
+          },
+          "29\u201335": {
+            "n": 62787,
+            "rise10": 0.2223,
+            "save3": 0.5019,
+            "near_best2": 0.4788,
+            "mean_regret": 3.8249
+          },
+          "36\u201349": {
+            "n": 60626,
+            "rise10": 0.1997,
+            "save3": 0.4143,
+            "near_best2": 0.5722,
+            "mean_regret": 3.1557
+          },
+          "50\u2013+": {
+            "n": 31102,
+            "rise10": 0.1789,
+            "save3": 0.5441,
+            "near_best2": 0.4497,
+            "mean_regret": 5.4413
+          }
+        }
+      }
+    },
+    "favorites": {
+      "61477691": {
+        "name": "Liberty Annerley",
+        "periods": {
+          "2019\u201323": {
+            "all": {
+              "n": 1774,
+              "rise10": 0.2074,
+              "save3": 0.5964,
+              "near_best2": 0.403,
+              "mean_regret": 6.4592
+            },
+            "near_low_breadth_below5": {
+              "n": 853,
+              "rise10": 0.1583,
+              "save3": 0.5815,
+              "near_best2": 0.4174,
+              "mean_regret": 5.081
+            },
+            "near_low_breadth_15plus": {
+              "n": 128,
+              "rise10": 0.8516,
+              "save3": 0.0234,
+              "near_best2": 0.9766,
+              "mean_regret": 0.2812
+            }
+          },
+          "2024": {
+            "all": {
+              "n": 359,
+              "rise10": 0.1755,
+              "save3": 0.5487,
+              "near_best2": 0.4513,
+              "mean_regret": 7.3092
+            },
+            "near_low_breadth_below5": {
+              "n": 169,
+              "rise10": 0.0237,
+              "save3": 0.5858,
+              "near_best2": 0.4142,
+              "mean_regret": 5.5858
+            },
+            "near_low_breadth_15plus": {
+              "n": 38,
+              "rise10": 0.9474,
+              "save3": 0.0526,
+              "near_best2": 0.9474,
+              "mean_regret": 0.6579
+            }
+          },
+          "2025\u201326": {
+            "all": {
+              "n": 626,
+              "rise10": 0.1901,
+              "save3": 0.4169,
+              "near_best2": 0.5703,
+              "mean_regret": 4.5029
+            },
+            "near_low_breadth_below5": {
+              "n": 298,
+              "rise10": 0.0705,
+              "save3": 0.4866,
+              "near_best2": 0.4933,
+              "mean_regret": 4.1987
+            },
+            "near_low_breadth_15plus": {
+              "n": 31,
+              "rise10": 0.4839,
+              "save3": 0.0968,
+              "near_best2": 0.871,
+              "mean_regret": 0.6677
+            }
+          },
+          "all": {
+            "all": {
+              "n": 2773,
+              "rise10": 0.1983,
+              "save3": 0.5489,
+              "near_best2": 0.4479,
+              "mean_regret": 6.1253
+            },
+            "near_low_breadth_below5": {
+              "n": 1334,
+              "rise10": 0.1199,
+              "save3": 0.5592,
+              "near_best2": 0.4355,
+              "mean_regret": 4.9575
+            },
+            "near_low_breadth_15plus": {
+              "n": 197,
+              "rise10": 0.8122,
+              "save3": 0.0406,
+              "near_best2": 0.9543,
+              "mean_regret": 0.4147
+            }
+          }
+        }
+      },
+      "61401545": {
+        "name": "Freedom Fuels Mt Gravatt",
+        "periods": {
+          "2019\u201323": {
+            "all": {
+              "n": 1808,
+              "rise10": 0.1897,
+              "save3": 0.6366,
+              "near_best2": 0.3628,
+              "mean_regret": 6.1858
+            },
+            "near_low_breadth_below5": {
+              "n": 923,
+              "rise10": 0.1528,
+              "save3": 0.7107,
+              "near_best2": 0.2882,
+              "mean_regret": 6.4577
+            },
+            "near_low_breadth_15plus": {
+              "n": 117,
+              "rise10": 0.9316,
+              "save3": 0.0,
+              "near_best2": 1.0,
+              "mean_regret": 0.0769
+            }
+          },
+          "2024": {
+            "all": {
+              "n": 359,
+              "rise10": 0.1755,
+              "save3": 0.6156,
+              "near_best2": 0.3844,
+              "mean_regret": 6.8245
+            },
+            "near_low_breadth_below5": {
+              "n": 178,
+              "rise10": 0.0393,
+              "save3": 0.7809,
+              "near_best2": 0.2191,
+              "mean_regret": 8.2303
+            },
+            "near_low_breadth_15plus": {
+              "n": 38,
+              "rise10": 0.9737,
+              "save3": 0.0263,
+              "near_best2": 0.9737,
+              "mean_regret": 0.6579
+            }
+          },
+          "2025\u201326": {
+            "all": {
+              "n": 692,
+              "rise10": 0.1951,
+              "save3": 0.4104,
+              "near_best2": 0.5896,
+              "mean_regret": 4.0457
+            },
+            "near_low_breadth_below5": {
+              "n": 379,
+              "rise10": 0.0449,
+              "save3": 0.5989,
+              "near_best2": 0.4011,
+              "mean_regret": 5.2639
+            },
+            "near_low_breadth_15plus": {
+              "n": 10,
+              "rise10": 0.8,
+              "save3": 0.0,
+              "near_best2": 1.0,
+              "mean_regret": 0.0
+            }
+          },
+          "all": {
+            "all": {
+              "n": 2873,
+              "rise10": 0.1883,
+              "save3": 0.5764,
+              "near_best2": 0.4233,
+              "mean_regret": 5.7214
+            },
+            "near_low_breadth_below5": {
+              "n": 1490,
+              "rise10": 0.1107,
+              "save3": 0.6859,
+              "near_best2": 0.3134,
+              "mean_regret": 6.3252
+            },
+            "near_low_breadth_15plus": {
+              "n": 165,
+              "rise10": 0.9333,
+              "save3": 0.0061,
+              "near_best2": 0.9939,
+              "mean_regret": 0.2061
+            }
+          }
+        }
+      }
+    }
+  }
+}

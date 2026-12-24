@@ -1,0 +1,857 @@
+[
+  {
+    "month": "2019-01",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "e28f03eb-e60b-4a6a-a01e-3636209ef67a",
+    "name": "Queensland Fuel Prices January 2019 ",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/e28f03eb-e60b-4a6a-a01e-3636209ef67a/download/queensland-fuel-prices-january-2019.csv",
+    "bytes": 7799388,
+    "sha256": "aa49ace24ce99551029d86fbc1783a80bd3333f64ef1028a90939e91ca6bce36"
+  },
+  {
+    "month": "2019-02",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "b232a754-49ae-40c3-92b5-9a884515e0b0",
+    "name": "Queensland Fuel Prices February 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/b232a754-49ae-40c3-92b5-9a884515e0b0/download/queensland-fuel-prices-february-2019.csv",
+    "bytes": 7145396,
+    "sha256": "f503e23ec2a041ee32fc9fb6c2574868af38efeb0546665c36e31f2e302c56b0"
+  },
+  {
+    "month": "2019-03",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "a50da59b-2abe-4003-a067-faa52460b46e",
+    "name": "Queensland Fuel Prices March 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/a50da59b-2abe-4003-a067-faa52460b46e/download/queensland-fuel-prices-march-2019.csv",
+    "bytes": 6605265,
+    "sha256": "e279b6c38a59fa108352c5bd3b003a512e86d4db983a7bc3b2b4f2283d1440de"
+  },
+  {
+    "month": "2019-04",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "656cffa4-4801-4967-8727-a936239350b6",
+    "name": "Queensland Fuel Prices April 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/656cffa4-4801-4967-8727-a936239350b6/download/queensland-fuel-prices-april-2019.csv",
+    "bytes": 6544058,
+    "sha256": "ef2977c8984f8216d433410d765f3d2a539a45cc9278ef8b4e7f3723ac2b998e"
+  },
+  {
+    "month": "2019-05",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "d66e05b1-410c-4fa1-9825-8f0bf00d17dc",
+    "name": "Queensland Fuel Prices May 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/d66e05b1-410c-4fa1-9825-8f0bf00d17dc/download/queensland-fuel-prices-may-2019.csv",
+    "bytes": 9019635,
+    "sha256": "b7083f727a237ca0a50753e210b28b5687e3380752e98020f340dbd16d27eebc"
+  },
+  {
+    "month": "2019-06",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "db4b8fdb-f9b7-45ad-81d0-a6d2dbbed0e2",
+    "name": "Queensland Fuel Prices June 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/db4b8fdb-f9b7-45ad-81d0-a6d2dbbed0e2/download/queensland-fuel-prices-june-2019.csv",
+    "bytes": 11540652,
+    "sha256": "b5c5a25449e33fd34e893ee3fc101147f0c4acfee89d2b745598da6d99505fa0"
+  },
+  {
+    "month": "2019-07",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "6dcedaa0-fed3-4d61-bccc-893f5fb0e65e",
+    "name": "Queensland Fuel Prices July 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/6dcedaa0-fed3-4d61-bccc-893f5fb0e65e/download/queensland-fuel-prices-july-2019.csv",
+    "bytes": 10403120,
+    "sha256": "f4b458facb0db24eabc0518d7cd21bb996de17ebc8cddf8da8cee362b2e737ea"
+  },
+  {
+    "month": "2019-08",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "59846e12-4b39-40b7-81d5-7f24e9c9afbc",
+    "name": "Queensland Fuel Prices August 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/59846e12-4b39-40b7-81d5-7f24e9c9afbc/download/queensland-fuel-prices-august-2019.csv",
+    "bytes": 10545698,
+    "sha256": "5a37a6567850e80f84da31ffefafee3adac7d1a1ffe3accaafef0d395b1d85b8"
+  },
+  {
+    "month": "2019-09",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "3bea53f3-62d4-4409-9177-dbbe83e6360c",
+    "name": "Queensland Fuel Prices September 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/3bea53f3-62d4-4409-9177-dbbe83e6360c/download/queensland-fuel-prices-september-2019.csv",
+    "bytes": 8996054,
+    "sha256": "1d1df1789273e81edb30ed21b01d5d512774b0ff6c5c61f18d10d57d1f77c917"
+  },
+  {
+    "month": "2019-10",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "e9346821-6686-4480-8601-79c564eaa20a",
+    "name": "Queensland Fuel Prices October 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/e9346821-6686-4480-8601-79c564eaa20a/download/queensland-fuel-prices-october-2019.csv",
+    "bytes": 12100117,
+    "sha256": "17d9af664acc7e17128082b696caae6b80ae81e06e99949d4019551fb52ca477"
+  },
+  {
+    "month": "2019-11",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "f254a63f-bc3a-4937-a850-9ff01ece272b",
+    "name": "Queensland Fuel Prices November 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/f254a63f-bc3a-4937-a850-9ff01ece272b/download/queensland-fuel-prices-november-2019.csv",
+    "bytes": 12992616,
+    "sha256": "b82ef244346044f23b19f22503e3ee302b57a414bd80f115ea21585ef2904120"
+  },
+  {
+    "month": "2019-12",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "253430ee-c733-4889-a3eb-344f95548f6c",
+    "name": "Queensland Fuel Prices December 2019",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/253430ee-c733-4889-a3eb-344f95548f6c/download/queensland-fuel-prices-december-2019.csv",
+    "bytes": 10224679,
+    "sha256": "5635bfc5a8b8a23330facfb03ceff291be19a5b11c30a34ef48106a7cafb58b8"
+  },
+  {
+    "month": "2020-01",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "f1037322-fcc1-4031-a342-42873d8e88c6",
+    "name": "Queensland Fuel Prices January 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/f1037322-fcc1-4031-a342-42873d8e88c6/download/queensland-fuel-prices-january-2020.csv",
+    "bytes": 10256048,
+    "sha256": "87df26cb3114246d7a7a258610b7de95905f9f0734859760da6ce35459bb8777"
+  },
+  {
+    "month": "2020-02",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "d1b7b3b1-ddc5-47a3-bb9c-8739dbd3f0f5",
+    "name": "Queensland Fuel Prices February 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/d1b7b3b1-ddc5-47a3-bb9c-8739dbd3f0f5/download/queensland-fuel-prices-febuary-2020.csv",
+    "bytes": 10889451,
+    "sha256": "c8bad41369e99b9cbaa49bc9de8a6ba8fc2489a534b0ecbdd51d6dc3a7ad46fc"
+  },
+  {
+    "month": "2020-03",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "7e9edc5f-d8f7-426f-a443-3360b1726fcd",
+    "name": "Queensland Fuel Prices March 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/7e9edc5f-d8f7-426f-a443-3360b1726fcd/download/queensland-fuel-prices-march-2020.csv",
+    "bytes": 9864138,
+    "sha256": "a99e015f151f6b5ea24c035e3a5d3d4fa9a2c8e5c2eb7aabea10740665ca46f9"
+  },
+  {
+    "month": "2020-04",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "fd8d03e6-d734-4877-bfca-fe7813315826",
+    "name": "Queensland Fuel Prices April 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/fd8d03e6-d734-4877-bfca-fe7813315826/download/queensland-fuel-prices-april-2020.csv",
+    "bytes": 9446292,
+    "sha256": "6bc6317c00164dc58a2b263bc22e268d24565e2be75994dbedf06f7ff6837340"
+  },
+  {
+    "month": "2020-05",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "1cd76f3d-49a8-4b1e-96d2-ceeb24643ed7",
+    "name": "Queensland Fuel Prices May 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/1cd76f3d-49a8-4b1e-96d2-ceeb24643ed7/download/queensland-fuel-prices-may-2020.csv",
+    "bytes": 6522325,
+    "sha256": "5547bdf69a0296669be55587eceff7ebffad84b14adbcf6b2c65b70a0c34c75e"
+  },
+  {
+    "month": "2020-06",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "c45c06f1-2453-4ef7-ae10-711d16b7deba",
+    "name": "Queensland Fuel Prices June 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/c45c06f1-2453-4ef7-ae10-711d16b7deba/download/queensland-fuel-prices-june-2020.csv",
+    "bytes": 8747630,
+    "sha256": "65eb1cadb954ca2a934124acc444dd0397c26e81f3503d6696347b3c35dcff89"
+  },
+  {
+    "month": "2020-07",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "bf6c739c-6f5e-4314-a517-37750a4c3714",
+    "name": "Queensland Fuel Prices July 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/bf6c739c-6f5e-4314-a517-37750a4c3714/download/queensland-fuel-prices-july-2020.csv",
+    "bytes": 10062774,
+    "sha256": "ca05971bbb22f5841baa08fc19471e1dd77f4b4db109fda7f76a7b76fd7429eb"
+  },
+  {
+    "month": "2020-08",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "0cd7f6b5-1776-42c5-a527-ecd861801bbf",
+    "name": "Queensland Fuel Prices August 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/0cd7f6b5-1776-42c5-a527-ecd861801bbf/download/queensland-fuel-prices-august-2020.csv",
+    "bytes": 10640546,
+    "sha256": "26fbdf0fd7cf5b628b3f684a26444eae185f8ee7359e5db3499b638e735e47cf"
+  },
+  {
+    "month": "2020-09",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "fdd9b27b-1182-4a85-8fbf-f9e4025c4c62",
+    "name": "Queensland Fuel Prices September 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/fdd9b27b-1182-4a85-8fbf-f9e4025c4c62/download/queensland-fuel-prices-september-2020.csv",
+    "bytes": 10280085,
+    "sha256": "297a8ba670a7c519468de0e8441fc764694525c3eb90e08bc8a9c43afbd2db53"
+  },
+  {
+    "month": "2020-10",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "ef2097c3-43fa-4cf4-9f57-2d99c8804932",
+    "name": "Queensland Fuel Prices October 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/ef2097c3-43fa-4cf4-9f57-2d99c8804932/download/qld-fuel-prices-october-2020.csv",
+    "bytes": 10089201,
+    "sha256": "bb95da36cc746eaf4450aef462d99a01c5f88f3469c5a52d1d2af26f44498959"
+  },
+  {
+    "month": "2020-11",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "b37baed5-1350-40a3-874e-34bd27008405",
+    "name": "Queensland Fuel Prices November 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/b37baed5-1350-40a3-874e-34bd27008405/download/qld-fuel-prices-november-2020.csv",
+    "bytes": 10298484,
+    "sha256": "0a2b5e49471e7e973c2cd22d890952b60b703eb76edca476e5316c4f55bc47a8"
+  },
+  {
+    "month": "2020-12",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "6173a17a-7b54-43d7-b38b-1fb202a013a2",
+    "name": "Queensland Fuel Prices December 2020",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/6173a17a-7b54-43d7-b38b-1fb202a013a2/download/qld-fuel-prices-december-2020.csv",
+    "bytes": 10950303,
+    "sha256": "6333915511a6f3668d05b504cae4f5ddb737172a9c41b34633808c6df51e8674"
+  },
+  {
+    "month": "2021-01",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "c002d280-3b25-4548-bf03-fa4ce1280d61",
+    "name": "Queensland Fuel Prices January 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/c002d280-3b25-4548-bf03-fa4ce1280d61/download/qld-fuel-prices-january-2021.csv",
+    "bytes": 11027307,
+    "sha256": "380ada09901407fa62e3c5048d84a95f5c8a25369af0ab2e8bc99ff52eafc996"
+  },
+  {
+    "month": "2021-02",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "c952f1f2-1bf6-4ffe-9de2-32f53366d8fb",
+    "name": "Queensland Fuel Prices February 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/c952f1f2-1bf6-4ffe-9de2-32f53366d8fb/download/qld-fuel-prices-february-2021.csv",
+    "bytes": 9640369,
+    "sha256": "ce6da5931e3014fecffc18d2bd9b064a519c90f29d7afd260a6f62fb1a1bccf2"
+  },
+  {
+    "month": "2021-03",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "2196d2ef-cfde-45c0-b0ba-0604b1920c6f",
+    "name": "Queensland Fuel Prices March 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/2196d2ef-cfde-45c0-b0ba-0604b1920c6f/download/qld-fuel-prices-march-2021.csv",
+    "bytes": 8306008,
+    "sha256": "3d3ddc07560ec938bf6b05472f22383522cdac3fd093d03a4ea409706f06a45a"
+  },
+  {
+    "month": "2021-04",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "f3527d77-b4af-4ccf-94c1-b9865a26bbcf",
+    "name": "Queensland Fuel Prices April 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/f3527d77-b4af-4ccf-94c1-b9865a26bbcf/download/qld-fuel-prices-april-2021.csv.csv",
+    "bytes": 9456384,
+    "sha256": "eca85760c4515bcfeb424de3cbf461e0380d0c5f9afc40498af25d09f093cac9"
+  },
+  {
+    "month": "2021-05",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "825d9551-e9c0-4aaf-8c61-92ede67c6226",
+    "name": "Queensland Fuel Prices May 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/825d9551-e9c0-4aaf-8c61-92ede67c6226/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 9611973,
+    "sha256": "3d142933c8d79482716970e055bf2b3875b268e108b63cd6e7fd2f06c3f8ee3a"
+  },
+  {
+    "month": "2021-06",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "ae8524dd-1a8c-48f8-9884-fbee36bc628a",
+    "name": "Queensland Fuel Prices June 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/ae8524dd-1a8c-48f8-9884-fbee36bc628a/download/fpqprices_changesonly-june2021.csv",
+    "bytes": 9098156,
+    "sha256": "d5129ab6ecaf2902a064e93f66b699c84d4ea26becc71b7df18b3cea509816dd"
+  },
+  {
+    "month": "2021-07",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "fca9be9b-68de-4b16-865c-6db6bcae1f31",
+    "name": "Queensland Fuel Prices July 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/fca9be9b-68de-4b16-865c-6db6bcae1f31/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 9460914,
+    "sha256": "d17a606f5a6fe0a8f73fcae948927d2ff1c99ada688a74b24df9e4ae64917ca3"
+  },
+  {
+    "month": "2021-08",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "a537f75c-bb04-46c2-9da3-7d37f2182ac2",
+    "name": "Queensland Fuel Prices August 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/a537f75c-bb04-46c2-9da3-7d37f2182ac2/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 8608621,
+    "sha256": "6ee653c8d2542a4cacf795bbf6dba62a61c9e318bf06c3e0f8fffd0bd7de1df3"
+  },
+  {
+    "month": "2021-09",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "1d2ab008-1ebf-4bf0-b0cf-2dc1327c5b04",
+    "name": "Queensland Fuel Prices September 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/1d2ab008-1ebf-4bf0-b0cf-2dc1327c5b04/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 6948868,
+    "sha256": "159ab99a21487516bd2c2bfd6db772c6fe4020b3fb9f8ec515bbc8c38d816a0d"
+  },
+  {
+    "month": "2021-10",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "6ee253b7-baf3-40ae-8207-3407dc97f1f1",
+    "name": "Queensland Fuel Prices October 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/6ee253b7-baf3-40ae-8207-3407dc97f1f1/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 8249401,
+    "sha256": "5655a3f0852e13c4f3d5d97e0812fb11fde7fcb97334a4f0b17e073657b8b1ed"
+  },
+  {
+    "month": "2021-11",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "a156697e-d339-4a4f-95c8-5a06b69162e3",
+    "name": "Queensland Fuel Prices November 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/a156697e-d339-4a4f-95c8-5a06b69162e3/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 6531335,
+    "sha256": "405216eb319f9003ea91300bb1aa53f45e62c6213aeb7a0ca970d6601d20096d"
+  },
+  {
+    "month": "2021-12",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "b644566a-8fe3-4a31-b008-72dc590edaf1",
+    "name": "Queensland Fuel Prices December 2021",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/b644566a-8fe3-4a31-b008-72dc590edaf1/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 7704603,
+    "sha256": "39cba192fd12095cb33bd0673012130e66385d04f98e5c1e171c1e40323f9f15"
+  },
+  {
+    "month": "2022-01",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "4bd82921-5386-4bc3-8bf5-31b5302e38f2",
+    "name": "Queensland Fuel Prices January 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/4bd82921-5386-4bc3-8bf5-31b5302e38f2/download/lastmonthsfpqprices_changesonlyjan22.csv",
+    "bytes": 6856759,
+    "sha256": "e2871eb01e8fc58b6e6c2064005903e327b3e4476f7bcc588bf6f2906ce46dfb"
+  },
+  {
+    "month": "2022-02",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "6db53ff9-b1b6-43af-9a0f-b9fa59d4d176",
+    "name": "Queensland Fuel Prices February 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/6db53ff9-b1b6-43af-9a0f-b9fa59d4d176/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 8384902,
+    "sha256": "ee528a1cecfe80eac3f76ff6f73d8da364acf06cb719e12fdb59e621fc9402f0"
+  },
+  {
+    "month": "2022-03",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "a99c9d84-df36-492d-8362-4e1e34f70598",
+    "name": "Queensland Fuel Prices March 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/a99c9d84-df36-492d-8362-4e1e34f70598/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 14824600,
+    "sha256": "fb5375943d828f9a81f67032746574d07ddb235873e80c7e0cdc5d18caea0d49"
+  },
+  {
+    "month": "2022-04",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "7d3b1fd8-d6f3-4d73-8247-ddbfd8161a51",
+    "name": "Queensland Fuel Prices April 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/7d3b1fd8-d6f3-4d73-8247-ddbfd8161a51/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 10207963,
+    "sha256": "f9370907a537b382fc5460eeaddb647569ff38f0178eaf91b30d5e8d5c4b6e1c"
+  },
+  {
+    "month": "2022-05",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "bbb4d625-14b6-4dfb-99a6-91cb4935d7ab",
+    "name": "Queensland Fuel Prices May 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/bbb4d625-14b6-4dfb-99a6-91cb4935d7ab/download/lastmonthsfpqprices_changesonlymay2022.csv",
+    "bytes": 8647805,
+    "sha256": "7de53d64c2a1a57aa541fb3b981a6a1dfb77a45294f80a10b1a6283f88a56896"
+  },
+  {
+    "month": "2022-06",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "b1010d82-6aa5-41df-ad7c-ecc37afcbbcc",
+    "name": "Queensland Fuel Prices June 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/b1010d82-6aa5-41df-ad7c-ecc37afcbbcc/download/lastmonthsfpqprices_changesonly-003.csv",
+    "bytes": 9787692,
+    "sha256": "f1d310643e07d7b265dd3da0ba74664eef5cd17d7b9d7185fee1910c5ac8794e"
+  },
+  {
+    "month": "2022-07",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "5074e587-5471-437d-869d-1533971d5112",
+    "name": "Queensland Fuel Prices July 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/5074e587-5471-437d-869d-1533971d5112/download/lastmonthsfpqprices_changesonly03082022.csv",
+    "bytes": 11452547,
+    "sha256": "94893de31a6446a989508acb87d17e236809c6d1e1fe91eb6a93abe0043c778c"
+  },
+  {
+    "month": "2022-08",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "50bfb713-79e7-40e2-ba69-d869c33f839f",
+    "name": "Queensland Fuel Prices August 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/50bfb713-79e7-40e2-ba69-d869c33f839f/download/lastmonthsfpqprices_changesonly092022.csv",
+    "bytes": 8980011,
+    "sha256": "8b8389ef47a7fdb042b87802f1b47e9feb2ad933c0165bc425fc26b8b6a2da28"
+  },
+  {
+    "month": "2022-09",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "cd1a6870-e052-4e22-ad89-20f4370d8317",
+    "name": "Queensland Fuel Prices September 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/cd1a6870-e052-4e22-ad89-20f4370d8317/download/lastmonthsfqprices_changesonly-sept2022.csv",
+    "bytes": 6714116,
+    "sha256": "ac93f7c1add43bd551ecd57cb89d28579f52417b5c33635e7b0a9c0fd1fe9835"
+  },
+  {
+    "month": "2022-10",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "91c5016d-17a6-4fec-b9b1-021fbf95057a",
+    "name": "Queensland Fuel Prices October 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/91c5016d-17a6-4fec-b9b1-021fbf95057a/download/lastmonthsfqprices_changesonly-oct2022.csv",
+    "bytes": 8574040,
+    "sha256": "770eb6a5b05336f315ba5a0c4a8562c3e99ecfbbea3aa79a8c002bb8b6b2292b"
+  },
+  {
+    "month": "2022-11",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "d016a154-b222-4134-801c-a260a0d39485",
+    "name": "Queensland Fuel Prices November 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/d016a154-b222-4134-801c-a260a0d39485/download/lastmonthsfpqprices-nov2022.csv",
+    "bytes": 9402586,
+    "sha256": "3a9d25e9995626362eebe9cf411bb6d4c2413a23d401e02c5ee79a361b9512ac"
+  },
+  {
+    "month": "2022-12",
+    "dataset": "fuel-price-reporting-2019-2022",
+    "resource_id": "23f22c37-d3c7-4406-84fe-88d6c97a3ab7",
+    "name": "Queensland Fuel Prices December 2022",
+    "url": "https://www.data.qld.gov.au/dataset/cb7a63ac-d6e1-4e78-9f9b-a23969ca052c/resource/23f22c37-d3c7-4406-84fe-88d6c97a3ab7/download/janlastmonthsfpqprices_changesonly.csv",
+    "bytes": 6530457,
+    "sha256": "4394924b27396f1511cf219df4c52e56d44f777d4a34963cd749554a68abc01f"
+  },
+  {
+    "month": "2023-01",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "be85d556-b455-4f21-a63d-c6c874a50697",
+    "name": "Queensland Fuel Prices January 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/be85d556-b455-4f21-a63d-c6c874a50697/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 7576075,
+    "sha256": "3df811d5b42965bddc9e32ad4d94d2bb7430b7da9f98fe971332d11a3414f1f1"
+  },
+  {
+    "month": "2023-02",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "ab0a5383-f331-4ce3-9161-cf387b905b47",
+    "name": "Queensland Fuel Prices February 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/ab0a5383-f331-4ce3-9161-cf387b905b47/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 4047819,
+    "sha256": "b0d722b3f32934812f6d8e774e4d956fd6cb2aaac3a4b448fecb466a4dfe57ad"
+  },
+  {
+    "month": "2023-03",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "f4d777b2-a952-473c-8715-74f44b711197",
+    "name": "Queensland Fuel Prices March 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/f4d777b2-a952-473c-8715-74f44b711197/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 6646999,
+    "sha256": "e5d6643c6e0d43f8dd96a4951edf4d786ea2e30c411808300a590bda64044d86"
+  },
+  {
+    "month": "2023-04",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "57627e62-8f97-4159-b4e6-4d7f2194d5a6",
+    "name": "Queensland Fuel Prices April 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/57627e62-8f97-4159-b4e6-4d7f2194d5a6/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 4983342,
+    "sha256": "4f1bd796dd243da6e9cbf359439ad7c98a405959d61a502c6bf855af9d3cbe4a"
+  },
+  {
+    "month": "2023-05",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "4c0e2a8c-03a7-4a62-8f07-d9221c587e5c",
+    "name": "Queensland Fuel Prices May 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/4c0e2a8c-03a7-4a62-8f07-d9221c587e5c/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 8634128,
+    "sha256": "60e7111a5918a1b3e86420307f486bbfa8098397d702188f33ff104ddea59eb3"
+  },
+  {
+    "month": "2023-06",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "5891440f-64ac-47ab-a314-00cc40ff955b",
+    "name": "Queensland Fuel Prices June 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/5891440f-64ac-47ab-a314-00cc40ff955b/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 8742267,
+    "sha256": "bb50c5e4da5cc785c36733578f18edfcb281ec5c3def562a3d8003ad14d61db5"
+  },
+  {
+    "month": "2023-07",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "4561ef0c-06e4-4a3d-a58e-fb87d70f60cd",
+    "name": "Queensland Fuel Prices July 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/4561ef0c-06e4-4a3d-a58e-fb87d70f60cd/download/july2023-qldfuelprices.csv",
+    "bytes": 7622201,
+    "sha256": "36d1e5b79ad40cfa2f65e31ca7941d66f66a8168b5d01888aa42661b2360c765"
+  },
+  {
+    "month": "2023-08",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "1d7fc431-cdd5-445b-aeb8-147779f29c9c",
+    "name": "Queensland Fuel Prices August 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/1d7fc431-cdd5-445b-aeb8-147779f29c9c/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 8760949,
+    "sha256": "f2b7f66b20cdce60a196b735185ff324ef08569cd1fefb2a5c82179ca4d9df2b"
+  },
+  {
+    "month": "2023-09",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "02fb8f11-3368-47e7-97a1-3b0d8aa28092",
+    "name": "Queensland Fuel Prices September 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/02fb8f11-3368-47e7-97a1-3b0d8aa28092/download/september2023-qldfuelprices.csv",
+    "bytes": 7668687,
+    "sha256": "a92242bab4b152f3fca714674059b500d04b432ee6e54e006443907ebbb88887"
+  },
+  {
+    "month": "2023-10",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "5796da49-7ec3-4c43-b4cc-e45f99cc0d20",
+    "name": "Queensland Fuel Prices October 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/5796da49-7ec3-4c43-b4cc-e45f99cc0d20/download/octlastmonthsfpqprices_changesonly.csv",
+    "bytes": 9012606,
+    "sha256": "37060b9597020227b65417ce825946752f3baee3a45bffee7bf17e4790bf4e95"
+  },
+  {
+    "month": "2023-11",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "5c6d80d3-b3e6-4a3d-bcbf-3e477f08386c",
+    "name": " Queensland Fuel Prices November 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/5c6d80d3-b3e6-4a3d-bcbf-3e477f08386c/download/nov23lastmonthsfpqprices_changesonly.csv",
+    "bytes": 6526119,
+    "sha256": "525a9f042ea4ee5bf6ad0e35fbccf2221f01c58e772129df20e957df20a6d1c2"
+  },
+  {
+    "month": "2023-12",
+    "dataset": "fuel-price-reporting",
+    "resource_id": "156da5aa-6d95-47a4-8ddb-5aec896a33f8",
+    "name": "Queensland Fuel Prices December 2023",
+    "url": "https://www.data.qld.gov.au/dataset/387c5ba9-2340-44f4-972f-77f157a6ba52/resource/156da5aa-6d95-47a4-8ddb-5aec896a33f8/download/dec23-lastmonthsfpqprices_changesonly.csv",
+    "bytes": 7676522,
+    "sha256": "e8d85db05ec0b7e18f2a4696762501d2c4d25a33d57a6ec22b7ebb56afd573ad"
+  },
+  {
+    "month": "2024-01",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "ccb5e03b-573c-4733-8f7f-54dc6c5e42d7",
+    "name": "Queensland Fuel Prices January 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/ccb5e03b-573c-4733-8f7f-54dc6c5e42d7/download/jan24lastmonthsfpqprices_changesonly.csv",
+    "bytes": 5640723,
+    "sha256": "7f015cf657860502105cd1f5eae9af3533238d9b58dab9e2332846a8470b709e"
+  },
+  {
+    "month": "2024-02",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "b48208fa-ced5-4c7e-8096-6430c1d45b4f",
+    "name": " Queensland Fuel Prices February 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/b48208fa-ced5-4c7e-8096-6430c1d45b4f/download/lastmonthsfpqprices_changesonly-24032024.csv",
+    "bytes": 6200707,
+    "sha256": "64239da48bbf12b556cb411f46881244b0c10ece1a30161dcb8629f993072f8f"
+  },
+  {
+    "month": "2024-03",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "d0c5e391-6a35-4ba8-9cc1-78965d36891f",
+    "name": "Queensland Fuel Prices  March 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/d0c5e391-6a35-4ba8-9cc1-78965d36891f/download/lastmonthsfpqprices_changesonly1.csv",
+    "bytes": 6467299,
+    "sha256": "cad62efe048667e7bb7db8b71e64f9a323169d6453a302d9882083011fa72726"
+  },
+  {
+    "month": "2024-04",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "7bf7f4cf-769a-4d6d-8485-682a67b39cbb",
+    "name": "Queensland Fuel Prices April 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/7bf7f4cf-769a-4d6d-8485-682a67b39cbb/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 4445104,
+    "sha256": "bfcffa6e66f21b98eec056078ccbb8fa470771c162ca7587c55b2ee600665d85"
+  },
+  {
+    "month": "2024-05",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "9615a549-46d7-4c3a-b717-3a883e878e9c",
+    "name": "Queensland Fuel Prices May 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/9615a549-46d7-4c3a-b717-3a883e878e9c/download/mayfpqprices_changesonly.csv",
+    "bytes": 9606770,
+    "sha256": "db8de56f457e11e6dc55d13caacb95fc851877fe216609c0db9783b512a4fd39"
+  },
+  {
+    "month": "2024-06",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "dab7eb50-e789-4be5-a9ad-bacc35d6d50d",
+    "name": "Queensland Fuel Prices June 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/dab7eb50-e789-4be5-a9ad-bacc35d6d50d/download/fuel-prices-june-2024.csv",
+    "bytes": 7639359,
+    "sha256": "4da13a208569fd6564490e9621bda4c517485218a319d29e8a02f50eda65ee69"
+  },
+  {
+    "month": "2024-07",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "28ab00ec-00dd-4edf-b272-0543df4dcbe5",
+    "name": "Queensland Fuel Prices July 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/28ab00ec-00dd-4edf-b272-0543df4dcbe5/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 7921328,
+    "sha256": "0ad2a3fecc2ede32031d1f97e76469e709f81febb75d2b0d4a236dcbe3b52be4"
+  },
+  {
+    "month": "2024-08",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "9120a910-6e16-4bef-918a-8a134498aaf9",
+    "name": "Queensland Fuel Prices August 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/9120a910-6e16-4bef-918a-8a134498aaf9/download/lastmonthsfpqprices_changesonly-aug.csv",
+    "bytes": 9003029,
+    "sha256": "a1d2c6355a1f0798a187d6ca5960634d161abd98bfd88191a2bdd73557e080b3"
+  },
+  {
+    "month": "2024-09",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "73b98c94-b605-4546-8d3d-cd81b17354bd",
+    "name": "Queensland Fuel Prices September 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/73b98c94-b605-4546-8d3d-cd81b17354bd/download/lastmonthsfpqprices_changesonly-sep.csv",
+    "bytes": 8462047,
+    "sha256": "432c84a5f6b05d800706fb2dee4098d498e4d29ca8b309dce9d40ab356eb5304"
+  },
+  {
+    "month": "2024-10",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "6c9d9d4b-aec9-4815-abb4-5e1e0eecd43d",
+    "name": "Queensland Fuel Prices October 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/6c9d9d4b-aec9-4815-abb4-5e1e0eecd43d/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 7927310,
+    "sha256": "d4e3db8d62bc2f6517d1d91a2b1cb670146020339baacef74a43c315b0543b29"
+  },
+  {
+    "month": "2024-11",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "61604153-b964-4f5a-a08e-ab338d31639b",
+    "name": "Queensland Fuel Prices November 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/61604153-b964-4f5a-a08e-ab338d31639b/download/lastmonthsfpqprices_changesonlynov.csv",
+    "bytes": 6841962,
+    "sha256": "ede92cfcf5c26ee705cb6178d82516c507299d24945706ef30b59bb146f99508"
+  },
+  {
+    "month": "2024-12",
+    "dataset": "fuel-price-reporting-2024",
+    "resource_id": "519b28c9-63d0-4b35-99d2-68cc46d85a73",
+    "name": "Queensland Fuel Prices December 2024",
+    "url": "https://www.data.qld.gov.au/dataset/c59ba00b-8d2b-4a61-896c-889e0b926d22/resource/519b28c9-63d0-4b35-99d2-68cc46d85a73/download/lastmonthsfpqprices_changesonly.csv",
+    "bytes": 4285251,
+    "sha256": "464b57635426a5e8bd2c159023de73f4078a15a2807247316c611aaa4f3de342"
+  },
+  {
+    "month": "2025-01",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "3d3676f9-9ead-46cb-878b-e5c26f4b14d2",
+    "name": "Queensland Fuel Prices January 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/3d3676f9-9ead-46cb-878b-e5c26f4b14d2/download/fuel-prices-2025-01-changes-only.csv",
+    "bytes": 7778763,
+    "sha256": "4f50fa6d403e7764f307123d3333528346c5fb30639ad008ec5c2b86cb6522c9"
+  },
+  {
+    "month": "2025-02",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "7d7c353b-9fa9-4fd1-ba31-9b72bbe2262a",
+    "name": "Queensland Fuel Prices February 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/7d7c353b-9fa9-4fd1-ba31-9b72bbe2262a/download/fuel-prices-2025-02-changes-only.csv",
+    "bytes": 3130110,
+    "sha256": "afea106791a5bbefb2574353634c2cb17efe6b38f250a5d0508ee48d771d621c"
+  },
+  {
+    "month": "2025-03",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "f728d38c-8cc9-4ba8-851d-058d31a7affd",
+    "name": "Queensland Fuel Prices March 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/f728d38c-8cc9-4ba8-851d-058d31a7affd/download/fuel-prices-2025-03-changes-only.csv",
+    "bytes": 4130491,
+    "sha256": "f121525e6c51f2f779b80e1de8d97d17cac835e361a4ee58bc96564af6ec93ab"
+  },
+  {
+    "month": "2025-04",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "3acacd9c-aae8-4fef-ac5d-1e6381082776",
+    "name": "Queensland Fuel Prices April 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/3acacd9c-aae8-4fef-ac5d-1e6381082776/download/fuel-prices-2025-04-changes-only.csv",
+    "bytes": 4148289,
+    "sha256": "9c89387715e7a011ea27639990668567744993f94d974120abeddaae54d6693d"
+  },
+  {
+    "month": "2025-05",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "ac56a336-3fd9-4a52-bc94-696199c7c4d9",
+    "name": "Queensland Fuel Prices May 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/ac56a336-3fd9-4a52-bc94-696199c7c4d9/download/fuel-prices-2025-05-changes-only.csv",
+    "bytes": 3908959,
+    "sha256": "662e9a38ed02b9618e0738a64e6680725cf4e2e529a2ad18d7d7e818e9fa21b1"
+  },
+  {
+    "month": "2025-06",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "4626f9b8-2864-41a4-b976-1b2b331fe7fc",
+    "name": "Queensland Fuel Prices June 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/4626f9b8-2864-41a4-b976-1b2b331fe7fc/download/fuel-prices-2025-06-changes-only.csv",
+    "bytes": 6324805,
+    "sha256": "afa3424812440d6fbf073334788eeb94f8bf26b84a28c14da28ca57f7b798b6c"
+  },
+  {
+    "month": "2025-07",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "f2241890-2300-4edb-a982-274d77e9a542",
+    "name": "Queensland Fuel Prices July 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/f2241890-2300-4edb-a982-274d77e9a542/download/fuel-prices-2025-07-changes-only.csv",
+    "bytes": 7766318,
+    "sha256": "9d163c54ef2860c1e98682676d3ad39036a0e64bf4459206d3dd80b5b1de2f06"
+  },
+  {
+    "month": "2025-08",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "250ea960-842e-4649-8898-5e0b05a5860e",
+    "name": "Queensland Fuel Prices August 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/250ea960-842e-4649-8898-5e0b05a5860e/download/fuel-prices-2025-08-changes-only.csv",
+    "bytes": 6757960,
+    "sha256": "1486814f50db4193767c1feeac43c5916625cd1275e05a286ad88f0562256b84"
+  },
+  {
+    "month": "2025-09",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "5656aa0d-9c48-4dc5-88c8-248676006a94",
+    "name": "Queensland Fuel Prices September 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/5656aa0d-9c48-4dc5-88c8-248676006a94/download/fuel-prices-2025-09-changes-only.csv",
+    "bytes": 6782831,
+    "sha256": "925d1d510682801f5fdbd3def8c8c0088284c39c0b0c912a6e7ab628819c8b25"
+  },
+  {
+    "month": "2025-10",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "aca0be6a-7ad6-4bc4-a996-29ed4d4962e5",
+    "name": "Queensland Fuel Prices October 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/aca0be6a-7ad6-4bc4-a996-29ed4d4962e5/download/fuel-prices-2025-10-changes-only.csv",
+    "bytes": 8785891,
+    "sha256": "d6c1b4e90687561a9d29582ce96b3ccbe1f21f9069f4c7ecfa71adccbef9f1a6"
+  },
+  {
+    "month": "2025-11",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "6c0f494f-ebd0-431c-8d38-f99316d1ec1f",
+    "name": "Queensland Fuel Prices November 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/6c0f494f-ebd0-431c-8d38-f99316d1ec1f/download/fuel-prices-2025-11-changes-only.csv",
+    "bytes": 9821079,
+    "sha256": "7b40bea4b676fdc14fd975148ef495f303ee8e695a9e5f4465a062fc5f3eb5b0"
+  },
+  {
+    "month": "2025-12",
+    "dataset": "fuel-price-reporting-2025",
+    "resource_id": "efba6a59-325b-44d5-8d73-06f5d10060f5",
+    "name": "Queensland Fuel Prices December 2025",
+    "url": "https://www.data.qld.gov.au/dataset/7c07fdce-a5f0-4de0-8213-b8a31575a26d/resource/efba6a59-325b-44d5-8d73-06f5d10060f5/download/fuel-prices-2025-12-changes-only.csv",
+    "bytes": 9826314,
+    "sha256": "a6bd8f6e3da5e44359f21c12e96ea0d52c261238056f6501f011ce162e937f9c"
+  },
+  {
+    "month": "2026-01",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "61a27cfa-9ec5-47cc-8ce5-274f2dcb1908",
+    "name": "Queensland Fuel Prices January 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/61a27cfa-9ec5-47cc-8ce5-274f2dcb1908/download/fuel-prices-2026-01-changes-only.csv",
+    "bytes": 8474009,
+    "sha256": "885afef4785785adca27480e62d95ad8a496964888e49fd817e5aa01df11c113"
+  },
+  {
+    "month": "2026-02",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "f013457b-fd77-4cf0-91e7-28ef983d8c3c",
+    "name": "Queensland Fuel Prices February 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/f013457b-fd77-4cf0-91e7-28ef983d8c3c/download/fuel-prices-2026-02-changes-only.csv",
+    "bytes": 4776314,
+    "sha256": "abb4e814784fa4c14499fa0443fe61ea7ffc470d24c608e4f3578010bd61a9a6"
+  },
+  {
+    "month": "2026-03",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "b4369776-476e-444a-b8a7-e354e18e48b0",
+    "name": "Queensland Fuel Prices March 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/b4369776-476e-444a-b8a7-e354e18e48b0/download/fuel-prices-2026-03-changes-only.csv",
+    "bytes": 16194766,
+    "sha256": "fa459eb71219a57547406eb5fcf20c8c3b52a273cf4bcac71f147d47be33c109"
+  },
+  {
+    "month": "2026-04",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "3584e9ca-0d92-4187-9f93-b60c41cb0c94",
+    "name": "Queensland Fuel Prices April 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/3584e9ca-0d92-4187-9f93-b60c41cb0c94/download/fuel-prices-2026-04-changes-only.csv",
+    "bytes": 16252480,
+    "sha256": "a7ea02628f12923cbf1ae0c1a961632fa0add639677b3824c1967e7edd2df46b"
+  },
+  {
+    "month": "2026-05",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "e4a5b659-441a-4d05-bb66-e7405ca22ae0",
+    "name": "Queensland Fuel Prices May 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/e4a5b659-441a-4d05-bb66-e7405ca22ae0/download/fuel-prices-2026-05-changes-only.csv",
+    "bytes": 7993759,
+    "sha256": "9968e55472be0241d59acc7f6fba50291241adca38aa1bfc3b3661e38541f697"
+  },
+  {
+    "month": "2026-06",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "82409c67-6333-4dce-a8f0-569735b45139",
+    "name": "Queensland Fuel Prices June 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/82409c67-6333-4dce-a8f0-569735b45139/download/fuel-prices-2026-06-changes-only.csv",
+    "bytes": 10173778,
+    "sha256": "724285d1f28e84958bb4b7800f715935db8fcfd3e4d7103f85e88f745c301d91"
+  },
+  {
+    "month": "2026-07",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "e5fe46df-32e3-4a5b-b380-0ed487153867",
+    "name": "Queensland Fuel Prices July 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/e5fe46df-32e3-4a5b-b380-0ed487153867/download/queensland-fuel-prices-july-2026.csv",
+    "bytes": 15884971,
+    "sha256": "e0a97766794bc9622130dc01fe4491e69e3980e7115017c7f221ba05b35b43f5"
+  },
+  {
+    "month": "2026-08",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "420319e2-6518-4243-83a6-3c7769bd7e6c",
+    "name": "Queensland Fuel Prices August 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/420319e2-6518-4243-83a6-3c7769bd7e6c/download/queensland-fuel-prices-august-2026.csv",
+    "bytes": 13049692,
+    "sha256": "f29ef1902330dda47b1922866c89439945e3a5f0ee7750b0f05bdc9209194b57"
+  },
+  {
+    "month": "2026-09",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "86d117fd-56c3-4ade-a8a4-13881912163f",
+    "name": "Queensland Fuel Prices September 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/86d117fd-56c3-4ade-a8a4-13881912163f/download/queensland-fuel-prices-september-2026..csv",
+    "bytes": 15831488,
+    "sha256": "43af243409ac1a7772d2b2cbaa3291adf85c04481352413418fe91049cfd40a7"
+  },
+  {
+    "month": "2026-10",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "bcee1b69-2eea-4cbb-a8c1-4253951f4c9f",
+    "name": "Queensland Fuel Prices October 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/bcee1b69-2eea-4cbb-a8c1-4253951f4c9f/download/queensland-fuel-prices-october-2026.csv",
+    "bytes": 9848425,
+    "sha256": "f0f10c7c7096f694ba7d22ba8a2496b8d1e97798bf3c1ab669aa4eabb708ee2a"
+  },
+  {
+    "month": "2026-11",
+    "dataset": "fuel-price-reporting-2026",
+    "resource_id": "92666d04-099c-4943-81dc-3acdd435f513",
+    "name": "Queensland Fuel Prices November 2026",
+    "url": "https://www.data.qld.gov.au/dataset/0dfad294-f852-45a5-b86f-986773745fe2/resource/92666d04-099c-4943-81dc-3acdd435f513/download/queensland-fuel-price-november-2026.csv",
+    "bytes": 15036873,
+    "sha256": "abbf792baad28279dbe6a60cca6653f999c5321777d095b6cb10a8834857c80a"
+  }
+]
