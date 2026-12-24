@@ -1,0 +1,46 @@
+[
+  {
+    "site_id": "61401545",
+    "name": "Freedom Fuels Mt Gravatt",
+    "brand": "Freedom Fuels",
+    "suburb": "Mount Gravatt East",
+    "first": "2019-01-02 09:50:00",
+    "last": "2026-11-30 09:31:00",
+    "reports": 4074,
+    "lat_median": -27.536311,
+    "lng_median": 153.087877
+  },
+  {
+    "site_id": "61477691",
+    "name": "Coles Express Annerley",
+    "brand": "Coles Express",
+    "suburb": "Annerley",
+    "first": "2019-01-04 10:00:00",
+    "last": "2025-09-13 11:00:00",
+    "reports": 5874,
+    "lat_median": -27.504175,
+    "lng_median": 153.034714
+  },
+  {
+    "site_id": "61477691",
+    "name": "Liberty Annerley",
+    "brand": "Liberty",
+    "suburb": "Annerley",
+    "first": "2025-11-24 18:13:00",
+    "last": "2026-11-30 07:45:00",
+    "reports": 767,
+    "lat_median": -27.504025,
+    "lng_median": 153.034693
+  },
+  {
+    "site_id": "61477691",
+    "name": "Shell Annerley",
+    "brand": "Shell",
+    "suburb": "Annerley",
+    "first": "2025-10-23 10:05:00",
+    "last": "2025-10-23 10:05:00",
+    "reports": 5,
+    "lat_median": -27.504025,
+    "lng_median": 153.034693
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "status": "PENDING_NO_MATURE_WINDOWS",
+  "end": "2026-11-30",
+  "new_source_sha256": {},
+  "periods": {
+    "unseen_archive": {
+      "status": "PENDING_NO_MATURE_WINDOWS",
+      "n": {
+        "E10": 0,
+        "U91": 0
+      }
+    },
+    "strict_prospective": {
+      "status": "PENDING_NO_MATURE_WINDOWS",
+      "n": {
+        "E10": 0,
+        "U91": 0
+      }
+    }
+  }
+}
