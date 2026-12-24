@@ -1,0 +1,1063 @@
+{
+  "description": "Illustrative historical price snapshots + synthetic visits, not live",
+  "cases": [
+    {
+      "label": "Marginal wait",
+      "now": "2026-08-20T23:59:00+10:00",
+      "stationName": "Liberty Annerley",
+      "quote": {
+        "stationId": "61477691",
+        "grade": "E10",
+        "observationAt": "2026-08-20T23:59:00+10:00",
+        "pumpCpl": 181.5,
+        "consistentlyCheap": true,
+        "modelSupported": true,
+        "waitCostCpl": [
+          0.574,
+          0.5045,
+          0.2659,
+          0.34189,
+          0.1157
+        ],
+        "phase4BuyNow": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "patterns": {
+        "Frequent": {
+          "fills": [
+            {
+              "id": "Frequent-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-07-28T23:59:00+10:00",
+              "pumpCpl": 174.5
+            },
+            {
+              "id": "Frequent-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-01T23:59:00+10:00",
+              "pumpCpl": 174.5
+            },
+            {
+              "id": "Frequent-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-05T23:59:00+10:00",
+              "pumpCpl": 187.5
+            },
+            {
+              "id": "Frequent-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-09T23:59:00+10:00",
+              "pumpCpl": 195.5
+            },
+            {
+              "id": "Frequent-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-13T23:59:00+10:00",
+              "pumpCpl": 185.5
+            },
+            {
+              "id": "Frequent-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-17T23:59:00+10:00",
+              "pumpCpl": 181.5
+            }
+          ],
+          "benchmarks": {
+            "Frequent-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-26T23:59:00+10:00",
+              "deadlineAt": "2026-07-30T23:59:00+10:00",
+              "minObservedPumpCpl": 174.5,
+              "actualComparablePumpCpl": 174.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-1": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-30T23:59:00+10:00",
+              "deadlineAt": "2026-08-03T23:59:00+10:00",
+              "minObservedPumpCpl": 174.5,
+              "actualComparablePumpCpl": 174.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-03T23:59:00+10:00",
+              "deadlineAt": "2026-08-07T23:59:00+10:00",
+              "minObservedPumpCpl": 187.5,
+              "actualComparablePumpCpl": 187.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-3": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-07T23:59:00+10:00",
+              "deadlineAt": "2026-08-11T23:59:00+10:00",
+              "minObservedPumpCpl": 191.5,
+              "actualComparablePumpCpl": 195.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-11T23:59:00+10:00",
+              "deadlineAt": "2026-08-15T23:59:00+10:00",
+              "minObservedPumpCpl": 181.5,
+              "actualComparablePumpCpl": 185.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-15T23:59:00+10:00",
+              "deadlineAt": "2026-08-19T23:59:00+10:00",
+              "minObservedPumpCpl": 181.5,
+              "actualComparablePumpCpl": 181.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        },
+        "Weekly": {
+          "fills": [
+            {
+              "id": "Weekly-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-07-10T23:59:00+10:00",
+              "pumpCpl": 155.5
+            },
+            {
+              "id": "Weekly-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-07-17T23:59:00+10:00",
+              "pumpCpl": 159.5
+            },
+            {
+              "id": "Weekly-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-07-24T23:59:00+10:00",
+              "pumpCpl": 171.5
+            },
+            {
+              "id": "Weekly-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-07-31T23:59:00+10:00",
+              "pumpCpl": 174.5
+            },
+            {
+              "id": "Weekly-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-07T23:59:00+10:00",
+              "pumpCpl": 195.5
+            },
+            {
+              "id": "Weekly-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-14T23:59:00+10:00",
+              "pumpCpl": 181.5
+            }
+          ],
+          "benchmarks": {
+            "Weekly-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-08T23:59:00+10:00",
+              "deadlineAt": "2026-07-12T23:59:00+10:00",
+              "minObservedPumpCpl": 155.5,
+              "actualComparablePumpCpl": 155.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-1": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-15T23:59:00+10:00",
+              "deadlineAt": "2026-07-19T23:59:00+10:00",
+              "minObservedPumpCpl": 159.5,
+              "actualComparablePumpCpl": 159.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-22T23:59:00+10:00",
+              "deadlineAt": "2026-07-26T23:59:00+10:00",
+              "minObservedPumpCpl": 163.5,
+              "actualComparablePumpCpl": 171.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-3": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-29T23:59:00+10:00",
+              "deadlineAt": "2026-08-02T23:59:00+10:00",
+              "minObservedPumpCpl": 174.5,
+              "actualComparablePumpCpl": 174.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-05T23:59:00+10:00",
+              "deadlineAt": "2026-08-09T23:59:00+10:00",
+              "minObservedPumpCpl": 187.5,
+              "actualComparablePumpCpl": 195.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-12T23:59:00+10:00",
+              "deadlineAt": "2026-08-16T23:59:00+10:00",
+              "minObservedPumpCpl": 181.5,
+              "actualComparablePumpCpl": 181.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        },
+        "Fortnightly": {
+          "fills": [
+            {
+              "id": "Fortnightly-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-29T23:59:00+10:00",
+              "pumpCpl": 163.5
+            },
+            {
+              "id": "Fortnightly-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-06-12T23:59:00+10:00",
+              "pumpCpl": 155.5
+            },
+            {
+              "id": "Fortnightly-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-06-26T23:59:00+10:00",
+              "pumpCpl": 145.5
+            },
+            {
+              "id": "Fortnightly-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-07-10T23:59:00+10:00",
+              "pumpCpl": 155.5
+            },
+            {
+              "id": "Fortnightly-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-07-24T23:59:00+10:00",
+              "pumpCpl": 171.5
+            },
+            {
+              "id": "Fortnightly-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-07T23:59:00+10:00",
+              "pumpCpl": 195.5
+            }
+          ],
+          "benchmarks": {
+            "Fortnightly-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-27T23:59:00+10:00",
+              "deadlineAt": "2026-05-31T23:59:00+10:00",
+              "minObservedPumpCpl": 163.5,
+              "actualComparablePumpCpl": 163.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-1": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-06-10T23:59:00+10:00",
+              "deadlineAt": "2026-06-14T23:59:00+10:00",
+              "minObservedPumpCpl": 155.5,
+              "actualComparablePumpCpl": 155.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-06-24T23:59:00+10:00",
+              "deadlineAt": "2026-06-28T23:59:00+10:00",
+              "minObservedPumpCpl": 145.5,
+              "actualComparablePumpCpl": 145.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-3": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-08T23:59:00+10:00",
+              "deadlineAt": "2026-07-12T23:59:00+10:00",
+              "minObservedPumpCpl": 155.5,
+              "actualComparablePumpCpl": 155.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-07-22T23:59:00+10:00",
+              "deadlineAt": "2026-07-26T23:59:00+10:00",
+              "minObservedPumpCpl": 163.5,
+              "actualComparablePumpCpl": 171.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-05T23:59:00+10:00",
+              "deadlineAt": "2026-08-09T23:59:00+10:00",
+              "minObservedPumpCpl": 187.5,
+              "actualComparablePumpCpl": 195.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "Falling quote",
+      "now": "2026-11-22T23:59:00+10:00",
+      "stationName": "Liberty Annerley",
+      "quote": {
+        "stationId": "61477691",
+        "grade": "E10",
+        "observationAt": "2026-11-22T23:59:00+10:00",
+        "pumpCpl": 189.5,
+        "consistentlyCheap": true,
+        "modelSupported": true,
+        "waitCostCpl": [
+          -2.02128,
+          -0.99633,
+          -1.6087,
+          -2.03755,
+          -2.24034
+        ],
+        "phase4BuyNow": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "patterns": {
+        "Frequent": {
+          "fills": [
+            {
+              "id": "Frequent-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-10-30T23:59:00+10:00",
+              "pumpCpl": 215.5
+            },
+            {
+              "id": "Frequent-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-03T23:59:00+10:00"
+            },
+            {
+              "id": "Frequent-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-07T23:59:00+10:00",
+              "pumpCpl": 213.5
+            },
+            {
+              "id": "Frequent-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-11T23:59:00+10:00",
+              "pumpCpl": 203.5
+            },
+            {
+              "id": "Frequent-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-15T23:59:00+10:00",
+              "pumpCpl": 195.5
+            },
+            {
+              "id": "Frequent-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-19T23:59:00+10:00",
+              "pumpCpl": 193.5
+            }
+          ],
+          "benchmarks": {
+            "Frequent-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-10-28T23:59:00+10:00",
+              "deadlineAt": "2026-11-01T23:59:00+10:00",
+              "minObservedPumpCpl": 215.5,
+              "actualComparablePumpCpl": 215.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-11-05T23:59:00+10:00",
+              "deadlineAt": "2026-11-09T23:59:00+10:00",
+              "minObservedPumpCpl": 209.5,
+              "actualComparablePumpCpl": 213.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-3": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-11-09T23:59:00+10:00",
+              "deadlineAt": "2026-11-13T23:59:00+10:00",
+              "minObservedPumpCpl": 195.5,
+              "actualComparablePumpCpl": 203.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-11-13T23:59:00+10:00",
+              "deadlineAt": "2026-11-17T23:59:00+10:00",
+              "minObservedPumpCpl": 193.5,
+              "actualComparablePumpCpl": 195.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-11-17T23:59:00+10:00",
+              "deadlineAt": "2026-11-21T23:59:00+10:00",
+              "minObservedPumpCpl": 189.5,
+              "actualComparablePumpCpl": 193.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        },
+        "Weekly": {
+          "fills": [
+            {
+              "id": "Weekly-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-10-12T23:59:00+10:00",
+              "pumpCpl": 229.5
+            },
+            {
+              "id": "Weekly-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-10-19T23:59:00+10:00",
+              "pumpCpl": 225.5
+            },
+            {
+              "id": "Weekly-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-10-26T23:59:00+10:00",
+              "pumpCpl": 219.5
+            },
+            {
+              "id": "Weekly-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-02T23:59:00+10:00"
+            },
+            {
+              "id": "Weekly-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-09T23:59:00+10:00",
+              "pumpCpl": 209.5
+            },
+            {
+              "id": "Weekly-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-16T23:59:00+10:00",
+              "pumpCpl": 195.5
+            }
+          ],
+          "benchmarks": {
+            "Weekly-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-10-10T23:59:00+10:00",
+              "deadlineAt": "2026-10-14T23:59:00+10:00",
+              "minObservedPumpCpl": 227.5,
+              "actualComparablePumpCpl": 229.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-1": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-10-17T23:59:00+10:00",
+              "deadlineAt": "2026-10-21T23:59:00+10:00",
+              "minObservedPumpCpl": 223.5,
+              "actualComparablePumpCpl": 225.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-10-24T23:59:00+10:00",
+              "deadlineAt": "2026-10-28T23:59:00+10:00",
+              "minObservedPumpCpl": 215.5,
+              "actualComparablePumpCpl": 219.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-11-07T23:59:00+10:00",
+              "deadlineAt": "2026-11-11T23:59:00+10:00",
+              "minObservedPumpCpl": 203.5,
+              "actualComparablePumpCpl": 209.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-11-14T23:59:00+10:00",
+              "deadlineAt": "2026-11-18T23:59:00+10:00",
+              "minObservedPumpCpl": 193.5,
+              "actualComparablePumpCpl": 195.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        },
+        "Fortnightly": {
+          "fills": [
+            {
+              "id": "Fortnightly-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-08-31T23:59:00+10:00",
+              "pumpCpl": 187.5
+            },
+            {
+              "id": "Fortnightly-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-09-14T23:59:00+10:00"
+            },
+            {
+              "id": "Fortnightly-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-09-28T23:59:00+10:00",
+              "pumpCpl": 223.5
+            },
+            {
+              "id": "Fortnightly-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-10-12T23:59:00+10:00",
+              "pumpCpl": 229.5
+            },
+            {
+              "id": "Fortnightly-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-10-26T23:59:00+10:00",
+              "pumpCpl": 219.5
+            },
+            {
+              "id": "Fortnightly-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-11-09T23:59:00+10:00",
+              "pumpCpl": 209.5
+            }
+          ],
+          "benchmarks": {
+            "Fortnightly-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-08-29T23:59:00+10:00",
+              "deadlineAt": "2026-09-02T23:59:00+10:00",
+              "minObservedPumpCpl": 185.5,
+              "actualComparablePumpCpl": 187.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-09-26T23:59:00+10:00",
+              "deadlineAt": "2026-09-30T23:59:00+10:00",
+              "minObservedPumpCpl": 219.5,
+              "actualComparablePumpCpl": 223.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-3": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-10-10T23:59:00+10:00",
+              "deadlineAt": "2026-10-14T23:59:00+10:00",
+              "minObservedPumpCpl": 227.5,
+              "actualComparablePumpCpl": 229.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-10-24T23:59:00+10:00",
+              "deadlineAt": "2026-10-28T23:59:00+10:00",
+              "minObservedPumpCpl": 215.5,
+              "actualComparablePumpCpl": 219.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-11-07T23:59:00+10:00",
+              "deadlineAt": "2026-11-11T23:59:00+10:00",
+              "minObservedPumpCpl": 203.5,
+              "actualComparablePumpCpl": 209.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "Hike-risk example",
+      "now": "2026-05-18T23:59:00+10:00",
+      "stationName": "Liberty Annerley",
+      "quote": {
+        "stationId": "61477691",
+        "grade": "E10",
+        "observationAt": "2026-05-18T23:59:00+10:00",
+        "pumpCpl": 165.5,
+        "consistentlyCheap": true,
+        "modelSupported": true,
+        "waitCostCpl": [
+          2.98514,
+          2.89654,
+          2.48621,
+          2.29824,
+          2.19795
+        ],
+        "phase4BuyNow": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "patterns": {
+        "Frequent": {
+          "fills": [
+            {
+              "id": "Frequent-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-25T23:59:00+10:00",
+              "pumpCpl": 169.5
+            },
+            {
+              "id": "Frequent-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-29T23:59:00+10:00",
+              "pumpCpl": 168.5
+            },
+            {
+              "id": "Frequent-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-03T23:59:00+10:00",
+              "pumpCpl": 165.89999389648438
+            },
+            {
+              "id": "Frequent-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-07T23:59:00+10:00",
+              "pumpCpl": 163.89999389648438
+            },
+            {
+              "id": "Frequent-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-11T23:59:00+10:00",
+              "pumpCpl": 163.89999389648438
+            },
+            {
+              "id": "Frequent-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-15T23:59:00+10:00",
+              "pumpCpl": 163.89999389648438
+            }
+          ],
+          "benchmarks": {
+            "Frequent-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-04-23T23:59:00+10:00",
+              "deadlineAt": "2026-04-27T23:59:00+10:00",
+              "minObservedPumpCpl": 169.5,
+              "actualComparablePumpCpl": 169.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-1": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-04-27T23:59:00+10:00",
+              "deadlineAt": "2026-05-01T23:59:00+10:00",
+              "minObservedPumpCpl": 165.89999389648438,
+              "actualComparablePumpCpl": 168.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-01T23:59:00+10:00",
+              "deadlineAt": "2026-05-05T23:59:00+10:00",
+              "minObservedPumpCpl": 163.89999389648438,
+              "actualComparablePumpCpl": 165.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-3": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-05T23:59:00+10:00",
+              "deadlineAt": "2026-05-09T23:59:00+10:00",
+              "minObservedPumpCpl": 163.89999389648438,
+              "actualComparablePumpCpl": 163.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-09T23:59:00+10:00",
+              "deadlineAt": "2026-05-13T23:59:00+10:00",
+              "minObservedPumpCpl": 163.89999389648438,
+              "actualComparablePumpCpl": 163.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Frequent-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-13T23:59:00+10:00",
+              "deadlineAt": "2026-05-17T23:59:00+10:00",
+              "minObservedPumpCpl": 163.89999389648438,
+              "actualComparablePumpCpl": 163.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        },
+        "Weekly": {
+          "fills": [
+            {
+              "id": "Weekly-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-07T23:59:00+10:00"
+            },
+            {
+              "id": "Weekly-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-14T23:59:00+10:00",
+              "pumpCpl": 208.5
+            },
+            {
+              "id": "Weekly-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-21T23:59:00+10:00",
+              "pumpCpl": 185.89999389648438
+            },
+            {
+              "id": "Weekly-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-28T23:59:00+10:00",
+              "pumpCpl": 169.5
+            },
+            {
+              "id": "Weekly-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-05T23:59:00+10:00",
+              "pumpCpl": 163.89999389648438
+            },
+            {
+              "id": "Weekly-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-12T23:59:00+10:00",
+              "pumpCpl": 163.89999389648438
+            }
+          ],
+          "benchmarks": {
+            "Weekly-1": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-04-12T23:59:00+10:00",
+              "deadlineAt": "2026-04-16T23:59:00+10:00",
+              "minObservedPumpCpl": 201.5,
+              "actualComparablePumpCpl": 208.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-04-19T23:59:00+10:00",
+              "deadlineAt": "2026-04-23T23:59:00+10:00",
+              "minObservedPumpCpl": 169.5,
+              "actualComparablePumpCpl": 185.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-3": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-04-26T23:59:00+10:00",
+              "deadlineAt": "2026-04-30T23:59:00+10:00",
+              "minObservedPumpCpl": 168.5,
+              "actualComparablePumpCpl": 169.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-03T23:59:00+10:00",
+              "deadlineAt": "2026-05-07T23:59:00+10:00",
+              "minObservedPumpCpl": 163.89999389648438,
+              "actualComparablePumpCpl": 163.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Weekly-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-10T23:59:00+10:00",
+              "deadlineAt": "2026-05-14T23:59:00+10:00",
+              "minObservedPumpCpl": 163.89999389648438,
+              "actualComparablePumpCpl": 163.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        },
+        "Fortnightly": {
+          "fills": [
+            {
+              "id": "Fortnightly-0",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-02-24T23:59:00+10:00",
+              "pumpCpl": 145.5
+            },
+            {
+              "id": "Fortnightly-1",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-03-10T23:59:00+10:00",
+              "pumpCpl": 205.5
+            },
+            {
+              "id": "Fortnightly-2",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-03-24T23:59:00+10:00",
+              "pumpCpl": 233.5
+            },
+            {
+              "id": "Fortnightly-3",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-07T23:59:00+10:00"
+            },
+            {
+              "id": "Fortnightly-4",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-04-21T23:59:00+10:00",
+              "pumpCpl": 185.89999389648438
+            },
+            {
+              "id": "Fortnightly-5",
+              "vehicleId": "demo",
+              "stationId": "61477691",
+              "grade": "E10",
+              "at": "2026-05-05T23:59:00+10:00",
+              "pumpCpl": 163.89999389648438
+            }
+          ],
+          "benchmarks": {
+            "Fortnightly-0": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-02-22T23:59:00+10:00",
+              "deadlineAt": "2026-02-26T23:59:00+10:00",
+              "minObservedPumpCpl": 145.5,
+              "actualComparablePumpCpl": 145.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-1": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-03-08T23:59:00+10:00",
+              "deadlineAt": "2026-03-12T23:59:00+10:00",
+              "minObservedPumpCpl": 201.5,
+              "actualComparablePumpCpl": 205.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-2": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-03-22T23:59:00+10:00",
+              "deadlineAt": "2026-03-26T23:59:00+10:00",
+              "minObservedPumpCpl": 233.5,
+              "actualComparablePumpCpl": 233.5,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-4": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-04-19T23:59:00+10:00",
+              "deadlineAt": "2026-04-23T23:59:00+10:00",
+              "minObservedPumpCpl": 169.5,
+              "actualComparablePumpCpl": 185.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            },
+            "Fortnightly-5": {
+              "stationId": "61477691",
+              "grade": "E10",
+              "decisionAt": "2026-05-03T23:59:00+10:00",
+              "deadlineAt": "2026-05-07T23:59:00+10:00",
+              "minObservedPumpCpl": 163.89999389648438,
+              "actualComparablePumpCpl": 163.89999389648438,
+              "fullCoverage": true,
+              "clockMatched": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

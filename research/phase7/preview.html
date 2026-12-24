@@ -1,0 +1,330 @@
+<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FuelTiming · Personal timing lab</title>
+<style>
+:root{color-scheme:light;--ink:#18362c;--green:#17694f;--muted:#687870;--line:#dce5df;--bg:#f3f6f4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:470px;margin:auto;padding:20px 18px 32px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:19px}h1{font-size:24px;letter-spacing:-1.1px;margin:0;display:flex;align-items:center;gap:9px}h1 span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green);color:white;font-size:19px}
+.tag{font-size:11px;color:#51695c;background:#e5ede7;border-radius:20px;padding:5px 9px;font-weight:650}.card{background:white;border:1px solid var(--line);border-radius:19px;padding:16px;margin:12px 0}
+.label,small{color:var(--muted);font-size:12px;line-height:1.45}h2{font-size:16px;margin:0 0 12px}p{margin:8px 0;font-size:13px;line-height:1.5}select,button{font:inherit}select{width:100%;color:var(--ink);background:#f7f9f7;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:6px;font-size:14px}button{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:11px;cursor:pointer;padding:11px;font-weight:650;font-size:13px}button.primary{background:var(--green);color:#fff;border:none;width:100%}button:disabled{opacity:.45;cursor:not-allowed}.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.amount{font-weight:740;font-size:42px;line-height:1.1;letter-spacing:-1.9px}.amount span{font-weight:600;font-size:16px;letter-spacing:0}.hero{background:#e7f1e9;border:1px solid #cee3d6}.action{font-size:29px;line-height:1.1;letter-spacing:-1px;margin:6px 0;font-weight:750;color:#155c46}.hero[data-action="FILL UP"]{background:#e5f1e7}.hero[data-action="WAIT"]{background:#f7f0df;border-color:#e8dbb8}.hero[data-action="WAIT"] .action{color:#85601e}.hero[data-action="CHECK RANGE"],.hero[data-action="WATCH"]{background:#fff;border-color:var(--line)}.hero[data-action="CHECK RANGE"] .action,.hero[data-action="WATCH"] .action{color:var(--ink)}
+.wallet{background:linear-gradient(145deg,#174d3b,#20654c);color:#fff;border:none}.wallet small,.wallet .label{color:#bedbd0}.stampgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:15px 0}.stamp{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#d5ecda;color:#174e3b;font-size:19px;font-weight:800}.stamp.empty{background:#ffffff11;border:1px dashed #a4c2b7;color:#a4c2b7;font-size:14px}.score{font-size:28px;font-weight:730}.value{font-size:20px;font-weight:700}.head{font-weight:660;font-size:15px}.hr{height:1px;background:var(--line);margin:14px 0}#walletActions{display:flex;gap:8px}#walletActions button{flex:1}#notice{color:#9d401c}.foot{font-size:11px;color:var(--muted);line-height:1.5}a{color:var(--green)}@media(min-width:650px){main{padding-top:28px}}
+</style>
+<main>
+<header><h1><span>↗</span>FuelTiming</h1><span class="tag">Research demo</span></header>
+<div class="card" style="margin-top:0">
+  <div class="flex"><div><div class="head">Liberty Annerley</div><div class="label">E10 · historical close</div></div><div class="amount"><b id="price">—</b><span>¢/L</span></div></div>
+  <div class="label" id="date"></div>
+  <div class="hr"></div>
+  <label class="label" for="case">Historical scenario</label><select id="case"></select>
+</div>
+<div class="card hero" id="hero" data-action="CHECK RANGE">
+  <div class="label">Your personalised recommendation</div><div id="action" class="action">CHECK RANGE</div>
+  <p id="reason">Confirm your current range.</p>
+  <div class="hr"></div>
+  <div class="grid"><div><div class="label">Your routine</div><div class="value" id="routine">—</div></div><div><div class="label">Phase 6 comparison</div><div class="value" id="baseline">—</div></div></div>
+</div>
+<div class="card">
+  <h2>When do you need fuel?</h2>
+  <label class="label" for="safe">Maximum safe waiting time (simulated)</label>
+  <select id="safe"><option value="">Select your deadline</option><option value="0">Today — need fuel now</option><option value="1">24 hours</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option></select>
+  <p><button class="primary" id="confirm">Confirm range</button></p>
+  <small>A stamp cannot tell us how much fuel is left. Confirm the actual range and planned driving in the eventual app.</small>
+</div>
+<div class="card wallet">
+  <div class="flex"><h2 style="margin:0">My Fuel Card</h2><span class="tag" style="background:#ffffff18;color:#fff">Simulated visits</span></div>
+  <div class="stampgrid" id="stamps"></div>
+  <div class="flex"><div><div class="label">Recorded visits</div><div class="score" id="count">0</div></div><div><div class="label">Timing score</div><div class="score" id="score">—</div></div></div>
+  <small id="scoreDetail">Only matched completed price windows count.</small>
+</div>
+<div id="walletActions"><button id="add" class="primary">+ I've filled up</button><button id="remove">Remove last</button></div>
+<div id="notice" role="status"></div>
+<div class="card"><label class="label" for="profile">Try a different simulated refill routine</label><select id="profile"><option>Weekly</option><option>Frequent</option><option>Fortnightly</option><option>New driver</option></select>
+  <div class="hr"></div><div class="grid"><div><div class="label">Typical interval</div><div id="interval" class="value">—</div></div><div><div class="label">Routine reliability</div><div id="reliability" class="value">—</div></div></div>
+  <p id="rangeHint" class="label"></p>
+  <button id="reset">Reset example</button>
+</div>
+<p class="foot">Historical prices and synthetic stamp patterns only. The recommendation illustrates the experimental personal policy selected among personal candidates on 2023 simulations; Phase 4 was the overall development winner. No live fuel prices, no real purchase records, no production changes. This example does not save personal data.</p>
+</main>
+<script type="module">
+const scoreEngine=(()=>{// Experimental in-app refuel stamp card. No account, tracking, cloud sync,
+// external Wallet credentials or production integration. Never infer that a
+// driver's tank is safe to wait from receipt/stamp cadence alone.
+                    
+            
+                   
+                                                    
+                    
+                
+                 
+                                                                          
+                                                                   
+                                                                
+                     
+ 
+                            
+                   
+                     
+                                                                       
+ 
+const DAY=86_400_000
+const ISO=/T.*(?:Z|[+-]\d\d:\d\d)$/
+function epoch(s       )        {
+  const t=Date.parse(s)
+  if (!ISO.test(s)||!Number.isFinite(t)) throw new Error("Use an ISO timestamp with a timezone")
+  return t
+}
+function validNumber(v                  , name       , max       )      {
+  if (v!==undefined&&(!Number.isFinite(v)||v<=0||v>max)) throw new Error("Invalid "+name)
+}
+function recordFill(fills                ,fill     ,now       )        {
+  const t=epoch(fill.at),n=epoch(now)
+  if (!fill.id.trim()||!fill.vehicleId.trim()) throw new Error("Missing fill or vehicle ID")
+  if (t>n) throw new Error("Cannot stamp a future visit")
+  if (fills.some(f=>f.id===fill.id || (f.vehicleId===fill.vehicleId&&epoch(f.at)===t)))
+    throw new Error("Duplicate fuel-up")
+  validNumber(fill.litres,"litres",1000)
+  validNumber(fill.paidCpl,"paid cents/L",1000)
+  validNumber(fill.pumpCpl,"pump cents/L",1000)
+  if (fill.odometerKm!==undefined&&(!Number.isFinite(fill.odometerKm)||fill.odometerKm<0))
+    throw new Error("Invalid odometer")
+  return [...fills,{...fill}].sort((a,b)=>epoch(a.at)-epoch(b.at))
+}
+function deleteFill(fills                ,id       )        {
+  return fills.filter(f=>f.id!==id).map(f=>({...f}))
+}
+function quantile(xs         ,q       )       {
+  const sorted=[...xs].sort((a,b)=>a-b),i=(sorted.length-1)*q,lo=Math.floor(i)
+  return sorted[lo]+(sorted[Math.min(lo+1,sorted.length-1)]-sorted[lo])*(i-lo)
+}
+                       
+                        
+                  
+                        
+                       
+                      
+                                                
+                                                       
+                
+ 
+function estimateCadence(fills                ,vehicleId       ,now       )         {
+  const n=epoch(now)
+  const visits=fills.filter(f=>f.vehicleId===vehicleId&&epoch(f.at)<=n)
+      .sort((a,b)=>epoch(a.at)-epoch(b.at))
+  const last=visits.at(-1)?.at??null
+  const intervals=visits.slice(1).map((f,i)=>(epoch(f.at)-epoch(visits[i].at))/DAY)
+      .filter(x=>Number.isFinite(x)&&x>0).slice(-8)
+  if(intervals.length<4 || !last)return {lastFillAt:last,intervals:intervals.length,medianDays:null,
+      earlyDays:null,lateDays:null,nextRoutineWindow:null,consistency:"not-enough-history",
+      message:"Log at least five visits to estimate your usual refill routine."}
+  const med=quantile(intervals,.5),early=quantile(intervals,.20),late=quantile(intervals,.80)
+  const regular=(late-early)/med<=.6
+  const from=new Date(epoch(last)+early*DAY).toISOString()
+  const to=new Date(epoch(last)+late*DAY).toISOString()
+  return {lastFillAt:last,intervals:intervals.length,medianDays:med,earlyDays:early,lateDays:late,
+      nextRoutineWindow:{from,to},consistency:regular?"regular":"variable",
+      message:regular?"Estimated visit routine, not a measure of fuel remaining.":
+      "Your fill-up intervals vary; check your actual range instead of relying on the routine."}
+}
+function timingHorizon(cadence        ,vehicleId       ,confirmation                  ,now       ) 
+                                                              {
+  const n=epoch(now)
+  const routineDays=cadence.nextRoutineWindow&&cadence.consistency==="regular"
+     ? Math.max(0,Math.floor((epoch(cadence.nextRoutineWindow.from)-n)/DAY)):null
+  // Ordinarily ask for tank/range confirmation on each new buy/wait session.
+  // A prior confirmation is invalid after 24h or after a new fill.
+  if(!confirmation||confirmation.vehicleId!==vehicleId||
+     !Number.isInteger(confirmation.maxSafeWaitDays)||confirmation.maxSafeWaitDays<0||
+     confirmation.maxSafeWaitDays>5)return {horizon:null,reason:"Confirm how long you can safely wait.",routineDays}
+  const t=epoch(confirmation.confirmedAt)
+  if(t>n||n-t>=DAY||(cadence.lastFillAt!==null&&t<epoch(cadence.lastFillAt)))
+    return {horizon:null,reason:"Update your fuel range before deciding to wait.",routineDays}
+  if(confirmation.maxSafeWaitDays===0)return {horizon:0,reason:"You've confirmed you need fuel now.",routineDays}
+  // Visits can only shorten a user-confirmed safe waiting limit. They never
+  // establish a safe limit or instruct waiting beyond actual vehicle range.
+  const horizon=Math.min(5,confirmation.maxSafeWaitDays,routineDays??5)
+  return {horizon,reason:horizon<confirmation.maxSafeWaitDays
+     ?"Your usual refill window is approaching; reassess sooner."
+     :"Use your confirmed safe waiting limit; reassess daily or when driving changes.",routineDays}
+}
+function scorecard(fills                ,vehicleId       ,now       ){
+  const n=epoch(now)
+  const rows=fills.filter(f=>f.vehicleId===vehicleId&&epoch(f.at)<=n)
+  let knownLitres=0,knownSpend=0,litreRecords=0,spendRecords=0
+  for(const f of rows){
+    if(f.litres!==undefined){knownLitres+=f.litres;litreRecords++}
+    if(f.litres!==undefined&&f.paidCpl!==undefined){knownSpend+=f.litres*f.paidCpl/100;spendRecords++}
+  }
+  return {stamps:rows.length,knownLitres:litreRecords?knownLitres:null,litreRecords,
+     knownSpendAud:spendRecords?Math.round(knownSpend*100)/100:null,spendRecords,
+     cadence:estimateCadence(rows,vehicleId,now)}
+}
+// Optional post-session timing score. Compare like-for-like verified observed
+// pump quotes at the same station/fuel, not a discounted receipt or guessed
+// lowest price. The caller must attest full coverage and matching clock; do
+// not use live/intraday receipts with a daily-close oracle unless compatible.
+                                                                                               
+                                                                                                     
+function timingResult(fill     ,b                ,now       ) 
+                                                                             {
+  const start=epoch(b.decisionAt),end=epoch(b.deadlineAt),t=epoch(fill.at)
+  if(epoch(now)<end)return {status:"pending",gapCpl:null}
+  if(!b.fullCoverage||!b.clockMatched||b.stationId!==fill.stationId||b.grade!==fill.grade||
+      end<start||end-start>5*DAY||t<start||t>end||
+      !Number.isFinite(b.minObservedPumpCpl)||!Number.isFinite(b.actualComparablePumpCpl)||
+      b.minObservedPumpCpl<=0||b.actualComparablePumpCpl<=0||
+      b.actualComparablePumpCpl<b.minObservedPumpCpl-.11)
+    return {status:"unavailable",gapCpl:null}
+  const gap=Math.max(0,b.actualComparablePumpCpl-b.minObservedPumpCpl)
+  return {status:gap<=2.001?"near-best":"above-best",gapCpl:Math.round(gap*10)/10}
+}
+
+return {estimateCadence,timingHorizon,timingResult,scorecard,recordFill,deleteFill};})();
+const personalEngine=(()=>{const {estimateCadence,timingHorizon,timingResult,scorecard}=scoreEngine;
+// Phase 7 research-only policy. Canonical client decision contract; no network,
+// no production wiring, no implied vehicle range from the stamp history.
+
+const DAY=86_400_000
+const validTime=(s       )=>/T.*(?:Z|[+-]\d\d:\d\d)$/.test(s)&&Number.isFinite(Date.parse(s))
+function relativeRoutine(c        ,now       )             {
+  if(c.lastFillAt===null||c.earlyDays===null||c.medianDays===null||c.lateDays===null)return null
+  const elapsed=(Date.parse(now)-Date.parse(c.lastFillAt))/DAY
+  return {early:c.earlyDays-elapsed,median:c.medianDays-elapsed,late:c.lateDays-elapsed,regular:c.consistency==="regular"}
+}
+// Matched to simulate.py: only a CURRENT confirmed limit is passed here.
+function policyLimits(policy       ,h       ,c             ){
+  if(!Number.isInteger(h)||h<0||h>5)throw Error("Invalid confirmed deadline")
+  let threshold=1
+  if(policy==="buy_now")return {horizon:0,threshold}
+  if(policy==="uniform_cautious_0")threshold=0
+  if(policy==="uniform_cautious_half")threshold=.5
+  if(!c?.regular)return {horizon:h,threshold}
+  if(policy==="phase6_hard_routine")h=Math.min(h,Math.max(0,Math.floor(c.early)))
+  if((policy==="personal_soft_zero"||policy==="personal_hybrid")&&c.median<=1)threshold=0
+  if(policy==="personal_soft_half"&&c.median<=1)threshold=.5
+  if(policy==="personal_median_buffer"||policy==="personal_hybrid")h=Math.min(h,Math.max(0,Math.floor(c.median)+1))
+  if(policy==="personal_early_buffer")h=Math.min(h,Math.max(0,Math.floor(c.early)+1))
+  return {horizon:h,threshold}
+}
+                           
+                                                                   
+                                                                                       
+                                                         
+                                      
+                                        
+                                                  
+ 
+                                                                                                       
+                            
+                                                                                    
+                                                                                           
+                                                             
+ 
+function recommend(input  
+                                                                                                
+                                                                               
+ )               {
+  const {policy,vehicleId,stationId,grade,now,confirmation,quote,session}=input
+  const empty               ={action:"CHECK RANGE",message:"Confirm how long you can safely wait.",cadence:null,routine:null,
+    confirmedDays:null,horizon:null,threshold:null,nextReviewAt:null,session:null,policy}
+  if(!validTime(now))return {...empty,message:"A current timestamp is required."}
+  let cadence        
+  try{cadence=estimateCadence(input.fills,vehicleId,now)}catch{return {...empty,message:"Check your saved fuel-up dates."}}
+  const routine=relativeRoutine(cadence,now),base={...empty,cadence,routine}
+  let checked
+  try{checked=timingHorizon(cadence,vehicleId,confirmation,now)}catch{return {...base,message:"Confirm your current fuel range."}}
+  if(checked.horizon===null||!confirmation)return {...base,message:checked.reason}
+  const n=Date.parse(now)
+  let confirmedDays=confirmation.maxSafeWaitDays
+  // Even a still-valid confirmation ages: a 1-day confirmation from 23h
+  // ago cannot establish another full day of waiting.
+  confirmedDays=Math.max(0,Math.floor((Date.parse(confirmation.confirmedAt)+confirmedDays*DAY-n)/DAY))
+  let activeSession             =null
+  if(session){
+    if(session.vehicleId!==vehicleId||session.stationId!==stationId||session.grade!==grade||
+       !validTime(session.startedAt)||!validTime(session.deadlineAt)||Date.parse(session.startedAt)>n||
+       Date.parse(session.deadlineAt)<Date.parse(session.startedAt)||
+       Date.parse(session.deadlineAt)-Date.parse(session.startedAt)>5*DAY||
+       (cadence.lastFillAt!==null&&Date.parse(cadence.lastFillAt)>Date.parse(session.startedAt)))
+      return {...base,message:"The previous timing session has ended. Confirm a new session."}
+    activeSession=session
+    confirmedDays=Math.min(confirmedDays,Math.max(0,Math.floor((Date.parse(session.deadlineAt)-n)/DAY)))
+  }
+  if(confirmedDays===0)return {...base,action:"FILL UP",message:"Your confirmed safe waiting deadline is now. Do not wait for a lower price.",confirmedDays,horizon:0,session:activeSession}
+  if(!quote||quote.stationId!==stationId||quote.grade!==grade||!quote.modelSupported||!validTime(quote.observationAt)||
+      Date.parse(quote.observationAt)>n||n-Date.parse(quote.observationAt)>=DAY||!Number.isFinite(quote.pumpCpl)||quote.pumpCpl<=0)
+    return {...base,action:"WATCH",message:"No fresh matching price. Check the actual pump quote; no wait advice.",confirmedDays}
+  const effectivePolicy=(activeSession && n-Date.parse(activeSession.startedAt)>=DAY)||(!quote.consistentlyCheap)?"phase4":policy
+  const {horizon,threshold}=policyLimits(effectivePolicy,confirmedDays,routine)
+  const nextSession        =activeSession?{...activeSession,deadlineAt:new Date(Math.min(Date.parse(activeSession.deadlineAt),n+horizon*DAY)).toISOString()}:
+    {vehicleId,stationId,grade,startedAt:now,deadlineAt:new Date(n+horizon*DAY).toISOString()}
+  const detail={...base,confirmedDays,horizon,threshold,session:nextSession}
+  if(horizon===0)return {...detail,action:"FILL UP",message:"Your routine or chosen timing policy favours filling now."}
+  const guard=effectivePolicy==="phase4"||!quote.consistentlyCheap
+  const v=quote.waitCostCpl[horizon-1],teacher=quote.phase4BuyNow[horizon-1]
+  if(guard?typeof teacher!=="boolean":typeof v!=="number"||!Number.isFinite(v))
+    return {...detail,action:"WATCH",message:"The forecast is unavailable. Check the price and your range; no wait advice."}
+  const wait=guard?!teacher:(v          )<=threshold
+  if(!wait)return {...detail,action:"FILL UP",message:"The estimated cost of waiting outweighs the potential benefit."}
+  return {...detail,action:"WAIT",message:"Consider waiting at most one day, then check your range and current price again. Do not wait if your plans or range change.",
+    nextReviewAt:new Date(n+DAY).toISOString()}
+}
+// Score genuine visits against matured and compatible price observation windows.
+// Never reward quantity or number of stamps. Unknown/missing outcome is unscored.
+function personalScore(fills                ,vehicleId       ,now       ,benchmarks                                         ){
+  const card=scorecard(fills,vehicleId,now)
+  let eligible=0,nearBest=0,pending=0,unavailable=0
+  const seen=new Set        ()
+  for(const f of fills){
+    if(f.vehicleId!==vehicleId||Date.parse(f.at)>Date.parse(now)||seen.has(f.id))continue
+    seen.add(f.id)
+    const b=benchmarks[f.id]
+    if(!b){unavailable++;continue}
+    const outcome=timingResult(f,b,now)
+    if(outcome.status==="pending")pending++
+    else if(outcome.status==="unavailable")unavailable++
+    else{eligible++;if(outcome.status==="near-best")nearBest++}
+  }
+  return {...card,timingScore:eligible?Math.round(100*nearBest/eligible):null,
+    eligible,nearBest,pending,unavailable}
+}
+
+return {recommend,personalScore,policyLimits};})();
+const DATA={"description":"Illustrative historical price snapshots + synthetic visits, not live","cases":[{"label":"Marginal wait","now":"2026-08-20T23:59:00+10:00","stationName":"Liberty Annerley","quote":{"stationId":"61477691","grade":"E10","observationAt":"2026-08-20T23:59:00+10:00","pumpCpl":181.5,"consistentlyCheap":true,"modelSupported":true,"waitCostCpl":[0.574,0.5045,0.2659,0.34189,0.1157],"phase4BuyNow":[true,true,true,true,true]},"patterns":{"Frequent":{"fills":[{"id":"Frequent-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-07-28T23:59:00+10:00","pumpCpl":174.5},{"id":"Frequent-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-01T23:59:00+10:00","pumpCpl":174.5},{"id":"Frequent-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-05T23:59:00+10:00","pumpCpl":187.5},{"id":"Frequent-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-09T23:59:00+10:00","pumpCpl":195.5},{"id":"Frequent-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-13T23:59:00+10:00","pumpCpl":185.5},{"id":"Frequent-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-17T23:59:00+10:00","pumpCpl":181.5}],"benchmarks":{"Frequent-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-26T23:59:00+10:00","deadlineAt":"2026-07-30T23:59:00+10:00","minObservedPumpCpl":174.5,"actualComparablePumpCpl":174.5,"fullCoverage":true,"clockMatched":true},"Frequent-1":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-30T23:59:00+10:00","deadlineAt":"2026-08-03T23:59:00+10:00","minObservedPumpCpl":174.5,"actualComparablePumpCpl":174.5,"fullCoverage":true,"clockMatched":true},"Frequent-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-03T23:59:00+10:00","deadlineAt":"2026-08-07T23:59:00+10:00","minObservedPumpCpl":187.5,"actualComparablePumpCpl":187.5,"fullCoverage":true,"clockMatched":true},"Frequent-3":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-07T23:59:00+10:00","deadlineAt":"2026-08-11T23:59:00+10:00","minObservedPumpCpl":191.5,"actualComparablePumpCpl":195.5,"fullCoverage":true,"clockMatched":true},"Frequent-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-11T23:59:00+10:00","deadlineAt":"2026-08-15T23:59:00+10:00","minObservedPumpCpl":181.5,"actualComparablePumpCpl":185.5,"fullCoverage":true,"clockMatched":true},"Frequent-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-15T23:59:00+10:00","deadlineAt":"2026-08-19T23:59:00+10:00","minObservedPumpCpl":181.5,"actualComparablePumpCpl":181.5,"fullCoverage":true,"clockMatched":true}}},"Weekly":{"fills":[{"id":"Weekly-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-07-10T23:59:00+10:00","pumpCpl":155.5},{"id":"Weekly-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-07-17T23:59:00+10:00","pumpCpl":159.5},{"id":"Weekly-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-07-24T23:59:00+10:00","pumpCpl":171.5},{"id":"Weekly-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-07-31T23:59:00+10:00","pumpCpl":174.5},{"id":"Weekly-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-07T23:59:00+10:00","pumpCpl":195.5},{"id":"Weekly-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-14T23:59:00+10:00","pumpCpl":181.5}],"benchmarks":{"Weekly-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-08T23:59:00+10:00","deadlineAt":"2026-07-12T23:59:00+10:00","minObservedPumpCpl":155.5,"actualComparablePumpCpl":155.5,"fullCoverage":true,"clockMatched":true},"Weekly-1":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-15T23:59:00+10:00","deadlineAt":"2026-07-19T23:59:00+10:00","minObservedPumpCpl":159.5,"actualComparablePumpCpl":159.5,"fullCoverage":true,"clockMatched":true},"Weekly-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-22T23:59:00+10:00","deadlineAt":"2026-07-26T23:59:00+10:00","minObservedPumpCpl":163.5,"actualComparablePumpCpl":171.5,"fullCoverage":true,"clockMatched":true},"Weekly-3":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-29T23:59:00+10:00","deadlineAt":"2026-08-02T23:59:00+10:00","minObservedPumpCpl":174.5,"actualComparablePumpCpl":174.5,"fullCoverage":true,"clockMatched":true},"Weekly-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-05T23:59:00+10:00","deadlineAt":"2026-08-09T23:59:00+10:00","minObservedPumpCpl":187.5,"actualComparablePumpCpl":195.5,"fullCoverage":true,"clockMatched":true},"Weekly-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-12T23:59:00+10:00","deadlineAt":"2026-08-16T23:59:00+10:00","minObservedPumpCpl":181.5,"actualComparablePumpCpl":181.5,"fullCoverage":true,"clockMatched":true}}},"Fortnightly":{"fills":[{"id":"Fortnightly-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-29T23:59:00+10:00","pumpCpl":163.5},{"id":"Fortnightly-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-06-12T23:59:00+10:00","pumpCpl":155.5},{"id":"Fortnightly-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-06-26T23:59:00+10:00","pumpCpl":145.5},{"id":"Fortnightly-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-07-10T23:59:00+10:00","pumpCpl":155.5},{"id":"Fortnightly-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-07-24T23:59:00+10:00","pumpCpl":171.5},{"id":"Fortnightly-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-07T23:59:00+10:00","pumpCpl":195.5}],"benchmarks":{"Fortnightly-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-27T23:59:00+10:00","deadlineAt":"2026-05-31T23:59:00+10:00","minObservedPumpCpl":163.5,"actualComparablePumpCpl":163.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-1":{"stationId":"61477691","grade":"E10","decisionAt":"2026-06-10T23:59:00+10:00","deadlineAt":"2026-06-14T23:59:00+10:00","minObservedPumpCpl":155.5,"actualComparablePumpCpl":155.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-06-24T23:59:00+10:00","deadlineAt":"2026-06-28T23:59:00+10:00","minObservedPumpCpl":145.5,"actualComparablePumpCpl":145.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-3":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-08T23:59:00+10:00","deadlineAt":"2026-07-12T23:59:00+10:00","minObservedPumpCpl":155.5,"actualComparablePumpCpl":155.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-07-22T23:59:00+10:00","deadlineAt":"2026-07-26T23:59:00+10:00","minObservedPumpCpl":163.5,"actualComparablePumpCpl":171.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-05T23:59:00+10:00","deadlineAt":"2026-08-09T23:59:00+10:00","minObservedPumpCpl":187.5,"actualComparablePumpCpl":195.5,"fullCoverage":true,"clockMatched":true}}}}},{"label":"Falling quote","now":"2026-11-22T23:59:00+10:00","stationName":"Liberty Annerley","quote":{"stationId":"61477691","grade":"E10","observationAt":"2026-11-22T23:59:00+10:00","pumpCpl":189.5,"consistentlyCheap":true,"modelSupported":true,"waitCostCpl":[-2.02128,-0.99633,-1.6087,-2.03755,-2.24034],"phase4BuyNow":[false,false,false,false,false]},"patterns":{"Frequent":{"fills":[{"id":"Frequent-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-10-30T23:59:00+10:00","pumpCpl":215.5},{"id":"Frequent-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-03T23:59:00+10:00"},{"id":"Frequent-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-07T23:59:00+10:00","pumpCpl":213.5},{"id":"Frequent-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-11T23:59:00+10:00","pumpCpl":203.5},{"id":"Frequent-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-15T23:59:00+10:00","pumpCpl":195.5},{"id":"Frequent-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-19T23:59:00+10:00","pumpCpl":193.5}],"benchmarks":{"Frequent-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-10-28T23:59:00+10:00","deadlineAt":"2026-11-01T23:59:00+10:00","minObservedPumpCpl":215.5,"actualComparablePumpCpl":215.5,"fullCoverage":true,"clockMatched":true},"Frequent-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-11-05T23:59:00+10:00","deadlineAt":"2026-11-09T23:59:00+10:00","minObservedPumpCpl":209.5,"actualComparablePumpCpl":213.5,"fullCoverage":true,"clockMatched":true},"Frequent-3":{"stationId":"61477691","grade":"E10","decisionAt":"2026-11-09T23:59:00+10:00","deadlineAt":"2026-11-13T23:59:00+10:00","minObservedPumpCpl":195.5,"actualComparablePumpCpl":203.5,"fullCoverage":true,"clockMatched":true},"Frequent-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-11-13T23:59:00+10:00","deadlineAt":"2026-11-17T23:59:00+10:00","minObservedPumpCpl":193.5,"actualComparablePumpCpl":195.5,"fullCoverage":true,"clockMatched":true},"Frequent-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-11-17T23:59:00+10:00","deadlineAt":"2026-11-21T23:59:00+10:00","minObservedPumpCpl":189.5,"actualComparablePumpCpl":193.5,"fullCoverage":true,"clockMatched":true}}},"Weekly":{"fills":[{"id":"Weekly-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-10-12T23:59:00+10:00","pumpCpl":229.5},{"id":"Weekly-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-10-19T23:59:00+10:00","pumpCpl":225.5},{"id":"Weekly-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-10-26T23:59:00+10:00","pumpCpl":219.5},{"id":"Weekly-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-02T23:59:00+10:00"},{"id":"Weekly-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-09T23:59:00+10:00","pumpCpl":209.5},{"id":"Weekly-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-16T23:59:00+10:00","pumpCpl":195.5}],"benchmarks":{"Weekly-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-10-10T23:59:00+10:00","deadlineAt":"2026-10-14T23:59:00+10:00","minObservedPumpCpl":227.5,"actualComparablePumpCpl":229.5,"fullCoverage":true,"clockMatched":true},"Weekly-1":{"stationId":"61477691","grade":"E10","decisionAt":"2026-10-17T23:59:00+10:00","deadlineAt":"2026-10-21T23:59:00+10:00","minObservedPumpCpl":223.5,"actualComparablePumpCpl":225.5,"fullCoverage":true,"clockMatched":true},"Weekly-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-10-24T23:59:00+10:00","deadlineAt":"2026-10-28T23:59:00+10:00","minObservedPumpCpl":215.5,"actualComparablePumpCpl":219.5,"fullCoverage":true,"clockMatched":true},"Weekly-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-11-07T23:59:00+10:00","deadlineAt":"2026-11-11T23:59:00+10:00","minObservedPumpCpl":203.5,"actualComparablePumpCpl":209.5,"fullCoverage":true,"clockMatched":true},"Weekly-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-11-14T23:59:00+10:00","deadlineAt":"2026-11-18T23:59:00+10:00","minObservedPumpCpl":193.5,"actualComparablePumpCpl":195.5,"fullCoverage":true,"clockMatched":true}}},"Fortnightly":{"fills":[{"id":"Fortnightly-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-08-31T23:59:00+10:00","pumpCpl":187.5},{"id":"Fortnightly-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-09-14T23:59:00+10:00"},{"id":"Fortnightly-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-09-28T23:59:00+10:00","pumpCpl":223.5},{"id":"Fortnightly-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-10-12T23:59:00+10:00","pumpCpl":229.5},{"id":"Fortnightly-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-10-26T23:59:00+10:00","pumpCpl":219.5},{"id":"Fortnightly-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-11-09T23:59:00+10:00","pumpCpl":209.5}],"benchmarks":{"Fortnightly-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-08-29T23:59:00+10:00","deadlineAt":"2026-09-02T23:59:00+10:00","minObservedPumpCpl":185.5,"actualComparablePumpCpl":187.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-09-26T23:59:00+10:00","deadlineAt":"2026-09-30T23:59:00+10:00","minObservedPumpCpl":219.5,"actualComparablePumpCpl":223.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-3":{"stationId":"61477691","grade":"E10","decisionAt":"2026-10-10T23:59:00+10:00","deadlineAt":"2026-10-14T23:59:00+10:00","minObservedPumpCpl":227.5,"actualComparablePumpCpl":229.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-10-24T23:59:00+10:00","deadlineAt":"2026-10-28T23:59:00+10:00","minObservedPumpCpl":215.5,"actualComparablePumpCpl":219.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-11-07T23:59:00+10:00","deadlineAt":"2026-11-11T23:59:00+10:00","minObservedPumpCpl":203.5,"actualComparablePumpCpl":209.5,"fullCoverage":true,"clockMatched":true}}}}},{"label":"Hike-risk example","now":"2026-05-18T23:59:00+10:00","stationName":"Liberty Annerley","quote":{"stationId":"61477691","grade":"E10","observationAt":"2026-05-18T23:59:00+10:00","pumpCpl":165.5,"consistentlyCheap":true,"modelSupported":true,"waitCostCpl":[2.98514,2.89654,2.48621,2.29824,2.19795],"phase4BuyNow":[true,true,true,true,true]},"patterns":{"Frequent":{"fills":[{"id":"Frequent-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-25T23:59:00+10:00","pumpCpl":169.5},{"id":"Frequent-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-29T23:59:00+10:00","pumpCpl":168.5},{"id":"Frequent-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-03T23:59:00+10:00","pumpCpl":165.89999389648438},{"id":"Frequent-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-07T23:59:00+10:00","pumpCpl":163.89999389648438},{"id":"Frequent-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-11T23:59:00+10:00","pumpCpl":163.89999389648438},{"id":"Frequent-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-15T23:59:00+10:00","pumpCpl":163.89999389648438}],"benchmarks":{"Frequent-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-04-23T23:59:00+10:00","deadlineAt":"2026-04-27T23:59:00+10:00","minObservedPumpCpl":169.5,"actualComparablePumpCpl":169.5,"fullCoverage":true,"clockMatched":true},"Frequent-1":{"stationId":"61477691","grade":"E10","decisionAt":"2026-04-27T23:59:00+10:00","deadlineAt":"2026-05-01T23:59:00+10:00","minObservedPumpCpl":165.89999389648438,"actualComparablePumpCpl":168.5,"fullCoverage":true,"clockMatched":true},"Frequent-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-01T23:59:00+10:00","deadlineAt":"2026-05-05T23:59:00+10:00","minObservedPumpCpl":163.89999389648438,"actualComparablePumpCpl":165.89999389648438,"fullCoverage":true,"clockMatched":true},"Frequent-3":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-05T23:59:00+10:00","deadlineAt":"2026-05-09T23:59:00+10:00","minObservedPumpCpl":163.89999389648438,"actualComparablePumpCpl":163.89999389648438,"fullCoverage":true,"clockMatched":true},"Frequent-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-09T23:59:00+10:00","deadlineAt":"2026-05-13T23:59:00+10:00","minObservedPumpCpl":163.89999389648438,"actualComparablePumpCpl":163.89999389648438,"fullCoverage":true,"clockMatched":true},"Frequent-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-13T23:59:00+10:00","deadlineAt":"2026-05-17T23:59:00+10:00","minObservedPumpCpl":163.89999389648438,"actualComparablePumpCpl":163.89999389648438,"fullCoverage":true,"clockMatched":true}}},"Weekly":{"fills":[{"id":"Weekly-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-07T23:59:00+10:00"},{"id":"Weekly-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-14T23:59:00+10:00","pumpCpl":208.5},{"id":"Weekly-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-21T23:59:00+10:00","pumpCpl":185.89999389648438},{"id":"Weekly-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-28T23:59:00+10:00","pumpCpl":169.5},{"id":"Weekly-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-05T23:59:00+10:00","pumpCpl":163.89999389648438},{"id":"Weekly-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-12T23:59:00+10:00","pumpCpl":163.89999389648438}],"benchmarks":{"Weekly-1":{"stationId":"61477691","grade":"E10","decisionAt":"2026-04-12T23:59:00+10:00","deadlineAt":"2026-04-16T23:59:00+10:00","minObservedPumpCpl":201.5,"actualComparablePumpCpl":208.5,"fullCoverage":true,"clockMatched":true},"Weekly-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-04-19T23:59:00+10:00","deadlineAt":"2026-04-23T23:59:00+10:00","minObservedPumpCpl":169.5,"actualComparablePumpCpl":185.89999389648438,"fullCoverage":true,"clockMatched":true},"Weekly-3":{"stationId":"61477691","grade":"E10","decisionAt":"2026-04-26T23:59:00+10:00","deadlineAt":"2026-04-30T23:59:00+10:00","minObservedPumpCpl":168.5,"actualComparablePumpCpl":169.5,"fullCoverage":true,"clockMatched":true},"Weekly-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-03T23:59:00+10:00","deadlineAt":"2026-05-07T23:59:00+10:00","minObservedPumpCpl":163.89999389648438,"actualComparablePumpCpl":163.89999389648438,"fullCoverage":true,"clockMatched":true},"Weekly-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-10T23:59:00+10:00","deadlineAt":"2026-05-14T23:59:00+10:00","minObservedPumpCpl":163.89999389648438,"actualComparablePumpCpl":163.89999389648438,"fullCoverage":true,"clockMatched":true}}},"Fortnightly":{"fills":[{"id":"Fortnightly-0","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-02-24T23:59:00+10:00","pumpCpl":145.5},{"id":"Fortnightly-1","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-03-10T23:59:00+10:00","pumpCpl":205.5},{"id":"Fortnightly-2","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-03-24T23:59:00+10:00","pumpCpl":233.5},{"id":"Fortnightly-3","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-07T23:59:00+10:00"},{"id":"Fortnightly-4","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-04-21T23:59:00+10:00","pumpCpl":185.89999389648438},{"id":"Fortnightly-5","vehicleId":"demo","stationId":"61477691","grade":"E10","at":"2026-05-05T23:59:00+10:00","pumpCpl":163.89999389648438}],"benchmarks":{"Fortnightly-0":{"stationId":"61477691","grade":"E10","decisionAt":"2026-02-22T23:59:00+10:00","deadlineAt":"2026-02-26T23:59:00+10:00","minObservedPumpCpl":145.5,"actualComparablePumpCpl":145.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-1":{"stationId":"61477691","grade":"E10","decisionAt":"2026-03-08T23:59:00+10:00","deadlineAt":"2026-03-12T23:59:00+10:00","minObservedPumpCpl":201.5,"actualComparablePumpCpl":205.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-2":{"stationId":"61477691","grade":"E10","decisionAt":"2026-03-22T23:59:00+10:00","deadlineAt":"2026-03-26T23:59:00+10:00","minObservedPumpCpl":233.5,"actualComparablePumpCpl":233.5,"fullCoverage":true,"clockMatched":true},"Fortnightly-4":{"stationId":"61477691","grade":"E10","decisionAt":"2026-04-19T23:59:00+10:00","deadlineAt":"2026-04-23T23:59:00+10:00","minObservedPumpCpl":169.5,"actualComparablePumpCpl":185.89999389648438,"fullCoverage":true,"clockMatched":true},"Fortnightly-5":{"stationId":"61477691","grade":"E10","decisionAt":"2026-05-03T23:59:00+10:00","deadlineAt":"2026-05-07T23:59:00+10:00","minObservedPumpCpl":163.89999389648438,"actualComparablePumpCpl":163.89999389648438,"fullCoverage":true,"clockMatched":true}}}}}]};
+const $=id=>document.getElementById(id);let ci=0,profile="Weekly",fills=[],benchmarks={},confirmation=null;
+function current(){return DATA.cases[ci]}
+function reset(){
+ const c=current(),pattern=c.patterns[profile];
+ fills=pattern?pattern.fills.map(f=>({...f})):[];benchmarks=pattern?{...pattern.benchmarks}:{};
+ confirmation=null;$("safe").value="";$("notice").textContent="";render();
+}
+function render(){
+ const c=current(),card=personalEngine.personalScore(fills,"demo",c.now,benchmarks);
+ const input={fills,vehicleId:"demo",stationId:c.quote.stationId,grade:"E10",now:c.now,confirmation,quote:c.quote};
+ const personal=personalEngine.recommend({...input,policy:"personal_soft_zero"}),baseline=personalEngine.recommend({...input,policy:"phase6"});
+ $("price").textContent=c.quote.pumpCpl.toFixed(1);$("date").textContent=c.now.slice(0,10)+" • AEST daily close";
+ $("hero").dataset.action=personal.action;$("action").textContent=personal.action;$("reason").textContent=personal.message;
+ $("baseline").textContent=baseline.action;
+ $("routine").textContent=personal.routine===null?"Learning":personal.routine.regular?(personal.routine.median<=0?"Due around now":Math.ceil(personal.routine.median)+" day(s)"):"Variable";
+ $("count").textContent=card.stamps;$("score").textContent=card.timingScore===null?"—":card.timingScore+"%";
+ $("scoreDetail").textContent=card.eligible+" matched mature simulated outcome(s); "+card.unavailable+" unscored";
+ const stamps=[];for(let i=0;i<Math.max(6,Math.ceil(card.stamps/6)*6);i++){const b=document.createElement("div");b.className="stamp"+(i>=card.stamps?" empty":"");b.textContent=i<card.stamps?"✓":"·";stamps.push(b)}$("stamps").replaceChildren(...stamps);
+ $("interval").textContent=card.cadence.medianDays===null?"—":card.cadence.medianDays.toFixed(1)+" days";
+ $("reliability").textContent=card.cadence.consistency==="regular"?"Regular":card.cadence.consistency==="variable"?"Variable":"Learning";
+ $("rangeHint").textContent=card.cadence.message;
+ $("remove").disabled=!fills.length;
+}
+for(let i=0;i<DATA.cases.length;i++){const o=document.createElement("option");o.value=String(i);o.textContent=DATA.cases[i].label;$("case").append(o)}
+$("case").value="0";$("profile").value=profile;
+$("case").onchange=()=>{ci=Number($("case").value);reset()};$("profile").onchange=()=>{profile=$("profile").value;reset()};
+$("confirm").onclick=()=>{
+ const chosen=$("safe").value;
+ if(chosen===""){confirmation=null;$("notice").textContent="Select a safe waiting deadline.";render();return}
+ confirmation={vehicleId:"demo",confirmedAt:current().now,maxSafeWaitDays:Number(chosen)};$("notice").textContent="";render();
+};
+$("add").onclick=()=>{
+ const c=current();try{fills=scoreEngine.recordFill(fills,{id:"new-"+c.now,vehicleId:"demo",at:c.now,stationId:c.quote.stationId,grade:"E10"},c.now);
+ confirmation=null;$("safe").value="";$("notice").textContent="Stamp added. Range must be confirmed again."}catch(e){$("notice").textContent=e.message}render();
+};
+$("remove").onclick=()=>{if(!fills.length)return;fills=scoreEngine.deleteFill(fills,fills.at(-1).id);confirmation=null;$("safe").value="";$("notice").textContent="Stamp removed. Range must be confirmed again.";render()};
+$("reset").onclick=reset;reset();
+</script></html>
