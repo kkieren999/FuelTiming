@@ -1,0 +1,66 @@
+// Descriptive gauge only. This is a range over observed station closes,
+// not a forecast of a future cycle trough or a model confidence score.
+import type { Board } from "./board";
+import { frozenForecast } from "./dashboard-personal";
+import { isModelGrade } from "./fuels";
+
+export const DIAL_DAYS = 60;
+const price = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+export type PriceRange = {
+  low: number;
+  high: number;
+  gap: number;
+  position: number | null;
+  label: "Near bottom" | "Mid-cycle" | "Near peak" | "Near recent low" | "Mid-range" | "Near recent high" | "Stable price";
+  days: number;
+  observed: number;
+  cyclical: boolean;
+};
+
+export function recentPriceRange(board: Board): PriceRange | null {
+  const h = board.history, p = board.selected?.tenths;
+  if (board.source !== "demo" || !h || !price(p) || !Number.isInteger(h.day) ||
+      h.day < 0 || h.station.length !== h.market.length || h.station.length > h.day + 1 ||
+      h.station.at(-1) !== p || (board.timing && board.timing.day !== h.day)) return null;
+  const window = h.station.slice(-DIAL_DAYS);
+  if (window.some(n => n !== null && !price(n))) return null;
+  const closes = window.filter(price);
+  // A thin range would misleadingly imply a known trough; require at least
+  // 30 days of history and 80% reported closes. Stockouts are not zero prices.
+  if (window.length < 30 || closes.length < Math.ceil(window.length * .8)) return null;
+  const low = Math.min(...closes), high = Math.max(...closes);
+  const position = high === low ? null : (p - low) / (high - low);
+  const cyclical = isModelGrade(board.grade) && !!board.timing;
+  const label = position === null ? "Stable price" :
+    position <= .2 ? (cyclical ? "Near bottom" : "Near recent low") :
+    position >= .8 ? (cyclical ? "Near peak" : "Near recent high") :
+    (cyclical ? "Mid-cycle" : "Mid-range");
+  return { low, high, gap: p - low, position, label, days: window.length, observed: closes.length, cyclical };
+}
+
+export type PriceRadar = {
+  horizon: number;
+  rise: number;
+  saving: number;
+  consistentlyCheap: boolean;
+};
+
+export function priceRadar(board: Board, now: number, decisionHorizon: number | null): PriceRadar | null {
+  const forecast = board.phase6;
+  // Exactly the same identity/freshness checks as the decision policy.
+  if (!forecast || !frozenForecast(board, now)) return null;
+  // Without a confirmed positive horizon (including a fill-now deadline),
+  // the next 24 hours is informational, not a recommendation to delay.
+  const horizon = decisionHorizon === null || decisionHorizon === 0 ? 1 : decisionHorizon;
+  if (!Number.isInteger(horizon) || horizon < 1 || horizon > 5) return null;
+  const valid = (p: readonly number[]) => Array.isArray(p) && p.length === 5 &&
+    p.every((v, i) => Number.isFinite(v) && v >= 0 && v <= 1 && (i === 0 || v >= p[i - 1]));
+  if (!valid(forecast.riseProbability) || !valid(forecast.savingProbability)) return null;
+  return { horizon, rise: forecast.riseProbability[horizon - 1], saving: forecast.savingProbability[horizon - 1], consistentlyCheap: forecast.consistentlyCheap };
+}
+
+export function probabilityLabel(p: number): string {
+  if (p > 0 && p < .01) return "<1%";
+  if (p > .99 && p < 1) return ">99%";
+  return Math.round(p * 100) + "%";
+}

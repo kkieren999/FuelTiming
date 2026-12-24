@@ -26,16 +26,18 @@ import {
   type Preferences,
 } from "../lib/demo-preferences";
 import { money } from "../lib/replay";
-import { fuelName, fuelShort, isFuel, type Fuel } from "../lib/fuels";
+import { fuelName, isFuel, type Fuel } from "../lib/fuels";
 import { FuelPicker } from "./fuel-picker";
 import { PushAlerts } from "./push-alerts";
 import { TimingPanel } from "./timing";
 import { usePrices } from "./use-prices";
 import { Brand, Stations, type StationCamera } from "./stations";
 import { Cycle } from "./cycle";
+import { CycleDial, Phase6Outlook } from "./cycle-dial";
 import { DemoSettings, DemoWallet } from "./demo-settings";
 import { FuelCard, RangeControl, usePersonalFuel, type PersonalFuel } from "./personal-fuel";
 import "./mobile-demo.css";
+import "./cycle-dial.css";
 
 const tabs = [
   ["dashboard", "Dashboard", LayoutDashboard],
@@ -126,22 +128,19 @@ function Dashboard({
   const rec = personal.result;
   const action = personalEnabled
     ? rec.action === "FILL UP" ? "Fill up" : rec.action === "WAIT" ? "Wait" : rec.action === "WATCH" ? "Watch" : "Monitor"
-    : signal?.action;
-  const title = rec.action === "FILL UP" ? "Fill up" : rec.action === "WAIT" ? "Worth waiting" : rec.action === "WATCH" ? "Watch prices" : "Check your range";
-  const caption = rec.action === "CHECK RANGE"
-    ? "Tell us how long you can safely wait for a more personalised timing recommendation."
-    : rec.message;
+    : "Monitor";
+  const missing = site.reportedAt === null;
+  const title = personalEnabled
+    ? rec.action === "FILL UP" ? "Fill up" : rec.action === "WAIT" ? "Worth waiting" : rec.action === "WATCH" ? "Watch prices" : "Check your range"
+    : missing ? "No report here" : site.tenths == null ? "Out of stock" : "Price tracking";
+  const caption = personalEnabled
+    ? rec.action === "WAIT" ? "The model favours waiting one day. Check your price and fuel range again before filling." : rec.message
+    : missing ? "This station has no recorded price for " + fuelName[board.grade] + "."
+      : site.tenths == null ? "This fuel is temporarily unavailable in the simulation."
+      : "Timing forecasts currently cover Brisbane E10 and U91. The dial shows the observed price range only.";
   const deal = fillQuote(site, prefs, date);
   const other = deal && alternative(board.sites ?? [], site.id, prefs, date, deal.total);
   const median = board.history?.market.at(-1);
-  const gap = site.tenths != null && median != null ? site.tenths - median : null;
-  const comparison =
-    gap == null
-      ? "No comparison"
-      : gap === 0
-        ? "At the QLD median"
-        : amount(Math.abs(gap)) + "/L " + (gap < 0 ? "below" : "above") + " median";
-  const missing = site.reportedAt === null;
   return (
     <>
       <div className="ft-heading">
@@ -152,85 +151,36 @@ function Dashboard({
         </button>
         {gradePicker}
       </div>
-      <section className="ft-card ft-verdict" aria-label="Fuel timing" data-action={action}>
-        <div className="ft-wash">
-          <div className="ft-kicker">
-            <TrendingUp size={17} />{" "}
-            {personalEnabled ? "Personal timing · test mode" : "Queensland · " + fuelName[board.grade]}
-          </div>
-          <h1>
-            {personalEnabled
-              ? title
-              : missing
-                ? "No report here"
-                : site.tenths == null
-                  ? "Out of stock"
-                  : comparison}
-          </h1>
-          <p>
-            {personalEnabled
-              ? caption
-              : missing
-                ? "This station has no recorded price for " + fuelName[board.grade] + "."
-                : site.tenths == null
-                  ? "This fuel is temporarily unavailable in the simulation."
-                  : board.timing
-                    ? "Based on simulated pump prices. There’s no forecast for this station today."
-                    : "Based on simulated pump prices. Forecasts cover Brisbane E10 and U91 only."}
-          </p>
-          {site.tenths == null && (
-            <button className="ft-action ft-find-fuel" onClick={() => go("stations")}>
-              Find {fuelName[board.grade]} stations
+      <CycleDial board={board} />
+      <section className="ft-card ft-verdict ft-dial-verdict" aria-label="Fuel timing" data-action={action}>
+        <div aria-live="polite">
+          <h1 className="ft-dial-verdict-title">{title}</h1>
+          <p className="ft-dial-verdict-text">{caption}</p>
+        </div>
+        {personalEnabled && <RangeControl personal={personal}/>}
+        {personalEnabled && personal.sample && <p className="ft-range-note">Sample routine · Your own visits are unchanged.</p>}
+        {site.tenths == null && (
+          <button className="ft-action ft-find-fuel" onClick={() => go("stations")}>
+            Find {fuelName[board.grade]} stations
+          </button>
+        )}
+      </section>
+      <Phase6Outlook board={board} now={personal.clock} horizon={rec.horizon} />
+      <p className="ft-dial-test-note">{personalEnabled && !personal.quote ? "Frozen forecast unavailable · " : ""}Simulated prices · Not live advice.</p>
+      <FuelCard personal={personal} board={board} grade={prefs.grade}/>
+      {deal && (
+        <section className="ft-card ft-dial-fill" aria-label="Fill estimate">
+          <button className="ft-fill-estimate" onClick={() => go("settings")}>
+            <span><b>{prefs.litres} L fill estimate</b><small>Change fill size in Settings</small></span>
+            <strong>{money(deal.total)}</strong>
+          </button>
+          {deal.offer && (
+            <button className="ft-deal" onClick={() => go("wallet")}>
+              <Check size={16} /> {deal.offer} included · {deal.price.toFixed(1)}¢/L
             </button>
           )}
-          {personalEnabled && <RangeControl personal={personal}/>}
-          {personalEnabled && personal.sample && <p className="ft-range-note">Sample routine selected — your own visits are unchanged.</p>}
-          {personal.quote && board.phase6 && (
-            <details key={"phase6-"+site.id+board.grade}>
-              <summary>Phase 6 prediction <ChevronDown size={15}/></summary>
-              <p>Risk of a 10¢/L rise: <b>{Math.round(board.phase6.riseProbability[0]*100)}%</b> in 24h · <b>{Math.round(board.phase6.riseProbability[4]*100)}%</b> within 5 days.</p>
-              <p>Chance of saving at least 3¢/L within 5 days: <b>{Math.round(board.phase6.savingProbability[4]*100)}%</b>.</p>
-              <p>{board.phase6.consistentlyCheap ? "Consistently cheap vs nearby stations; short-horizon policy." : "Regional Phase 4 purchase rule; station is outside the consistently-cheap cohort."} Model estimates on simulated data, not real-world probabilities.</p>
-            </details>
-          )}
-          {signal && (
-            <details key={site.id + board.grade}>
-              <summary>
-                Original 7-day alert: {signal.action} <ChevronDown size={15} />
-              </summary>
-              <p>{signal.reason}</p>
-            </details>
-          )}
-        </div>
-        <div className="ft-cost">
-          <div>
-            Simulated {fuelShort[board.grade]} price
-            <strong>
-              {site.tenths === null ? "—" : amount(site.tenths)}
-              <small>/L</small>
-            </strong>
-          </div>
-          <button onClick={() => go("settings")}>
-            <span>
-              {prefs.litres} L fill <ChevronRight size={14} />
-            </span>
-            <strong>{deal ? money(deal.total) : "—"}</strong>
-          </button>
-        </div>
-        {deal?.offer && (
-          <button className="ft-deal" onClick={() => go("wallet")}>
-            <Check size={16} />
-            {deal.offer} included · {deal.price.toFixed(1)}¢/L
-          </button>
-        )}
-        {deal && (
-          <p className="ft-impact">
-            A 10¢/L pump rise adds <b>{money(prefs.litres / 10)}</b> before discounts.
-          </p>
-        )}
-        {personalEnabled && <p className="ft-person-note">{personal.quote ? "Frozen Phase 6 model · simulated prices. Not live advice." : "Frozen forecast unavailable · simulated prices. No live advice."}</p>}
-      </section>
-      <FuelCard personal={personal} board={board} grade={prefs.grade}/>
+        </section>
+      )}
       {other && (
         <button className="ft-card ft-line-item" onClick={() => go("stations", other.site.id)}>
           <WalletCards size={20} />
@@ -253,6 +203,12 @@ function Dashboard({
         <ChevronRight size={18} />
       </button>
       <div className="ft-card ft-links">
+        {signal && (
+          <details className="ft-dial-details ft-dial-legacy" key={site.id + board.grade}>
+            <summary>Original 7-day alert: {signal.action} <ChevronDown size={15} /></summary>
+            <p>{signal.reason}</p>
+          </details>
+        )}
         {board.timing && <TimingPanel logOnly board={board} choose={(id) => go("stations", id)} />}
         <a className="ft-linkrow" href="/replay">
           <History size={18} />

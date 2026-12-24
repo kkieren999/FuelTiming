@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, Check, ChevronDown, ChevronRight, Fuel as FuelIcon, Plus, Trash2, WalletCards, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Fuel as FuelIcon, Plus, Trash2, WalletCards, X } from "lucide-react";
 import type { Board } from "../lib/board";
 import { FUEL_CARD_KEY, VEHICLE, SAMPLE_VEHICLE, brisbaneDate, exampleCard, loadFuelCard, frozenForecast, visitTimestamp } from "../lib/dashboard-personal";
 import { deleteFill, recordFill, type Confirmation, type Fill, type TimingBenchmark } from "../lib/fuel-card";
@@ -94,11 +94,14 @@ export function RangeControl({personal}:{personal:PersonalFuel}) {
   const [days,setDays]=useState("");
   const result=personal.result;
   const label=result.action==="CHECK RANGE"?"Set waiting limit":personal.activeConfirmation?"Update waiting limit":"Confirm waiting limit";
+  const chosen=personal.activeConfirmation?.maxSafeWaitDays;
+  const value=result.action==="CHECK RANGE"?(chosen===undefined?"Set limit":"Reconfirm"):chosen===0?"Today":chosen===undefined?"Set limit":dayCount(chosen);
   return <>
-    <button className="ft-range-button" onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
-      <CalendarDays size={17}/><span>{label}</span><ChevronRight size={16}/>
+    <button className="ft-dial-range" aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
+      <span>My safe waiting limit</span><span>{value}<ChevronDown size={16}/></span>
     </button>
-    {personal.activeConfirmation&&<small className="ft-range-note">Confirmed: {personal.activeConfirmation.maxSafeWaitDays===0?"need fuel now":dayCount(personal.activeConfirmation.maxSafeWaitDays)+" maximum"} · Recheck your range daily</small>}
+    {chosen!==undefined && result.action!=="CHECK RANGE" && result.confirmedDays!==null && result.confirmedDays<chosen &&
+      <small className="ft-range-note">{result.confirmedDays===0?"No full-day wait remains.":dayCount(result.confirmedDays)+" of safe waiting time remain."}</small>}
     <dialog ref={dialog} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
       <div className="ft-person-inner">
         <div className="ft-person-head"><h2>How long can you safely wait?</h2><button type="button" aria-label="Close" onClick={()=>dialog.current?.close()}><X size={21}/></button></div>

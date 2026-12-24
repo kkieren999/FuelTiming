@@ -27,3 +27,24 @@ node hosted/verify.mjs
 ```
 
 The test suite includes the previous Phase 6/7 scorecard and policy parity fixtures, demo adapter checks, and existing prices/maps/alerts tests. Real-world validation needs the live feed, correctly implemented as-of features, and opt-in actual visits; this integration does not replace the research freezes or alter them.
+
+## Cycle Dial dashboard
+
+The phone dashboard's main card now shows the selected station/grade's current
+simulated **undiscounted pump price** within its observed trailing 60-day
+price range. It uses only daily closes through the current quote, ignores
+stock-outs, requires at least 30 calendar days and 80% valid closes, and
+abstains for mismatched or thin history. When the range is flat, there is no
+needle. The bottom/top 20% of the observed price span is labelled near
+bottom/peak (or near recent low/high when the cycle model is out of scope).
+This is a descriptive gauge, never a forecast of the absolute bottom.
+
+The separate verdict uses the same frozen Phase 6/7 policy, explicit safe
+waiting confirmation and Phase 4 fallback as before. A compact range button
+opens the existing confirmation dialog. The price outlook shows the actual
+matched frozen probabilities of a rise >=10¢/L and saving >=3¢/L over the
+effective decision horizon (1–5 days); before a positive waiting limit is
+confirmed, the next 24 hours is informational only. It abstains on missing,
+stale or mismatched forecasts. No weights, thresholds, push alerts, station
+selection, discounts or scorecard data are changed. The original 7-day alert,
+fill estimate, offers and Fuel Card are retained below the main decision.

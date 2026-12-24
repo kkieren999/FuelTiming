@@ -1,0 +1,214 @@
+/* Mobile Cycle Dial dashboard — the gauge and decision are independent cards. */
+.ft-dial-card {
+  padding: 16px 17px 15px;
+  margin-bottom: 11px;
+  border-radius: 20px;
+}
+.ft-dial-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ft-dial-head h2, .ft-outlook-head h2 {
+  color: var(--ft-ink);
+  font: 740 16px/1.25 var(--display);
+  letter-spacing: -.3px;
+}
+.ft-dial-head p {
+  color: var(--ft-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.ft-dial-price {
+  color: var(--ft-ink);
+  font: 780 clamp(25px, 7vw, 32px)/1.12 var(--display);
+  letter-spacing: -1.1px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ft-dial-price > span { font-size: .8em; }
+.ft-dial-price small {
+  color: var(--ft-muted);
+  font: 540 12px/1 var(--display);
+  margin-left: 2px;
+  letter-spacing: 0;
+}
+.ft-dial-face {
+  position: relative;
+  width: min(100%, 340px);
+  margin: 12px auto 0;
+}
+.ft-dial-face > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ft-dial-center {
+  position: absolute;
+  inset: auto 15% 9%;
+  text-align: center;
+}
+.ft-dial-center > strong {
+  display: block;
+  color: var(--ft-ink);
+  font: 790 clamp(21px, 6.8vw, 29px)/1.11 var(--display);
+  letter-spacing: -.8px;
+}
+.ft-dial-center > span {
+  display: block;
+  color: var(--ft-muted);
+  font-size: 12px;
+  margin-top: 5px;
+  line-height: 1.3;
+}
+.ft-dial-center b {color: var(--ft-ink);font-weight: 700;}
+.ft-dial-limits {
+  display: flex;
+  justify-content: space-between;
+  width: min(100%, 340px);
+  margin: 1px auto 0;
+  padding: 0 1px;
+}
+.ft-dial-limits > div:last-child { text-align: right; }
+.ft-dial-limits span { display: block; color: var(--ft-muted); font-size: 12px; }
+.ft-dial-limits strong {
+  display: block;
+  font: 720 16px/1.3 var(--display);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.ft-dial-unavailable {
+  padding: 21px 0 8px;
+  font-size: 14px;
+  color: var(--ft-muted);
+  line-height: 1.5;
+}
+.ft-dial-verdict {
+  --ft-dial-tone: #126148;
+  --ft-dial-bg: #e7f3ea;
+  --ft-dial-border: #d4e8d9;
+  border-color: var(--ft-dial-border);
+  background: var(--ft-dial-bg);
+  border-radius: 18px;
+  padding: 15px 16px;
+  margin-bottom: 11px;
+}
+.ft-dial-verdict[data-action="Fill up"],
+.ft-dial-verdict[data-action="Watch"] {
+  --ft-dial-tone: #905019;
+  --ft-dial-bg: #fff1e2;
+  --ft-dial-border: #efdfc9;
+}
+.ft-dial-verdict[data-action="Monitor"] {
+  --ft-dial-tone: #2b5646;
+  --ft-dial-bg: #eff5f1;
+  --ft-dial-border: #dce6e0;
+}
+.ft-dial-verdict-title {
+  color: var(--ft-dial-tone);
+  font: 790 clamp(25px, 7vw, 31px)/1.12 var(--display);
+  letter-spacing: -.95px;
+}
+.ft-dial-verdict-text {
+  margin-top: 6px;
+  color: var(--ft-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ft-dial-verdict .ft-dial-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0 0;
+}
+.ft-dial-range > span:first-child {
+  color: var(--ft-dial-tone);
+  font-size: 13px;
+  font-weight: 650;
+}
+.ft-dial-range > span:last-child {
+  background: #fff;
+  border: 1px solid var(--ft-dial-border);
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ft-ink);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ft-dial-verdict .ft-range-note { margin-top: 4px; color: var(--ft-dial-tone); }
+.ft-dial-outlook {
+  padding: 14px 16px 8px;
+  border-radius: 18px;
+  margin-bottom: 9px;
+}
+.ft-outlook-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin: 0 0 8px;
+}
+.ft-outlook-head > span { color: var(--ft-muted); font-size: 12px; }
+.ft-outlook-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+.ft-outlook-row + .ft-outlook-row { border-top: 1px solid var(--ft-border); }
+.ft-outlook-row > span { font-size: 14px; line-height: 1.3; color: var(--ft-ink); }
+.ft-outlook-row > strong { font: 750 20px/1 var(--display); font-variant-numeric: tabular-nums; }
+.ft-dial-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  cursor: pointer;
+  min-height: 38px;
+  color: var(--ft-muted);
+  font-size: 12px;
+  font-weight: 560;
+}
+.ft-dial-details summary::-webkit-details-marker { display: none; }
+.ft-dial-details[open] summary svg { transform: rotate(180deg); }
+.ft-dial-details p {
+  margin: 0 0 10px;
+  color: var(--ft-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ft-dial-test-note { margin: 0 2px 12px; font-size: 12px; color: var(--ft-muted); line-height: 1.45; }
+.ft-dial-fill {
+  padding: 12px 15px;
+  margin: 12px 0;
+}
+.ft-dial-fill .ft-fill-estimate {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  min-height: 44px;
+  gap: 10px;
+}
+.ft-fill-estimate > span { display: grid; gap: 3px; }
+.ft-fill-estimate > span > small { color: var(--ft-muted); font-size: 12px; font-weight: 480; }
+.ft-fill-estimate > strong { font: 760 21px/1.2 var(--display); white-space: nowrap; flex-shrink: 0; }
+.ft-dial-fill .ft-deal { margin: 6px 0 0; min-height: 38px; }
+.ft-dial-legacy { border-bottom: 1px solid var(--ft-border); }
+@media(max-width:370px) {
+  .ft-dial-card { padding: 14px; }
+  .ft-dial-verdict { padding: 14px; }
+  .ft-dial-outlook { padding: 13px 14px 7px; }
+  .ft-dial-center > span { font-size: 11px; }
+  .ft-dial-center > strong { font-size: 21px; }
+}
