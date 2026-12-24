@@ -19,10 +19,13 @@ export function CycleDial({ board }: { board: Board }) {
       <div className="ft-dial-head">
         <div>
           <h2>{cyclical ? "Cycle position" : "Price position"}</h2>
-          <p>{range ? "Your station · " + range.days + " days" : "Your station"}</p>
+          <p>{range ? "Last " + range.days + " days" : "Recent prices"}</p>
         </div>
-        <div className="ft-dial-price" aria-label={current != null ? cents(current) + " cents per litre, simulated pump price" : "Pump price unavailable"}>
-          {current == null ? "—" : <>{cents(current)}<span>¢</span><small>/L</small></>}
+        <div className="ft-dial-price-block">
+          <div className="ft-dial-price" aria-label={current != null ? cents(current) + " cents per litre, simulated pump price" : "Pump price unavailable"}>
+            {current == null ? "—" : <>{cents(current)}<span>¢</span><small>/L</small></>}
+          </div>
+          {site&&<p className="ft-dial-station">{site.name}</p>}
         </div>
       </div>
       {range ? (

@@ -31,13 +31,16 @@ import { FuelPicker } from "./fuel-picker";
 import { PushAlerts } from "./push-alerts";
 import { TimingPanel } from "./timing";
 import { usePrices } from "./use-prices";
-import { Brand, Stations, type StationCamera } from "./stations";
+import { Stations, type StationCamera } from "./stations";
+import { DashboardToolbar } from "./dashboard-preferences";
+import { dashboardStation, dashboardFilters, dashboardPreferencePatch, stationIdentity, type DashboardStation } from "../lib/dashboard-preferences";
 import { Cycle } from "./cycle";
 import { CycleDial, Phase6Outlook } from "./cycle-dial";
 import { DemoSettings, DemoWallet } from "./demo-settings";
 import { FuelCard, RangeControl, usePersonalFuel, type PersonalFuel } from "./personal-fuel";
 import "./mobile-demo.css";
 import "./cycle-dial.css";
+import "./dashboard-preferences.css";
 
 const tabs = [
   ["dashboard", "Dashboard", LayoutDashboard],
@@ -102,25 +105,24 @@ function Dashboard({
   prefs,
   date,
   go,
-  gradePicker,
   personal,
 }: {
   board: Board;
   prefs: Preferences;
   date: string;
   go: (tab: Tab, id?: string) => void;
-  gradePicker: React.ReactNode;
   personal: PersonalFuel;
 }) {
   const site = board.selected;
   if (!site)
     return (
       <>
-        <div className="ft-heading">
-          <button className="ft-action" onClick={() => go("stations")}>Choose a station</button>
-          {gradePicker}
-        </div>
         <FuelCard personal={personal} board={board} grade={prefs.grade}/>
+        <section className="ft-card ft-notice">
+          <Star size={28} aria-hidden />
+          <h2>Station unavailable</h2>
+          <button className="ft-action" onClick={() => go("stations")}>Choose a station</button>
+        </section>
       </>
     );
   const signal = board.timing?.current;
@@ -143,14 +145,6 @@ function Dashboard({
   const median = board.history?.market.at(-1);
   return (
     <>
-      <div className="ft-heading">
-        <button className="ft-chosen" onClick={() => go("stations", missing ? undefined : site.id)}>
-          <Brand key={site.id} site={site} />
-          <span>{site.name}</span>
-          <ChevronDown size={17} />
-        </button>
-        {gradePicker}
-      </div>
       <FuelCard personal={personal} board={board} grade={prefs.grade}/>
       <CycleDial board={board} />
       <section className="ft-card ft-verdict ft-dial-verdict" aria-label="Fuel timing" data-action={action}>
@@ -233,6 +227,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const [focusStation, setFocusStation] = useState<string>();
   const [geoKey, setGeoKey] = useState("");
   const [storageFailed, setStorageFailed] = useState(false);
+  const [rememberedStation,setRememberedStation] = useState<DashboardStation|null>(null);
   const { body, previous, busy, reload } = usePrices(filters, true);
 
   useEffect(() => {
@@ -289,6 +284,13 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     update({ grade });
     setFilters((current) => current && { ...current, grade });
   }
+  function applyDashboardPreferences(grade:Fuel,chosen?:DashboardStation) {
+    // Update storage and request filters together. Never change the saved
+    // favourite merely because a deep-linked station's fuel type changed.
+    update(dashboardPreferencePatch(grade,chosen));
+    if(chosen){setRememberedStation(chosen);setLinkedDashboard(false)}
+    setFilters(current=>dashboardFilters(current,grade,chosen));
+  }
   function go(next: Tab, id?: string, suburb = "") {
     stationCamera.current = null;
     setLinkedDashboard(false);
@@ -307,6 +309,12 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     update({ primary: id });
   }
   const ready = body?.state === "ready" ? body : null;
+  useEffect(()=>{
+    if(ready?.selected)setRememberedStation(stationIdentity(ready.selected));
+  },[ready?.selected]);
+  const displayedStationId=emptyDashboard?null:filters?.station??null;
+  const toolbarStation=dashboardStation(displayedStationId,[ready,previous],rememberedStation);
+
   // A pin selection can be previewed from the current, unexpired demo sample.
   // Never apply one station's timing/history to another.
   const board =
@@ -338,24 +346,29 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   );
   return (
     <div className="ft-app">
-      <header className="ft-top">
+      <header className="ft-top" data-dashboard={tab==="dashboard"}>
         <button
           className="ft-brand"
           onClick={() => go("dashboard")}
           aria-label="FuelTiming dashboard"
         >
-          <span>
+          <span className="ft-brand-mark">
             <TrendingUp size={21} />
           </span>
-          Fuel<b>Timing</b>
+          {tab==="dashboard"?<span className="ft-brand-wordmark">Fuel<b>Timing</b><small>Simulated</small></span>:<>Fuel<b>Timing</b></>}
         </button>
         <div className="ft-status">
-          <span>Simulated</span>
+          {tab==="dashboard"
+            ?<DashboardToolbar station={toolbarStation} stationId={displayedStationId} primary={prefs.primary}
+              grade={grade} loaded={!!filters} onApply={applyDashboardPreferences} onBrowse={fuel=>{
+                applyDashboardPreferences(fuel);go("stations");
+              }}/>
+            :<span>Simulated</span>}
           <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} />
         </div>
       </header>
-      <main className="ft-content" aria-busy={busy}>
-        {(tab !== "dashboard" || emptyDashboard) && (tab !== "stations" || !board) && (
+      <main className="ft-content" data-tab={tab} aria-busy={busy}>
+        {tab !== "dashboard" && (tab !== "stations" || !board) && (
           <div className="ft-heading">
             <div>
               <h1>{tabs.find(([id]) => id === tab)?.[1]}</h1>
@@ -387,7 +400,6 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 prefs={active}
                 date={date}
                 go={go}
-                gradePicker={gradePicker}
                 personal={personal}
               />
             )}

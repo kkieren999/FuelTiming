@@ -47,4 +47,4 @@ effective decision horizon (1–5 days); before a positive waiting limit is
 confirmed, the next 24 hours is informational only. It abstains on missing,
 stale or mismatched forecasts. No weights, thresholds, push alerts, station
 selection, discounts or scorecard data are changed. The original 7-day alert,
-fill estimate and offers are retained below the main decision. My Fuel Card now sits immediately above the Cycle Dial.
+fill estimate and offers are retained below the main decision. My Fuel Card now sits immediately above the Cycle Dial. The dashboard toolbar contains one compact station-brand and fuel-type control. It opens a bottom sheet for the favourite station and any of the nine fuel types, with Queensland station search and a map shortcut. Apply both changes together with Done; closing the sheet leaves preferences as they were. Fuel-only changes keep the saved favourite and the active station (including notification links); only an explicitly selected station is saved as the new favourite. The station name appears underneath its pump price in Cycle Dial. Other tabs retain their selectors.

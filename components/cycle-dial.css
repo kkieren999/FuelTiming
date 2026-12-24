@@ -20,6 +20,8 @@
   font-size: 12px;
   margin-top: 4px;
 }
+.ft-dial-price-block { min-width: 0; flex: 0 1 53%; text-align: right; }
+.ft-dial-head .ft-dial-station { font-size: 13px; line-height: 1.28; overflow-wrap: anywhere; margin-top: 4px; }
 .ft-dial-price {
   color: var(--ft-ink);
   font: 780 clamp(25px, 7vw, 32px)/1.12 var(--display);

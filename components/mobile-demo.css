@@ -43,7 +43,7 @@
   color: var(--ft-accent);
   font-weight: inherit;
 }
-.ft-brand span {
+.ft-brand .ft-brand-mark {
   display: grid;
   place-items: center;
   color: white;
