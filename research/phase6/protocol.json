@@ -1,0 +1,15 @@
+{
+  "date_aest": "2026-12-24",
+  "primary": "1, 2, 3, 4, 5 day safe waiting deadlines at consistently cheap local Brisbane E10/U91 stations, defined exactly as Phase 5",
+  "data": "same frozen 2019-01 to 2026-11 official archive; common complete 7-day arrival scope for all horizons; daily AEST close, 1 day is a close-to-close proxy for 24 hours, not real-time intraday",
+  "selection": "2023 development only, lock one rule per family and winner before 2024/25/26 evaluation; compare all families and fixed Phase 4 / Phase 5 direct cost, historical records already explored",
+  "objective": "mean regret c/L + 20 times rate of paying >=10c/L above arrival, equal grade and 1-5 day deadline weights; 20 is a decision penalty, not an actual fuel price; also report unpenalised regret, risk, within2, exact within0.1 and average wait",
+  "families": ["phase4", "phase5_direct", "short_direct", "two_head", "short_event", "short_hike_guard"],
+  "short_direct_thresholds": [-0.5, 0, 0.5, 1],
+  "two_head": {"cost_thresholds": [-0.5, 0, 0.5, 1], "risk_penalties": [5, 10, 20], "risk_caps": [0.08, 0.15, 1.0], "risk_calibration_days": 90},
+  "event_policies": [[0,1,3],[0,1,5],[0.1,1,3],[-0.1,0.8,2]],
+  "prediction_metrics": "actual >=10c upward events from arrival through each horizon; compare AP/Brier/ECE and top-5%-risk precision/recall, no new notification schedule; distinguish probability of costly wait if committing to one day then Phase4",
+  "teacher_labels": "teacher fitted/calibrated before teacher year; do not value waiting as hindsight minimum; first wait one day then follow Phase4 within remaining deadline; all teacher outcomes from completed past years only; 2x cheap weight",
+  "gate": "No model promotion based solely on retrospective performance. No user fuel remaining, transactions or personal cadence in official price archive. Scorecard prototype only; explicit user safe remaining horizon required.",
+  "notification": "unchanged"
+}

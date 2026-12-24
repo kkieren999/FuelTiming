@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FuelTiming · My fuel card</title>
+<style>
+:root{color-scheme:light;--ink:#162d28;--muted:#64766e;--green:#166b53;--pale:#e7f2ec;--stroke:#e0e7e2}
+*{box-sizing:border-box}body{margin:0;background:#eef3ef;color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:440px;margin:auto;min-height:100vh;background:#f9fbf9;padding:22px 17px 34px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.wordmark{font-size:22px;font-weight:780;letter-spacing:-1px}.mode{font-size:12px;background:#edf0ec;border-radius:99px;padding:6px 11px;color:var(--muted)}
+h1{font-size:28px;letter-spacing:-1px;margin:0 0 6px}h2{font-size:17px;margin:0 0 10px}p{margin:0;color:var(--muted)}.sub{font-size:14px}
+section{border:1px solid var(--stroke);background:#fff;border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 3px 12px #19332506}
+.wallet{background:linear-gradient(135deg,#0b5c45,#208268);color:white;border:0}.wallet p,.wallet small{color:#e1f3eb}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}.count{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1.2px}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}.stamp{aspect-ratio:1;border:1.5px dashed #badec4;border-radius:50%;display:grid;place-items:center;color:#cee9db;font-weight:800;font-size:19px;background:#ffffff0a}.stamp.on{background:#e8f6ec;color:#17654f;border:1px solid #e5f3e8}
+.big{font-weight:800;font-size:30px;letter-spacing:-.9px;line-height:1.2}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:13px;margin-top:8px}
+.field{display:grid;gap:4px;margin:9px 0}label{font-size:13px;font-weight:650;color:#52645b}
+input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #dce4de;border-radius:10px;background:#f7faf8;color:var(--ink)}
+button{border:0;border-radius:13px;background:var(--green);color:#fff;padding:13px 15px;font-weight:700;width:100%;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #77bca0;outline-offset:2px}
+button.secondary{background:#eaf2ec;color:var(--green);border:1px solid #dce7dd}button.small{width:auto;font-size:12px;padding:8px 10px}button.muted{background:transparent;color:#52645b;font-size:13px}
+.line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--stroke);padding:9px 0;font-size:14px}.state{background:var(--pale);border-radius:13px;padding:12px;margin:10px 0;color:#285f4b;font-size:14px}.err{font-size:13px;color:#ad3434;min-height:19px;margin-top:6px}.tools{display:flex;gap:8px;margin-top:10px}.tools button{flex:1}
+@media(max-width:360px){main{padding:16px 12px}.stamps{gap:6px}section{padding:14px}}
+</style>
+</head>
+<body><main>
+<header><div class="wordmark">FuelTiming</div><span class="mode" id="mode">Sample card</span></header>
+<h1>My fuel card</h1><p class="sub">A little stamp each time you refuel. A smarter idea of your usual fuel routine.</p>
+<section class="wallet"><div class="toprow"><div><small>Fuel-ups logged</small><div class="count" id="count">—</div></div><span>✓</span></div><div class="stamps" id="stamps" aria-label="Logged fuel-up stamps"></div><p class="sub" id="stampNote"></p></section>
+<section><h2>Your refill routine</h2><div class="split"><div><p class="sub">Typical interval</p><div class="big" id="cadence">—</div></div><div><p class="sub">Last fuel-up</p><div id="last" style="font-weight:750;font-size:19px"></div></div></div><div class="state" id="nextWindow"></div><p class="hint">The routine is not a reading of your fuel tank.</p></section>
+<section><h2>How long can you safely wait?</h2><p class="sub">Check your current fuel range and planned driving.</p><div class="field"><label for="safe">My safe maximum wait today</label><select id="safe"><option value="">Choose a limit</option><option value="0">Need fuel now</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option></select></div><button id="confirmRange">Confirm range</button><div id="horizon" class="state" aria-live="polite"></div></section>
+<section><h2>Log a fuel-up</h2><form id="logForm"><div class="field"><label for="at">Date and time</label><input type="datetime-local" id="at" required></div><div class="split"><div class="field"><label for="litres">Litres (optional)</label><input id="litres" type="number" min="0.1" max="1000" step="0.1" placeholder="45"></div><div class="field"><label for="price">Paid ¢/L (optional)</label><input id="price" type="number" min="0.1" max="1000" step="0.1" placeholder="169.9"></div></div><div class="field"><label for="type">Fill type</label><select id="type"><option value="">Not recorded</option><option value="full">Full tank</option><option value="partial">Partial fill</option></select></div><button>Add a stamp</button><div class="err" id="error" role="status"></div></form></section>
+<section><h2>Recent visits</h2><div id="visits"></div><p class="hint">Sample mode is illustrative. Start your own card for estimates of your real logged visits.</p><div class="tools"><button class="secondary" id="start">Start my card</button><button class="muted" id="reset">Reset sample</button></div></section>
+<p class="hint" style="margin:16px 4px">Offline research prototype. Your personal-mode records are stored on this browser only. No tracking or cloud sync; no live price predictions, payment or external Wallet pass.</p>
+</main>
+<script type="module">
+/*__ENGINE__*/
+const $=id=>document.getElementById(id),KEY="fueltiming.scorecard.research.v1",VEHICLE="my-car";
+const dateLabel=t=>new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",timeZone:"Australia/Brisbane"}).format(new Date(t));
+const dateNumber=t=>new Date(t).toLocaleString("sv-SE",{timeZone:"Australia/Brisbane"}).replace(" ","T").slice(0,16);
+let mode="sample",fills=[],confirmation=null;
+function seed(){mode="sample";fills=[22,18,14,10,6,2].map((ago,i)=>({id:"sample-"+i,vehicleId:VEHICLE,at:new Date(Date.now()-ago*86400000).toISOString(),fullTank:true}));confirmation=null}
+function store(){if(mode==="personal"){try{localStorage.setItem(KEY,JSON.stringify({fills,confirmation}))}catch{}}}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.fills)){mode="personal";fills=saved.fills;confirmation=saved.confirmation??null}else seed()}catch{seed()}
+function render(){
+ const now=new Date().toISOString(),card=scorecard(fills,VEHICLE,now),c=card.cadence;
+ $("mode").textContent=mode==="sample"?"Sample card":"My local card";
+ $("count").textContent=card.stamps;$("stamps").replaceChildren();
+ for(let i=0;i<10;i++){const s=document.createElement("div");s.className="stamp"+(i<Math.min(10,card.stamps)?" on":"");s.textContent=i<Math.min(10,card.stamps)?"✓":"·";$("stamps").appendChild(s)}
+ $("stampNote").textContent=card.stamps+" visits recorded. Log genuine fuel-ups — no need to refuel just to collect a stamp.";
+ $("cadence").textContent=c.medianDays===null?"—":(Math.round(c.medianDays*10)/10)+" days";
+ $("last").textContent=c.lastFillAt?dateLabel(c.lastFillAt):"No visits yet";
+ $("nextWindow").textContent=c.nextRoutineWindow&&c.consistency==="regular"?"Estimated next visit: "+dateLabel(c.nextRoutineWindow.from)+" – "+dateLabel(c.nextRoutineWindow.to):c.message;
+ const h=timingHorizon(c,VEHICLE,confirmation,now);
+ $("horizon").textContent=h.horizon===null?h.reason:(h.horizon===0?"Reassess or refuel now.":"Prediction deadline: "+h.horizon+" day"+(h.horizon===1?"":"s")+". ")+h.reason;
+ $("visits").replaceChildren();
+ if(!fills.length)$("visits").textContent="No logged visits yet.";
+ for(const f of [...fills].reverse().slice(0,6)){const row=document.createElement("div");row.className="line";const left=document.createElement("span");left.textContent=dateLabel(f.at)+(f.litres?" · "+f.litres+" L":"");
+ const btn=document.createElement("button");btn.className="muted small";btn.textContent="Remove";btn.onclick=()=>{fills=deleteFill(fills,f.id);confirmation=null;store();render()};row.append(left,btn);$("visits").appendChild(row)}
+ $("start").hidden=mode==="personal";$("reset").textContent=mode==="personal"?"Clear local card":"Reset sample";
+}
+$("at").value=dateNumber(Date.now());
+$("confirmRange").onclick=()=>{const v=$("safe").value;if(v===""){confirmation=null}else confirmation={vehicleId:VEHICLE,confirmedAt:new Date().toISOString(),maxSafeWaitDays:Number(v)};store();render()};
+$("logForm").onsubmit=e=>{e.preventDefault();try{
+ const f={id:crypto.randomUUID?.()||String(Date.now()),vehicleId:VEHICLE,at:new Date($("at").value+":00+10:00").toISOString()};
+ if($("litres").value)f.litres=Number($("litres").value);
+ if($("price").value)f.paidCpl=Number($("price").value);
+ if($("type").value)f.fullTank=$("type").value==="full";
+ fills=recordFill(fills,f,new Date().toISOString());confirmation=null;store();$("error").textContent="Stamp added.";e.target.reset();$("at").value=dateNumber(Date.now());render()
+ }catch(error){$("error").textContent=error.message}};
+$("start").onclick=()=>{mode="personal";fills=[];confirmation=null;store();render()};
+$("reset").onclick=()=>{if(mode==="personal"){if(!confirm("Delete all your local scorecard records?"))return;try{localStorage.removeItem(KEY)}catch{};fills=[];confirmation=null;store()}else seed();render()};
+render();
+</script></body></html>
