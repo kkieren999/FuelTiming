@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronRight, Fuel as FuelIcon, Plus, Trash2, WalletCards, X } from "lucide-react";
+import { Check, ChevronDown, Trash2, WalletCards, X } from "lucide-react";
 import type { Board } from "../lib/board";
-import { FUEL_CARD_KEY, VEHICLE, SAMPLE_VEHICLE, brisbaneDate, exampleCard, loadFuelCard, frozenForecast, visitTimestamp } from "../lib/dashboard-personal";
+import { FUEL_CARD_KEY, VEHICLE, SAMPLE_VEHICLE, brisbaneDate, exampleCard, loadFuelCard, frozenForecast, visitTimestamp, fuelCardMonths } from "../lib/dashboard-personal";
 import { deleteFill, recordFill, type Confirmation, type Fill, type TimingBenchmark } from "../lib/fuel-card";
 import { personalScore, recommend, type Session } from "../lib/personal-timing";
 import { fuelShort, type Fuel } from "../lib/fuels";
+import { MonthlyFuelStamps } from "./fuel-stamps";
 import "./personal-fuel.css";
 
 type Example = {fills:Fill[];benchmarks:Record<string,TimingBenchmark>};
@@ -125,12 +126,16 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
   const dlg=useRef<HTMLDialogElement>(null),hist=useRef<HTMLDialogElement>(null);
   const [date,setDate]=useState(""),[litres,setLitres]=useState(""),[price,setPrice]=useState(""),[tank,setTank]=useState(""),[atStation,setAtStation]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const {card}=personal;
-  const c=card.cadence,stars=Math.min(card.stamps,6);
+  const c=card.cadence;
+  // The month is derived from the real, periodically refreshed clock, not demo time.
+  // All visits stay in the existing store and in the recommendation engine.
+  const months=useMemo(()=>fuelCardMonths(personal.fills,personal.sample?SAMPLE_VEHICLE:VEHICLE,personal.clock),
+    [personal.fills,personal.sample,personal.clock]);
+  const count=months.current.fills.length;
   const title=personal.sample?"Sample Fuel Card":"My Fuel Card";
   function openLog(){
     setDate(brisbaneDate(Date.now()));setLitres("");setPrice("");setTank("");setAtStation(!!board?.selected);setError("");dlg.current?.showModal();
   }
-  const stampCount=card.stamps===0?"No fuel-ups yet":card.stamps===1?"1 fuel-up":card.stamps+" fuel-ups";
   function clearAll(){
     if(window.confirm(personal.sample?"Clear the sample visits?":"Delete all fuel-up history stored on this device?")){
       personal.clear();setNotice("Fuel-up history cleared.");
@@ -138,25 +143,29 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
   }
   return <section className="ft-card ft-fuel-card" aria-label="My Fuel Card">
     <div className="ft-fuel-wallet">
-      <div className="ft-fuel-top"><span><WalletCards size={19}/>{title}</span>{personal.sample?<button onClick={()=>{personal.endSample();setNotice("Returned to your own card.")}}>Exit sample</button>:<span className="ft-fuel-private">On this device</span>}</div>
+      <div className="ft-fuel-top">
+        <span><WalletCards size={19} aria-hidden="true"/>{title}</span>
+        <span className="ft-fuel-month">{months.current.label}</span>
+      </div>
       <div className="ft-fuel-overview">
-        <div><strong>{stampCount}</strong><small>{c.medianDays===null?Math.max(0,5-card.stamps)+" more visits to learn your routine":c.consistency==="regular"?"Usual refill every "+Number(c.medianDays.toFixed(1))+" days":"Your refill intervals vary"}</small></div>
-        <div className="ft-fuel-score"><strong>{card.timingScore===null?"—":card.timingScore+"%"}</strong><small>Timing score{personal.sample&&" · sample"}</small></div>
+        <div className="ft-fuel-monthly-count" aria-live="polite">
+          <strong>{count}</strong><span>{count===1?"fuel-up":"fuel-ups"} this month</span>
+        </div>
+        {card.timingScore!==null&&<div className="ft-fuel-score"><strong>{card.timingScore}%</strong><small>{personal.sample?"Sample timing score":"Timing score"}</small></div>}
       </div>
-      <div className="ft-fuel-stamps" aria-label={stampCount}>
-        {Array.from({length:6},(_,i)=><span key={i} data-filled={i<stars}><FuelIcon size={17}/></span>)}
-      </div>
-      {card.timingScore!==null?<small>{card.nearBest} of {card.eligible} comparable {personal.sample?"sample ":""}purchases within 2¢/L of best price</small>:<small>{personal.sample?"Sample score needs complete simulated price windows.":"Timing score awaits verified price observations."}</small>}
+      <MonthlyFuelStamps month={months.current} loaded={personal.loaded} sample={personal.sample} onAdd={openLog}/>
+      <small>{c.medianDays===null?Math.max(0,5-card.stamps)+" more visits to learn your routine":c.consistency==="regular"?"Usual refill every "+Number(c.medianDays.toFixed(1))+" days":"Your refill intervals vary"}</small>
     </div>
     <div className="ft-fuel-bottom">
       <div className="ft-fuel-stats">
         <div><small>Last fuel-up</small><strong>{c.lastFillAt?formatDay(c.lastFillAt):"—"}</strong></div>
         <div><small>Likely next fill</small><strong>{routineLabel(personal)}</strong></div>
       </div>
-      <button className="ft-action ft-person-primary" disabled={!personal.loaded} onClick={openLog}><Plus size={19}/>{personal.sample?"Add sample fuel-up":"I've filled up"}</button>
       <div className="ft-fuel-actions">
-        <button onClick={()=>hist.current?.showModal()}>View history <ChevronRight size={15}/></button>
-        {!personal.sample&&<button onClick={()=>{personal.useSample();setNotice("Sample history only. Your real card is unchanged.")}}>Try sample routine</button>}
+        <button type="button" onClick={()=>hist.current?.showModal()}>View history</button>
+        {personal.sample
+          ?<button type="button" onClick={()=>{personal.endSample();setNotice("Returned to your own card.")}}>Exit sample</button>
+          :<button type="button" onClick={()=>{personal.useSample();setNotice("Sample history only. Your real card is unchanged.")}}>Try sample routine</button>}
       </div>
       {personal.storageFailed&&<p className="ft-fuel-notice" role="status">Your browser blocked saving; entries are only in this session.</p>}
       {notice&&<p className="ft-fuel-notice" role="status">{notice}</p>}
@@ -166,7 +175,7 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
         <div className="ft-person-head"><h2>{personal.sample?"Log a sample fill":"Log a fuel-up"}</h2><button aria-label="Close" onClick={()=>dlg.current?.close()}><X size={21}/></button></div>
         <p>{personal.sample?"Fictional visits stay separate from your own card.":"Only log a genuine visit. No simulated pump price is copied to your purchase."}</p>
         <form onSubmit={e=>{
-          e.preventDefault();try{personal.add({date,litres:litres===""?undefined:Number(litres),paidCpl:price===""?undefined:Number(price),fullTank:tank===""?undefined:tank==="full",atStation});dlg.current?.close();setNotice("Fuel-up recorded. Confirm your range again before waiting.")}
+          e.preventDefault();try{personal.add({date,litres:litres===""?undefined:Number(litres),paidCpl:price===""?undefined:Number(price),fullTank:tank===""?undefined:tank==="full",atStation});dlg.current?.close();setNotice(date.slice(0,7)===brisbaneDate(Date.now()).slice(0,7)?"Fuel-up recorded. Confirm your range again before waiting.":"Fuel-up recorded in the month of your visit. View it in history. Confirm your range again before waiting.")}
           catch(err){setError(err instanceof Error?err.message:"Could not save this visit.")}
         }}>
           <label className="ft-person-label">Visit date<input type="date" required max={brisbaneDate(Date.now())} value={date} onChange={e=>setDate(e.target.value)}/></label>
@@ -185,10 +194,17 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
     <dialog ref={hist} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)hist.current?.close()}}>
       <div className="ft-person-inner">
         <div className="ft-person-head"><h2>{personal.sample?"Sample history":"Your fuel-up history"}</h2><button aria-label="Close" onClick={()=>hist.current?.close()}><X size={21}/></button></div>
-        <p>{personal.sample?"Fictional visits and simulated timing outcomes.":"Stored only in this browser. Remove any record you do not want to keep."}</p>
-        {personal.fills.length===0&&<p>No fuel-ups recorded.</p>}
+        <p>{personal.sample?"Fictional visits and simulated timing outcomes.":"Your visits are stored on this device. Only the displayed stamps reset; your full history is kept."}</p>
+        <div className="ft-fuel-history-summary">
+          <strong>{card.stamps} {card.stamps===1?"fuel-up":"fuel-ups"} in total</strong>
+          <small>{card.timingScore!==null?card.timingScore+"% timing score · "+card.nearBest+" of "+card.eligible+" comparable purchases within 2¢/L of best price":personal.sample?"Sample score needs complete simulated price windows.":"Timing score awaits verified price observations."}</small>
+        </div>
+        {months.history.length===0&&<p>No fuel-ups recorded.</p>}
         <div className="ft-history-list">
-          {[...personal.fills].reverse().map(f=><div className="ft-history-row" key={f.id}><div><strong>{formatDay(f.at)}</strong><small>{[f.grade,f.litres!==undefined?f.litres+" L":undefined,f.paidCpl!==undefined?f.paidCpl.toFixed(1)+"¢/L":undefined,f.fullTank===true?"Full":f.fullTank===false?"Partial":undefined].filter(Boolean).join(" · ")||"Stamp"}</small></div><button aria-label={"Delete fuel-up "+formatDay(f.at)} onClick={()=>personal.remove(f.id)}><Trash2 size={17}/></button></div>)}
+          {months.history.map(month=><section key={month.key} className="ft-history-month">
+            <h3>{month.label}<span>{month.fills.length} {month.fills.length===1?"stamp":"stamps"}</span></h3>
+            {month.fills.map(f=><div className="ft-history-row" key={f.id}><div><strong>{formatDay(f.at)}</strong><small>{[f.grade,f.litres!==undefined?f.litres+" L":undefined,f.paidCpl!==undefined?f.paidCpl.toFixed(1)+"¢/L":undefined,f.fullTank===true?"Full":f.fullTank===false?"Partial":undefined].filter(Boolean).join(" · ")||"Stamp"}</small></div><button aria-label={"Delete fuel-up "+formatDay(f.at)} onClick={()=>personal.remove(f.id)}><Trash2 size={17}/></button></div>)}
+          </section>)}
         </div>
         {personal.fills.length>0&&<button className="ft-person-text ft-fuel-error" onClick={clearAll}>Clear all history</button>}
       </div>

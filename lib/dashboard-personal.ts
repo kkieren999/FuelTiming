@@ -37,8 +37,10 @@ export function loadFuelCard(raw:string|null,now:string):Fill[] {
   try {
     const source:unknown=JSON.parse(raw);
     if(!Array.isArray(source))return [];
-    let rows:Fill[]=[];
-    for(const x of source.slice(-1000)){
+    const rows:Fill[]=[];
+    const ids=new Set<string>(), visits=new Set<number>();
+    // Retain every valid stored visit, not just the most recent 1000.
+    for(const x of source){
       if(!x||typeof x!=="object"||x.vehicleId!==VEHICLE||typeof x.id!=="string"||typeof x.at!=="string")continue;
       const row:Fill={id:x.id.slice(0,100),vehicleId:VEHICLE,at:x.at};
       if(typeof x.stationId==="string"&&/^\d{1,15}$/.test(x.stationId))row.stationId=x.stationId;
@@ -46,12 +48,37 @@ export function loadFuelCard(raw:string|null,now:string):Fill[] {
       if(finite(x.litres)&&x.litres>0&&x.litres<=1000)row.litres=x.litres;
       if(finite(x.paidCpl)&&x.paidCpl>0&&x.paidCpl<=1000)row.paidCpl=x.paidCpl;
       if(typeof x.fullTank==="boolean")row.fullTank=x.fullTank;
-      try{rows=recordFill(rows,row,now)}catch{/* skip invalid/duplicate stored row */}
+      if(finite(x.pumpCpl)&&x.pumpCpl>0&&x.pumpCpl<=1000)row.pumpCpl=x.pumpCpl;
+      if(finite(x.odometerKm)&&x.odometerKm>=0)row.odometerKm=x.odometerKm;
+      try{
+        const validated=recordFill([],row,now)[0], stamp=Date.parse(validated.at);
+        if(ids.has(validated.id)||visits.has(stamp))continue;
+        ids.add(validated.id);visits.add(stamp);rows.push(validated);
+      }catch{/* skip invalid/duplicate stored row */}
     }
-    return rows;
+    return rows.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
   }catch{return []}
 }
 export function brisbaneDate(ms:number) {return new Date(ms+10*3600000).toISOString().slice(0,10)}
+const monthFormat=new Intl.DateTimeFormat("en-AU",{month:"long",year:"numeric",timeZone:"Australia/Brisbane"});
+export type FuelCardMonth={key:string;label:string;fills:Fill[]};
+/** Presentation only: group valid visits by Brisbane calendar month.
+ * The original list is untouched and remains the input to personal timing. */
+export function fuelCardMonths(fills:readonly Fill[],vehicleId:string,now:number):{current:FuelCardMonth;history:FuelCardMonth[]} {
+  const keyAt=(ms:number)=>brisbaneDate(ms).slice(0,7);
+  const key=keyAt(now);
+  const groups=new Map<string,FuelCardMonth>();
+  const ordered=fills.map(fill=>({fill,ms:Date.parse(fill.at)}))
+    .filter(({fill,ms})=>fill.vehicleId===vehicleId&&Number.isFinite(ms)&&ms<=now)
+    .sort((a,b)=>b.ms-a.ms);
+  for(const {fill,ms} of ordered){
+    const month=keyAt(ms);
+    let group=groups.get(month);
+    if(!group){group={key:month,label:monthFormat.format(ms),fills:[]};groups.set(month,group)}
+    group.fills.push(fill);
+  }
+  return {current:groups.get(key)??{key,label:monthFormat.format(now),fills:[]},history:[...groups.values()]};
+}
 export function visitTimestamp(date:string,now:number) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>brisbaneDate(now))throw Error("Choose today or a past date.");
   if(date===brisbaneDate(now))return new Date(now).toISOString();
