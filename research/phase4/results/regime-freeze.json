@@ -1,0 +1,31 @@
+{
+  "freeze_date_aest": "2026-12-24",
+  "status": "exploratory shadow challenger; no independent accuracy measured",
+  "historical_end": "2026-11-30",
+  "unseen_archive_start": "2026-12-01",
+  "strict_prospective_start": "2027-01-01",
+  "additional_features": [
+    "market_change_28",
+    "market_abs_daily_change_mean14",
+    "market_abs_daily_change_mean60",
+    "market_realized_rise7_rate28",
+    "market_realized_save7_rate28",
+    "own_realized_rise7_rate42",
+    "own_realized_save7_rate42",
+    "own_mean_daily_change14"
+  ],
+  "additional_feature_prefix": {
+    "E10": "408a167b8cc88a8d1ef9217d77635936db8bf0144451bf9e9a99745675244e90",
+    "U91": "fa86547ff0f065d39cc2dfd6568fd348ab819475f2728a4da27240cf7a4851b2"
+  },
+  "code_sha256": {
+    "phase4/adaptive.py": "1463117d5f4d0b1b7b878d35a29c1afdf9591331f6cb2633dc40b20148fbc0d4",
+    "phase4/ablation.py": "6e9e4eed0feb1354524ff6b8f7408f92789d8bf17412c9be5dec90a0da6b4eeb",
+    "phase4/regime_shadow.py": "8fcbee24c8c596704997ba5474924b298f1903f62c16ee0797609f4cba5f5b05",
+    "phase4/protocol.json": "c24a1e46946d33b41bf7f3db77e0f3e2834681d45196a855583e501ab3d0634b",
+    "phase3/results/freeze.json": "95f40a69373397b82048e400bb0cb8d952d4fc4919929c379811f11da0e5fd59",
+    "phase4/results/regime-shadow.json": "75d3d1b3c03148aee6775c6a03db81eb91ab4e173fc1f573d5cddbd10b3270bd"
+  },
+  "rule": "fixed shadow weights, Phase 2 purchase rule; no tuning on unseen data",
+  "proposed_gate": "at least six complete 42-day blocks and 1000 windows per grade; >=10% regret reduction at 7 days, non-increased regret and costly-wait rate at all 3/5/7 day horizons, and 7-day paired 95% regret interval upper bound below zero, both grades; no auto-deployment"
+}
