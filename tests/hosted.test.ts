@@ -10,7 +10,9 @@ import { DEMO_DAY } from "../server/cycle";
 import { demoFeed } from "../server/demo";
 import { readTiming } from "../server/ledger";
 import { demoHistory } from "../server/demo-history";
-import { fuels } from "../lib/fuels";
+import { phase6At } from "../lib/phase6";
+import { loadPhase6Replay } from "../server/phase6-replay";
+import { fuels, isModelGrade } from "../lib/fuels";
 import { loadCatalogue } from "../server/catalogue";
 import { readSnapshot, sync } from "../server/store";
 
@@ -21,7 +23,9 @@ const tape: Tape = JSON.parse(json);
 test("the 33-day tape is reproducible, compact and contains no archive price histories", () => {
   assert.equal(CYCLE_DAYS, 33);
   assert.equal(JSON.stringify(buildTape()), json);
-  assert.ok(gzipSync(json).length < 250_000);
+  const {phase6,...legacy}=tape;
+  assert.ok(gzipSync(JSON.stringify(legacy)).length < 250_000);
+  assert.ok(gzipSync(json).length < 1_200_000);
   assert.equal(tape.sites.length, 1825);
   assert.ok(tape.sites.every((site) => !("prices" in site)));
 });
@@ -103,10 +107,12 @@ test("phone boards match the SQLite demo across dates, grades, searches and stoc
         history.market.at(-1),
         prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2,
       );
+      const forecast = isModelGrade(filter.grade) && phase6At(loadPhase6Replay(filter.grade),filter.station,day,expected.selected?.tenths??null);
       assert.deepEqual(dashboard, {
         ...project(snapshot, "demo", filter, now, "", true),
         ...(timing && { timing }),
         history,
+        ...(forecast && {phase6:forecast}),
       });
     }
   }

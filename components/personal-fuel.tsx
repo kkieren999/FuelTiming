@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Check, ChevronDown, ChevronRight, Fuel as FuelIcon, Plus, Trash2, WalletCards, X } from "lucide-react";
 import type { Board } from "../lib/board";
-import { FUEL_CARD_KEY, VEHICLE, SAMPLE_VEHICLE, brisbaneDate, exampleCard, loadFuelCard, simulatedForecast, visitTimestamp } from "../lib/dashboard-personal";
+import { FUEL_CARD_KEY, VEHICLE, SAMPLE_VEHICLE, brisbaneDate, exampleCard, loadFuelCard, frozenForecast, visitTimestamp } from "../lib/dashboard-personal";
 import { deleteFill, recordFill, type Confirmation, type Fill, type TimingBenchmark } from "../lib/fuel-card";
 import { personalScore, recommend, type Session } from "../lib/personal-timing";
 import { fuelShort, type Fuel } from "../lib/fuels";
@@ -38,7 +38,7 @@ export function usePersonalFuel(board:Board|null, grade:Fuel) {
   const activeConfirmation=confirmation?.stationId===stationId&&confirmation.grade===grade&&confirmation.value.vehicleId===vehicleId?confirmation.value:null;
   const activeSession=session?.vehicleId===vehicleId&&session.stationId===stationId&&session.grade===grade?session:null;
   // A board change or stale feed cannot reuse another station's prediction.
-  const quote=useMemo(()=>simulatedForecast(board,clock),[board,clock]);
+  const quote=useMemo(()=>frozenForecast(board,clock),[board,clock]);
   const result=useMemo(()=>recommend({policy:"personal_soft_zero",fills,vehicleId,stationId,grade,now,
     confirmation:activeConfirmation,quote,session:activeSession}),[fills,vehicleId,stationId,grade,now,activeConfirmation,quote,activeSession]);
   useEffect(()=>{
@@ -111,7 +111,7 @@ export function RangeControl({personal}:{personal:PersonalFuel}) {
           </label>
           <button type="submit" className="ft-action ft-person-primary" disabled={days===""}>Confirm range</button>
         </form>
-        <small>Test prices and experimental forecasts only. Never wait beyond a safe range.</small>
+        <small>Test prices and frozen experimental forecasts. One simulated day passes every five minutes in the hosted demo. Never wait beyond a safe range.</small>
         {personal.activeConfirmation&&<button type="button" className="ft-person-text" onClick={()=>{personal.invalidate();dialog.current?.close()}}>Clear this timing check</button>}
       </div>
     </dialog>

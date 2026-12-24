@@ -1,3 +1,4 @@
+import { phase6At, type Phase6Replay } from "../lib/phase6";
 import { ALERT_DAYS } from "../lib/alerts";
 import type { Prices } from "../lib/board";
 import type { Decision, LoggedAlert, Outcome } from "../lib/predictions";
@@ -22,7 +23,7 @@ type Series = {
 };
 
 /** Build-time data for the server only. Send the projected board to the phone. */
-export type Tape = { sites: Site[]; signals: Signal[] } & Record<Fuel, Series>;
+export type Tape = { sites: Site[]; signals: Signal[]; phase6: Record<"E10"|"U91",Phase6Replay> } & Record<Fuel, Series>;
 
 export function demoBoard(
   tape: Tape,
@@ -62,6 +63,8 @@ export function demoBoard(
   }
   if (!isModelGrade(grade) || !inBrisbane(sites[i])) return board;
   const modelGrade = grade;
+  const forecast = board.sites && phase6At(tape.phase6[modelGrade], station, day, board.selected.tenths);
+  if (forecast) board.phase6 = forecast;
   function decision(i: number, d: number, signal: number): Decision {
     const siteId = sites[i].id;
     return {

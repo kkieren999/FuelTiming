@@ -34,9 +34,9 @@ export type QuoteForecast={
   // NOT exact promised fuel savings. Null = unavailable.
   waitCostCpl:readonly (number|null)[]
   phase4BuyNow:readonly (boolean|null)[]
-  consistentlyCheap:boolean;modelSupported:boolean
+  consistentlyCheap:boolean;modelSupported:boolean;simulationDay?:number
 }
-export type Session={vehicleId:string;stationId:string;grade:string;startedAt:string;deadlineAt:string}
+export type Session={vehicleId:string;stationId:string;grade:string;startedAt:string;deadlineAt:string;simulationStartDay?:number;simulationDeadlineDay?:number}
 export type Recommendation={
   action:"FILL UP"|"WAIT"|"CHECK RANGE"|"WATCH";message:string;cadence:Cadence|null;
   routine:Routine|null;confirmedDays:number|null;horizon:number|null;threshold:number|null;
@@ -76,10 +76,28 @@ export function recommend(input:{
   if(!quote||quote.stationId!==stationId||quote.grade!==grade||!quote.modelSupported||!validTime(quote.observationAt)||
       Date.parse(quote.observationAt)>n||n-Date.parse(quote.observationAt)>=DAY||!Number.isFinite(quote.pumpCpl)||quote.pumpCpl<=0)
     return {...base,action:"WATCH",message:"No fresh matching price. Check the actual pump quote; no wait advice.",confirmedDays}
-  const effectivePolicy=(activeSession && n-Date.parse(activeSession.startedAt)>=DAY)||(!quote.consistentlyCheap)?"phase4":policy
+  // In hosted demo mode a five-minute tick is one model day. Continue the
+  // frozen wait-one-then-Phase4 policy on the next simulated close, rather
+  // than repeatedly restarting Phase 6 until a wall-clock day has elapsed.
+  const simulated = quote.simulationDay;
+  const startDay = activeSession?.simulationStartDay;
+  const deadlineDay = activeSession?.simulationDeadlineDay;
+  if(activeSession && startDay!==undefined){
+    if(!Number.isInteger(simulated)||simulated!<startDay||!Number.isInteger(deadlineDay))
+      return {...base,message:"The demo replay restarted. Clear this timing check and confirm again."}
+    confirmedDays=Math.min(confirmedDays,Math.max(0,deadlineDay!-simulated!))
+    if(confirmedDays===0)return {...base,action:"FILL UP",message:"Your simulated waiting deadline has arrived. Check your actual range.",confirmedDays,horizon:0,session:activeSession}
+  }
+  const continuation=activeSession&&(n-Date.parse(activeSession.startedAt)>=DAY||
+    (startDay!==undefined&&simulated!==undefined&&simulated>startDay))
+  const effectivePolicy=continuation||(!quote.consistentlyCheap)?"phase4":policy
   const {horizon,threshold}=policyLimits(effectivePolicy,confirmedDays,routine)
   const nextSession:Session=activeSession?{...activeSession,deadlineAt:new Date(Math.min(Date.parse(activeSession.deadlineAt),n+horizon*DAY)).toISOString()}:
     {vehicleId,stationId,grade,startedAt:now,deadlineAt:new Date(n+horizon*DAY).toISOString()}
+  if(simulated!==undefined&&Number.isInteger(simulated)){
+    nextSession.simulationStartDay=startDay??simulated
+    nextSession.simulationDeadlineDay=Math.min(deadlineDay??Infinity,simulated+horizon)
+  }
   const detail={...base,confirmedDays,horizon,threshold,session:nextSession}
   if(horizon===0)return {...detail,action:"FILL UP",message:"Your routine or chosen timing policy favours filling now."}
   const guard=effectivePolicy==="phase4"||!quote.consistentlyCheap

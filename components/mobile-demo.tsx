@@ -185,10 +185,18 @@ function Dashboard({
           )}
           {personalEnabled && <RangeControl personal={personal}/>}
           {personalEnabled && personal.sample && <p className="ft-range-note">Sample routine selected — your own visits are unchanged.</p>}
+          {personal.quote && board.phase6 && (
+            <details key={"phase6-"+site.id+board.grade}>
+              <summary>Phase 6 prediction <ChevronDown size={15}/></summary>
+              <p>Risk of a 10¢/L rise: <b>{Math.round(board.phase6.riseProbability[0]*100)}%</b> in 24h · <b>{Math.round(board.phase6.riseProbability[4]*100)}%</b> within 5 days.</p>
+              <p>Chance of saving at least 3¢/L within 5 days: <b>{Math.round(board.phase6.savingProbability[4]*100)}%</b>.</p>
+              <p>{board.phase6.consistentlyCheap ? "Consistently cheap vs nearby stations; short-horizon policy." : "Regional Phase 4 purchase rule; station is outside the consistently-cheap cohort."} Model estimates on simulated data, not real-world probabilities.</p>
+            </details>
+          )}
           {signal && (
             <details key={site.id + board.grade}>
               <summary>
-                Cycle outlook: {signal.action} <ChevronDown size={15} />
+                Original 7-day alert: {signal.action} <ChevronDown size={15} />
               </summary>
               <p>{signal.reason}</p>
             </details>
@@ -220,7 +228,7 @@ function Dashboard({
             A 10¢/L pump rise adds <b>{money(prefs.litres / 10)}</b> before discounts.
           </p>
         )}
-        {personalEnabled && <p className="ft-person-note">Experimental personal rule · simulated prices and demo estimate, not a live prediction.</p>}
+        {personalEnabled && <p className="ft-person-note">{personal.quote ? "Frozen Phase 6 model · simulated prices. Not live advice." : "Frozen forecast unavailable · simulated prices. No live advice."}</p>}
       </section>
       <FuelCard personal={personal} board={board} grade={prefs.grade}/>
       {other && (

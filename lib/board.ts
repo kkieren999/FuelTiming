@@ -1,3 +1,4 @@
+import type { Phase6Forecast } from "./phase6";
 import type { Timing } from "./predictions";
 import type { Fuel } from "./fuels";
 
@@ -46,6 +47,7 @@ export type Board = {
   timing?: Timing;
   sites?: MapSite[];
   history?: CycleHistory;
+  phase6?: Phase6Forecast;
 };
 export type Prices =
   Board | { state: "off" | "waiting" | "unavailable" | "invalid" | "stale"; checkedAt?: number };

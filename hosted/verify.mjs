@@ -38,10 +38,20 @@ for (const grade of fuels) {
   assert.equal(board.selected.id, station);
   assert.equal(board.history.station.at(-1), board.selected.tenths);
   assert.equal(board.timing, undefined);
+  assert.equal(board.phase6, undefined);
   assert.deepEqual(board.sites.map(s => s.id), sellers.map(s => s.id));
 }
 assert.equal(dash.history.market.length, 80);
 assert.equal(dash.history.station.at(-1), dash.selected.tenths);
+assert.equal(dash.phase6.model,"phase6-short-frozen-2026-11-30");
+assert.equal(dash.phase6.stationId,dash.selected.id);
+assert.equal(dash.phase6.tenths,dash.selected.tenths);
+assert.equal(dash.phase6.day,dash.timing.day);
+assert.equal(dash.phase6.waitCostCpl.length,5);
+assert.ok(dash.phase6.riseProbability.every((v,i,a)=>v>=0&&v<=1&&(!i||v>=a[i-1])));
+const selectedLiberty = await (await get("/api/prices?dashboard=1&station=61477691&grade=E10")).json();
+assert.equal(selectedLiberty.phase6.stationId,"61477691");
+assert.equal(selectedLiberty.phase6.tenths,selectedLiberty.selected.tenths);
 const script = await (await get("/client.js")).text();
 const chunks = [...script.matchAll(/import\("\.\/([^"]+\.js)"\)/g)];
 assert.ok(chunks.length, "MapLibre should load only on demand");

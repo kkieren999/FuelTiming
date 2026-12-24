@@ -8,11 +8,19 @@ const PERIOD = 33;
  * Numeric station IDs seed the pattern so restarts and replays agree.
  */
 export function cyclePrice(id: string, grade: Fuel, day: number): number | null {
+  if (day < 0) return null;
+  return syntheticClose(id, grade, day);
+}
+
+// Extend the very same generator backwards for causal research-feature warmup.
+// Public demo quote/history functions still reject negative days.
+export function syntheticClose(id: string, grade: Fuel, day: number): number | null {
   const site = Number(id);
-  if (!Number.isSafeInteger(site) || site < 0 || !Number.isSafeInteger(day) || day < 0) return null;
+  if (!Number.isSafeInteger(site) || site < 0 || !Number.isSafeInteger(day)) return null;
+  const mod = (n: number, d: number) => ((n % d) + d) % d;
 
   // Occasional one- or two-day gaps, staggered across stations and grades.
-  const stockDay = (site + day + stockOffset[grade]) % 97;
+  const stockDay = mod(site + day + stockOffset[grade], 97);
   if (stockDay < (site % 4 === 0 ? 2 : 1)) return null;
 
   // Flatter test series for non-petrol products. These are synthetic examples,
@@ -27,7 +35,7 @@ export function cyclePrice(id: string, grade: Fuel, day: number): number | null 
   const lag = site % 11;
   const shifted = day + PERIOD - 9 - lag;
   const cycle = Math.floor(shifted / PERIOD);
-  const age = shifted % PERIOD;
+  const age = mod(shifted, PERIOD);
 
   // Some low-cost sites hold steady. Others sit out an occasional wave.
   const discount = site % 13 < 2 ? 12 : 0;
@@ -35,7 +43,7 @@ export function cyclePrice(id: string, grade: Fuel, day: number): number | null 
   const floor = 157 + (site % 9) - discount + gradeGap;
   const variation = Math.floor(site / 11) + 3 * cycle;
   const smallRise = site % 13 === 0 || variation % 11 === 0;
-  const rise = smallRise ? 6 : 36 + (variation % 13);
+  const rise = smallRise ? 6 : 36 + mod(variation, 13);
 
   // Cut prices every one to three days after the jump. Keep pump endings at .9¢.
   const interval = 1 + Math.floor((site % 7) / 3);

@@ -1,3 +1,4 @@
+import { loadPhase6Replay } from "../server/phase6-replay";
 import { fuels, isModelGrade, type Fuel } from "../lib/fuels";
 import { loadCatalogue } from "../server/catalogue";
 import { marketPrices } from "../server/demo-history";
@@ -71,5 +72,5 @@ export function buildTape(): Tape {
     Fuel,
     Tape[Fuel]
   >;
-  return { sites, signals, ...series };
+  return { sites, signals, ...series, phase6: { E10: loadPhase6Replay("E10"), U91: loadPhase6Replay("U91") } };
 }

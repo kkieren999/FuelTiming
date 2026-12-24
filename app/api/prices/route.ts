@@ -1,3 +1,6 @@
+import { loadPhase6Replay } from "../../../server/phase6-replay";
+import { phase6At } from "../../../lib/phase6";
+import { isModelGrade } from "../../../lib/fuels";
 import { readFileSync } from "node:fs";
 import { parseFilters, project } from "../../../server/board";
 import { database, dataPath, mode } from "../../../server/config";
@@ -42,6 +45,13 @@ export function GET(request: Request) {
           filter.station,
           filter.grade,
         );
+        if (isModelGrade(filter.grade)) {
+          // A missing/mismatched replay must not hide otherwise usable prices.
+          try {
+            const forecast = phase6At(loadPhase6Replay(filter.grade), filter.station, snapshot.simDay, board.selected.tenths);
+            if (forecast) board.phase6 = forecast;
+          } catch { /* fail closed: no frozen prediction */ }
+        }
       }
     }
     return reply(board, board.state === "ready" ? 200 : 503);

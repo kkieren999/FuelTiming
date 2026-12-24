@@ -1,0 +1,29 @@
+{
+  "date_aest": "2026-12-24",
+  "status": "secondary exploratory short-cost and dev-selected price event radar; Phase5 direct comparison",
+  "historical_end": "2026-11-30",
+  "strict_prospective_start": "2027-01-01",
+  "unseen_archive_start": "2026-12-01",
+  "station_prefix": {
+    "E10": "d08dbb156e949e3e3d39b94832c8b67a5b0899407a144beecf20fe95e6f16f0c",
+    "U91": "18082c415953d710fcba18b92cfb0c2a1bc5f6b8a80897288ed92699508984d9"
+  },
+  "regime_prefix": {
+    "E10": "408a167b8cc88a8d1ef9217d77635936db8bf0144451bf9e9a99745675244e90",
+    "U91": "fa86547ff0f065d39cc2dfd6568fd348ab819475f2728a4da27240cf7a4851b2"
+  },
+  "cheap_prefix": {
+    "E10": "d5fdfcf83005ffcfaef86f32bcf04de6a0ddf8d550c1aa14459810ab1a5fab86",
+    "U91": "8d39cd1bf318a3d545650b900a808d699491fb7e7712e80abcf670e4c241eac4"
+  },
+  "code_sha256": {
+    "phase6/short_horizon.py": "d73f76a860bab6e3889c70c45b1fae528e55ab4ce26eae2f7a7071d5c6275ac1",
+    "phase6/short_shadow.py": "5211bad2590d6dd57ef0558fbc7a3c55f1fbedd80908bc5e60d667b914029ef0",
+    "phase6/protocol.json": "4f3928ff897912d4e8c21a66f277df9f9a00552391f61b38f1f0d845848c2e43",
+    "phase6/results/short-shadow.json.gz": "40b7ee2737e1e98c2ecf2d2bac530b151ad9891af3ec4d73dcd8f8587cb3f466",
+    "phase5/results/station-freeze.json": "31be702b2383abf11ce9d762237298edad382cc8d9b1b19e624d39408cc46fce",
+    "phase4/results/regime-freeze.json": "6bfc80a54e739e6c5562ed32dd22773137bbd3a839b46033266a36b342f5c754",
+    "phase3/results/freeze.json": "95f40a69373397b82048e400bb0cb8d952d4fc4919929c379811f11da0e5fd59"
+  },
+  "gate": "Both grades: >=6 complete 42-day market blocks, >=1000 cheap arrivals, >=30 distinct cheap stations. Against frozen Phase5 direct, average 1\u20135-day costly wait rate >=10% lower, average regret no higher; every horizon regret <=0.10c/L worse; paired 5-day costly-wait interval upper <0. Compare 24h and 1\u20135-day actual hike ranking vs Phase4 separately. Human review only."
+}

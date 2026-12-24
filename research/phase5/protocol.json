@@ -1,0 +1,16 @@
+{
+  "date_aest": "2026-12-24",
+  "primary": "Personalised station timing for consistently inexpensive stations",
+  "history": "same frozen 2019-01–2026-11 verified Brisbane E10/U91 archive; no independent months added",
+  "cohort": "As of decision close, at least 60 comparable local days in trailing 180 days, with >=60% of those closes within 2c/L of the cheapest of the 12 nearest other stations (and at least 5 observed peers on each comparable day). Price can be below all peers. Not selected from future outcomes.",
+  "sensitivity": "80% near-cheapest share (same support); legacy Phase 4 regional cheap flag (own_cheap_share_180 >= 0.25); all eligible station-days",
+  "development": ["2023-05-01", "2023-12-31"],
+  "evaluation": ["2024", "2025", "2026-01 to 2026-11"],
+  "fit": "same annual fit/calibration months and 150000/70000 limits as Phase 4 stable-regime comparator; pooled logistic. Cheap specialist weight 3.0 on cheaply classified historical arrivals, 1.0 otherwise. Grade-specific per-station/horizon calibration shrinkage n/(n+120), abs log-odds shift limited to 1.25; estimated solely within prior held-out calibration period.",
+  "families": ["phase4", "phase4_policy", "pooled", "station_calibrated", "cheap_weighted"],
+  "policies": [[0,1,3],[0.10,1,3],[-0.10,0.8,2],[0,1,5],[-0.10,1,3]],
+  "routing": "At each daily close, route new model and alternate rule only when current station qualifies for primary cheap cohort; otherwise use unchanged Phase 4. Do not assume cheap status is permanent.",
+  "selection": "For each family, choose policy on primary cheap development windows using equal-grade/horizon regret + 10*costly_wait fraction. Include unchanged Phase 4 as candidate; select family on same 2023 development objective; freeze before running later years. All later results retrospective; no holdout tuning.",
+  "metrics": "3/5/7 days; regret, costly wait >=10c/L above initial, within 2c of hindsight low, within 0.1c, station equal weighting and paired 42-day market blocks. Report probability metrics for price rise and saving, and named station case if available.",
+  "activation": "research only; no production change; explicit independent validation gate required"
+}
