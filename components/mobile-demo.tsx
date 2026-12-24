@@ -34,6 +34,7 @@ import { usePrices } from "./use-prices";
 import { Brand, Stations, type StationCamera } from "./stations";
 import { Cycle } from "./cycle";
 import { DemoSettings, DemoWallet } from "./demo-settings";
+import { FuelCard, RangeControl, usePersonalFuel, type PersonalFuel } from "./personal-fuel";
 import "./mobile-demo.css";
 
 const tabs = [
@@ -100,41 +101,36 @@ function Dashboard({
   date,
   go,
   gradePicker,
+  personal,
 }: {
   board: Board;
   prefs: Preferences;
   date: string;
   go: (tab: Tab, id?: string) => void;
   gradePicker: React.ReactNode;
+  personal: PersonalFuel;
 }) {
   const site = board.selected;
   if (!site)
     return (
-      <div className="ft-heading">
-        <button className="ft-action" onClick={() => go("stations")}>
-          Choose a station
-        </button>
-        {gradePicker}
-      </div>
+      <>
+        <div className="ft-heading">
+          <button className="ft-action" onClick={() => go("stations")}>Choose a station</button>
+          {gradePicker}
+        </div>
+        <FuelCard personal={personal} board={board} grade={prefs.grade}/>
+      </>
     );
   const signal = board.timing?.current;
-  const action = signal?.action;
-  const title =
-    action === "Fill up"
-      ? "Fill up soon"
-      : action === "Wait"
-        ? "Wait if you can"
-        : action === "Watch"
-          ? "Watch prices"
-          : "Keep an eye on prices";
-  const caption =
-    action === "Fill up"
-      ? "A rise of 10¢/L or more is possible in the next week."
-      : action === "Watch"
-        ? "There are early signs of a rise. Check again before filling up."
-        : action === "Wait"
-          ? "Prices may ease. Only wait if you have enough fuel."
-          : "There’s no new fill-up signal for this station.";
+  const personalEnabled = !!board.timing && site.tenths != null;
+  const rec = personal.result;
+  const action = personalEnabled
+    ? rec.action === "FILL UP" ? "Fill up" : rec.action === "WAIT" ? "Wait" : rec.action === "WATCH" ? "Watch" : "Monitor"
+    : signal?.action;
+  const title = rec.action === "FILL UP" ? "Fill up" : rec.action === "WAIT" ? "Worth waiting" : rec.action === "WATCH" ? "Watch prices" : "Check your range";
+  const caption = rec.action === "CHECK RANGE"
+    ? "Tell us how long you can safely wait for a more personalised timing recommendation."
+    : rec.message;
   const deal = fillQuote(site, prefs, date);
   const other = deal && alternative(board.sites ?? [], site.id, prefs, date, deal.total);
   const median = board.history?.market.at(-1);
@@ -160,10 +156,10 @@ function Dashboard({
         <div className="ft-wash">
           <div className="ft-kicker">
             <TrendingUp size={17} />{" "}
-            {signal ? "7-day outlook" : "Queensland · " + fuelName[board.grade]}
+            {personalEnabled ? "Personal timing · test mode" : "Queensland · " + fuelName[board.grade]}
           </div>
           <h1>
-            {signal
+            {personalEnabled
               ? title
               : missing
                 ? "No report here"
@@ -172,7 +168,7 @@ function Dashboard({
                   : comparison}
           </h1>
           <p>
-            {signal
+            {personalEnabled
               ? caption
               : missing
                 ? "This station has no recorded price for " + fuelName[board.grade] + "."
@@ -187,10 +183,12 @@ function Dashboard({
               Find {fuelName[board.grade]} stations
             </button>
           )}
+          {personalEnabled && <RangeControl personal={personal}/>}
+          {personalEnabled && personal.sample && <p className="ft-range-note">Sample routine selected — your own visits are unchanged.</p>}
           {signal && (
             <details key={site.id + board.grade}>
               <summary>
-                Why this outlook? <ChevronDown size={15} />
+                Cycle outlook: {signal.action} <ChevronDown size={15} />
               </summary>
               <p>{signal.reason}</p>
             </details>
@@ -222,7 +220,9 @@ function Dashboard({
             A 10¢/L pump rise adds <b>{money(prefs.litres / 10)}</b> before discounts.
           </p>
         )}
+        {personalEnabled && <p className="ft-person-note">Experimental personal rule · simulated prices and demo estimate, not a live prediction.</p>}
       </section>
+      <FuelCard personal={personal} board={board} grade={prefs.grade}/>
       {other && (
         <button className="ft-card ft-line-item" onClick={() => go("stations", other.site.id)}>
           <WalletCards size={20} />
@@ -359,6 +359,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         : null);
   const grade = filters?.grade ?? prefs.grade;
   const active = { ...prefs, grade };
+  const personal = usePersonalFuel(ready, grade);
   const gradePicker = <FuelPicker compact value={grade} change={changeGrade} />;
   const day = board?.history?.day ?? board?.timing?.day;
   const date = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
@@ -422,6 +423,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 date={date}
                 go={go}
                 gradePicker={gradePicker}
+                personal={personal}
               />
             )}
             {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} />}
@@ -474,6 +476,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             Checking prices…
           </div>
         )}
+        {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade}/>}
       </main>
       <nav className="ft-tabs" aria-label="FuelTiming">
         {tabs.map(([id, title, Icon]) => (

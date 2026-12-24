@@ -4,6 +4,10 @@
 
 This private deployment is for testing while Queensland API approval is pending. Sign in with the owner's ChatGPT account. The GitHub repository is public, but the demo requires access. The app uses generated prices and a separate historical archive. It has no Queensland API credentials.
 
+## Phase 8 — personal timing and My Fuel Card
+
+In Dashboard, use **Set waiting limit** and confirm your actual safe waiting range. **Try sample routine** loads a separate fictional card; use **I've filled up** to log genuine visits (you can also add past visits). History and optional paid price/litres stay on this device. Sample mode is not saved into real history. The personal rule uses a historical simulated-input adapter, not the frozen Phase 6 price model; real timing scores remain unscored until verified matching pump windows exist. See [PHASE8.md](PHASE8.md) for testing and limitations.
+
 ## Queensland coverage
 
 Use the fuel picker on Dashboard, Stations, Cycle or Wallet. The demo remembers your choice on this device. It covers E10, Unleaded 91, Premium 95/96, Premium 98, Diesel, Premium diesel, LPG, E85 and Opal. Each station appears only for products with a valid report in the [historical catalogue](DATA.md). Current trading status and fuel availability are unverified. A favourite stays saved if you choose a product that station never reported.
