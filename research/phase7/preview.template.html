@@ -1,0 +1,89 @@
+<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FuelTiming · Personal timing lab</title>
+<style>
+:root{color-scheme:light;--ink:#18362c;--green:#17694f;--muted:#687870;--line:#dce5df;--bg:#f3f6f4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:470px;margin:auto;padding:20px 18px 32px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:19px}h1{font-size:24px;letter-spacing:-1.1px;margin:0;display:flex;align-items:center;gap:9px}h1 span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green);color:white;font-size:19px}
+.tag{font-size:11px;color:#51695c;background:#e5ede7;border-radius:20px;padding:5px 9px;font-weight:650}.card{background:white;border:1px solid var(--line);border-radius:19px;padding:16px;margin:12px 0}
+.label,small{color:var(--muted);font-size:12px;line-height:1.45}h2{font-size:16px;margin:0 0 12px}p{margin:8px 0;font-size:13px;line-height:1.5}select,button{font:inherit}select{width:100%;color:var(--ink);background:#f7f9f7;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:6px;font-size:14px}button{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:11px;cursor:pointer;padding:11px;font-weight:650;font-size:13px}button.primary{background:var(--green);color:#fff;border:none;width:100%}button:disabled{opacity:.45;cursor:not-allowed}.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.amount{font-weight:740;font-size:42px;line-height:1.1;letter-spacing:-1.9px}.amount span{font-weight:600;font-size:16px;letter-spacing:0}.hero{background:#e7f1e9;border:1px solid #cee3d6}.action{font-size:29px;line-height:1.1;letter-spacing:-1px;margin:6px 0;font-weight:750;color:#155c46}.hero[data-action="FILL UP"]{background:#e5f1e7}.hero[data-action="WAIT"]{background:#f7f0df;border-color:#e8dbb8}.hero[data-action="WAIT"] .action{color:#85601e}.hero[data-action="CHECK RANGE"],.hero[data-action="WATCH"]{background:#fff;border-color:var(--line)}.hero[data-action="CHECK RANGE"] .action,.hero[data-action="WATCH"] .action{color:var(--ink)}
+.wallet{background:linear-gradient(145deg,#174d3b,#20654c);color:#fff;border:none}.wallet small,.wallet .label{color:#bedbd0}.stampgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:15px 0}.stamp{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#d5ecda;color:#174e3b;font-size:19px;font-weight:800}.stamp.empty{background:#ffffff11;border:1px dashed #a4c2b7;color:#a4c2b7;font-size:14px}.score{font-size:28px;font-weight:730}.value{font-size:20px;font-weight:700}.head{font-weight:660;font-size:15px}.hr{height:1px;background:var(--line);margin:14px 0}#walletActions{display:flex;gap:8px}#walletActions button{flex:1}#notice{color:#9d401c}.foot{font-size:11px;color:var(--muted);line-height:1.5}a{color:var(--green)}@media(min-width:650px){main{padding-top:28px}}
+</style>
+<main>
+<header><h1><span>↗</span>FuelTiming</h1><span class="tag">Research demo</span></header>
+<div class="card" style="margin-top:0">
+  <div class="flex"><div><div class="head">Liberty Annerley</div><div class="label">E10 · historical close</div></div><div class="amount"><b id="price">—</b><span>¢/L</span></div></div>
+  <div class="label" id="date"></div>
+  <div class="hr"></div>
+  <label class="label" for="case">Historical scenario</label><select id="case"></select>
+</div>
+<div class="card hero" id="hero" data-action="CHECK RANGE">
+  <div class="label">Your personalised recommendation</div><div id="action" class="action">CHECK RANGE</div>
+  <p id="reason">Confirm your current range.</p>
+  <div class="hr"></div>
+  <div class="grid"><div><div class="label">Your routine</div><div class="value" id="routine">—</div></div><div><div class="label">Phase 6 comparison</div><div class="value" id="baseline">—</div></div></div>
+</div>
+<div class="card">
+  <h2>When do you need fuel?</h2>
+  <label class="label" for="safe">Maximum safe waiting time (simulated)</label>
+  <select id="safe"><option value="">Select your deadline</option><option value="0">Today — need fuel now</option><option value="1">24 hours</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option></select>
+  <p><button class="primary" id="confirm">Confirm range</button></p>
+  <small>A stamp cannot tell us how much fuel is left. Confirm the actual range and planned driving in the eventual app.</small>
+</div>
+<div class="card wallet">
+  <div class="flex"><h2 style="margin:0">My Fuel Card</h2><span class="tag" style="background:#ffffff18;color:#fff">Simulated visits</span></div>
+  <div class="stampgrid" id="stamps"></div>
+  <div class="flex"><div><div class="label">Recorded visits</div><div class="score" id="count">0</div></div><div><div class="label">Timing score</div><div class="score" id="score">—</div></div></div>
+  <small id="scoreDetail">Only matched completed price windows count.</small>
+</div>
+<div id="walletActions"><button id="add" class="primary">+ I've filled up</button><button id="remove">Remove last</button></div>
+<div id="notice" role="status"></div>
+<div class="card"><label class="label" for="profile">Try a different simulated refill routine</label><select id="profile"><option>Weekly</option><option>Frequent</option><option>Fortnightly</option><option>New driver</option></select>
+  <div class="hr"></div><div class="grid"><div><div class="label">Typical interval</div><div id="interval" class="value">—</div></div><div><div class="label">Routine reliability</div><div id="reliability" class="value">—</div></div></div>
+  <p id="rangeHint" class="label"></p>
+  <button id="reset">Reset example</button>
+</div>
+<p class="foot">Historical prices and synthetic stamp patterns only. The recommendation illustrates the experimental personal policy selected among personal candidates on 2023 simulations; Phase 4 was the overall development winner. No live fuel prices, no real purchase records, no production changes. This example does not save personal data.</p>
+</main>
+<script type="module">
+/*__ENGINE__*/
+/*__PERSONAL__*/
+const DATA=/*__DATA__*/;
+const $=id=>document.getElementById(id);let ci=0,profile="Weekly",fills=[],benchmarks={},confirmation=null;
+function current(){return DATA.cases[ci]}
+function reset(){
+ const c=current(),pattern=c.patterns[profile];
+ fills=pattern?pattern.fills.map(f=>({...f})):[];benchmarks=pattern?{...pattern.benchmarks}:{};
+ confirmation=null;$("safe").value="";$("notice").textContent="";render();
+}
+function render(){
+ const c=current(),card=personalEngine.personalScore(fills,"demo",c.now,benchmarks);
+ const input={fills,vehicleId:"demo",stationId:c.quote.stationId,grade:"E10",now:c.now,confirmation,quote:c.quote};
+ const personal=personalEngine.recommend({...input,policy:"personal_soft_zero"}),baseline=personalEngine.recommend({...input,policy:"phase6"});
+ $("price").textContent=c.quote.pumpCpl.toFixed(1);$("date").textContent=c.now.slice(0,10)+" • AEST daily close";
+ $("hero").dataset.action=personal.action;$("action").textContent=personal.action;$("reason").textContent=personal.message;
+ $("baseline").textContent=baseline.action;
+ $("routine").textContent=personal.routine===null?"Learning":personal.routine.regular?(personal.routine.median<=0?"Due around now":Math.ceil(personal.routine.median)+" day(s)"):"Variable";
+ $("count").textContent=card.stamps;$("score").textContent=card.timingScore===null?"—":card.timingScore+"%";
+ $("scoreDetail").textContent=card.eligible+" matched mature simulated outcome(s); "+card.unavailable+" unscored";
+ const stamps=[];for(let i=0;i<Math.max(6,Math.ceil(card.stamps/6)*6);i++){const b=document.createElement("div");b.className="stamp"+(i>=card.stamps?" empty":"");b.textContent=i<card.stamps?"✓":"·";stamps.push(b)}$("stamps").replaceChildren(...stamps);
+ $("interval").textContent=card.cadence.medianDays===null?"—":card.cadence.medianDays.toFixed(1)+" days";
+ $("reliability").textContent=card.cadence.consistency==="regular"?"Regular":card.cadence.consistency==="variable"?"Variable":"Learning";
+ $("rangeHint").textContent=card.cadence.message;
+ $("remove").disabled=!fills.length;
+}
+for(let i=0;i<DATA.cases.length;i++){const o=document.createElement("option");o.value=String(i);o.textContent=DATA.cases[i].label;$("case").append(o)}
+$("case").value="0";$("profile").value=profile;
+$("case").onchange=()=>{ci=Number($("case").value);reset()};$("profile").onchange=()=>{profile=$("profile").value;reset()};
+$("confirm").onclick=()=>{
+ const chosen=$("safe").value;
+ if(chosen===""){confirmation=null;$("notice").textContent="Select a safe waiting deadline.";render();return}
+ confirmation={vehicleId:"demo",confirmedAt:current().now,maxSafeWaitDays:Number(chosen)};$("notice").textContent="";render();
+};
+$("add").onclick=()=>{
+ const c=current();try{fills=scoreEngine.recordFill(fills,{id:"new-"+c.now,vehicleId:"demo",at:c.now,stationId:c.quote.stationId,grade:"E10"},c.now);
+ confirmation=null;$("safe").value="";$("notice").textContent="Stamp added. Range must be confirmed again."}catch(e){$("notice").textContent=e.message}render();
+};
+$("remove").onclick=()=>{if(!fills.length)return;fills=scoreEngine.deleteFill(fills,fills.at(-1).id);confirmation=null;$("safe").value="";$("notice").textContent="Stamp removed. Range must be confirmed again.";render()};
+$("reset").onclick=reset;reset();
+</script></html>
