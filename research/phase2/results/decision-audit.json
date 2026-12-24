@@ -1,0 +1,877 @@
+{
+  "audit": {
+    "scalar_replays": 3000,
+    "phase1_exact_comparator": true,
+    "quote_age_subset": "all 8 closes age <=7 days"
+  },
+  "baseline_benchmarks": {
+    "buy_now": {
+      "E10": {
+        "n": 56580,
+        "mean_paid": 197.01397705078125,
+        "regret": 5.165765285491943,
+        "expensive10": 0.0,
+        "within2": 0.574955814775539,
+        "mean_wait": 0.0,
+        "bought_now": 1.0,
+        "mean_saving_vs_now": 0.0
+      },
+      "U91": {
+        "n": 68336,
+        "mean_paid": 199.47439575195312,
+        "regret": 5.0972747802734375,
+        "expensive10": 0.0,
+        "within2": 0.5771335752751112,
+        "mean_wait": 0.0,
+        "bought_now": 1.0,
+        "mean_saving_vs_now": 0.0
+      }
+    },
+    "weekday": {
+      "E10": {
+        "n": 56580,
+        "mean_paid": 197.39132690429688,
+        "regret": 5.543107032775879,
+        "expensive10": 0.05293389890420643,
+        "within2": 0.5218451749734888,
+        "mean_wait": 2.1409508660303995,
+        "bought_now": 0.28427006009190525,
+        "mean_saving_vs_now": -0.37734174728393555
+      },
+      "U91": {
+        "n": 68336,
+        "mean_paid": 199.8341064453125,
+        "regret": 5.457010746002197,
+        "expensive10": 0.052710138140950595,
+        "within2": 0.5247014750643877,
+        "mean_wait": 2.141448138609225,
+        "bought_now": 0.2842864668695856,
+        "mean_saving_vs_now": -0.3597356975078583
+      }
+    },
+    "approx_simple_breadth": {
+      "E10": {
+        "n": 56580,
+        "mean_paid": 196.38389587402344,
+        "regret": 4.535678863525391,
+        "expensive10": 0.1871332626369742,
+        "within2": 0.6620360551431601,
+        "mean_wait": 6.7018381053375755,
+        "bought_now": 0.025256274301873452,
+        "mean_saving_vs_now": 0.6300865411758423
+      },
+      "U91": {
+        "n": 68336,
+        "mean_paid": 198.8548126220703,
+        "regret": 4.477701187133789,
+        "expensive10": 0.18805607586045422,
+        "within2": 0.6639838445328963,
+        "mean_wait": 6.691758370405057,
+        "bought_now": 0.02612093186607352,
+        "mean_saving_vs_now": 0.6195740103721619
+      }
+    }
+  },
+  "fresh_subset": {
+    "champion": {
+      "E10": {
+        "n": 45690,
+        "mean_paid": 197.18699645996094,
+        "regret": 4.424574375152588,
+        "expensive10": 0.18430728824688117,
+        "within2": 0.6545195885314073,
+        "mean_wait": 6.626854891661195,
+        "bought_now": 0.01597723790763843,
+        "mean_saving_vs_now": 1.4265310764312744
+      },
+      "U91": {
+        "n": 54390,
+        "mean_paid": 199.7090301513672,
+        "regret": 4.489591598510742,
+        "expensive10": 0.19056811913954771,
+        "within2": 0.6486118771833057,
+        "mean_wait": 6.63697370840228,
+        "bought_now": 0.015977201691487405,
+        "mean_saving_vs_now": 1.32569420337677
+      }
+    },
+    "selected": {
+      "E10": {
+        "n": 45690,
+        "mean_paid": 194.8245391845703,
+        "regret": 2.0621163845062256,
+        "expensive10": 0.07043116655723353,
+        "within2": 0.7962792733639746,
+        "mean_wait": 4.388487634055592,
+        "bought_now": 0.2549792077040928,
+        "mean_saving_vs_now": 3.7889890670776367
+      },
+      "U91": {
+        "n": 54390,
+        "mean_paid": 197.2317657470703,
+        "regret": 2.0123238563537598,
+        "expensive10": 0.0679720536863394,
+        "within2": 0.795311638168781,
+        "mean_wait": 4.318643132928847,
+        "bought_now": 0.26376172090457806,
+        "mean_saving_vs_now": 3.802962064743042
+      }
+    }
+  },
+  "favorite_stations": {
+    "61401545": {
+      "old": {
+        "E10": {
+          "n": 292,
+          "mean_paid": 199.10205078125,
+          "regret": 3.030136823654175,
+          "expensive10": 0.17123287671232876,
+          "within2": 0.7465753424657534,
+          "mean_wait": 6.417808219178082,
+          "bought_now": 0.0273972602739726,
+          "mean_saving_vs_now": 1.3595890998840332
+        },
+        "U91": {
+          "n": 327,
+          "mean_paid": 199.65902709960938,
+          "regret": 3.4262993335723877,
+          "expensive10": 0.18960244648318042,
+          "within2": 0.7247706422018348,
+          "mean_wait": 6.363914373088685,
+          "bought_now": 0.03058103975535168,
+          "mean_saving_vs_now": 0.5730886459350586
+        }
+      },
+      "new": {
+        "E10": {
+          "n": 292,
+          "mean_paid": 196.8726043701172,
+          "regret": 0.8006848096847534,
+          "expensive10": 0.023972602739726026,
+          "within2": 0.9041095890410958,
+          "mean_wait": 3.4554794520547945,
+          "bought_now": 0.3904109589041096,
+          "mean_saving_vs_now": 3.589040994644165
+        },
+        "U91": {
+          "n": 327,
+          "mean_paid": 197.16177368164062,
+          "regret": 0.9290518760681152,
+          "expensive10": 0.03058103975535168,
+          "within2": 0.8868501529051988,
+          "mean_wait": 3.510703363914373,
+          "bought_now": 0.36085626911314983,
+          "mean_saving_vs_now": 3.07033634185791
+        }
+      },
+      "illustrative_success": {
+        "start": "2026-02-26",
+        "sequence": [
+          {
+            "date": "2026-02-26",
+            "price": 197.89999389648438,
+            "remaining_days": 7,
+            "rise_probability": 0.0006166177336126566,
+            "saving_probability": 0.24647115170955658,
+            "tomorrow_rise_probability": 0.00013194962230045348,
+            "action": "Wait"
+          },
+          {
+            "date": "2026-02-27",
+            "price": 197.89999389648438,
+            "remaining_days": 6,
+            "rise_probability": 0.000219996742089279,
+            "saving_probability": 0.3764476776123047,
+            "tomorrow_rise_probability": 0.00011810670548584312,
+            "action": "Wait"
+          },
+          {
+            "date": "2026-02-28",
+            "price": 197.89999389648438,
+            "remaining_days": 5,
+            "rise_probability": 0.00012202138896100223,
+            "saving_probability": 0.43331390619277954,
+            "tomorrow_rise_probability": 0.00011810670548584312,
+            "action": "Wait"
+          },
+          {
+            "date": "2026-03-01",
+            "price": 197.89999389648438,
+            "remaining_days": 4,
+            "rise_probability": 0.00011810670548584312,
+            "saving_probability": 0.3788067698478699,
+            "tomorrow_rise_probability": 0.00011810670548584312,
+            "action": "Wait"
+          },
+          {
+            "date": "2026-03-02",
+            "price": 197.89999389648438,
+            "remaining_days": 3,
+            "rise_probability": 0.0002562892623245716,
+            "saving_probability": 0.2501230537891388,
+            "tomorrow_rise_probability": 0.00016583989781793207,
+            "action": "Wait"
+          },
+          {
+            "date": "2026-03-03",
+            "price": 197.89999389648438,
+            "remaining_days": 2,
+            "rise_probability": 0.005990299396216869,
+            "saving_probability": 0.01295187696814537,
+            "tomorrow_rise_probability": 0.0031781389843672514,
+            "action": "Fill up"
+          }
+        ],
+        "chosen_price": 197.89999389648438,
+        "champion_price": 207.89999389648438,
+        "oracle_price": 197.89999389648438
+      }
+    },
+    "61477691": {
+      "old": {
+        "E10": {
+          "n": 299,
+          "mean_paid": 179.7973175048828,
+          "regret": 4.0103678703308105,
+          "expensive10": 0.1505016722408027,
+          "within2": 0.6789297658862876,
+          "mean_wait": 6.5719063545150505,
+          "bought_now": 0.020066889632107024,
+          "mean_saving_vs_now": -0.36020082235336304
+        },
+        "U91": {
+          "n": 309,
+          "mean_paid": 184.66343688964844,
+          "regret": 4.1297736167907715,
+          "expensive10": 0.1715210355987055,
+          "within2": 0.6731391585760518,
+          "mean_wait": 6.4045307443365695,
+          "bought_now": 0.025889967637540454,
+          "mean_saving_vs_now": -0.5867313742637634
+        }
+      },
+      "new": {
+        "E10": {
+          "n": 299,
+          "mean_paid": 177.83779907226562,
+          "regret": 2.0508358478546143,
+          "expensive10": 0.11036789297658862,
+          "within2": 0.8060200668896321,
+          "mean_wait": 4.548494983277592,
+          "bought_now": 0.25418060200668896,
+          "mean_saving_vs_now": 1.599331259727478
+        },
+        "U91": {
+          "n": 309,
+          "mean_paid": 182.514892578125,
+          "regret": 1.9812297821044922,
+          "expensive10": 0.0970873786407767,
+          "within2": 0.8220064724919094,
+          "mean_wait": 3.9805825242718447,
+          "bought_now": 0.3333333333333333,
+          "mean_saving_vs_now": 1.561812400817871
+        }
+      },
+      "illustrative_success": {
+        "start": "2026-07-27",
+        "sequence": [
+          {
+            "date": "2026-07-27",
+            "price": 174.5,
+            "remaining_days": 7,
+            "rise_probability": 0.019465357065200806,
+            "saving_probability": 0.06152354180812836,
+            "tomorrow_rise_probability": 0.001977472798898816,
+            "action": "Wait"
+          },
+          {
+            "date": "2026-07-28",
+            "price": 174.5,
+            "remaining_days": 6,
+            "rise_probability": 0.052942175418138504,
+            "saving_probability": 0.033742159605026245,
+            "tomorrow_rise_probability": 0.005970749072730541,
+            "action": "Fill up"
+          }
+        ],
+        "chosen_price": 174.5,
+        "champion_price": 187.5,
+        "oracle_price": 174.5
+      }
+    }
+  },
+  "monthly_alert_errors": {
+    "2026-01": {
+      "E10": {
+        "scheduled": 308,
+        "original_hits": 137,
+        "fill": 188,
+        "hits": 130,
+        "precision7": 0.6914893617021277,
+        "retention": 0.948905109489051,
+        "distinct_rises": 99,
+        "distinct_original_rises": 102,
+        "median_lead": 2.0,
+        "horizons": {
+          "3": {
+            "hits": 91,
+            "precision": 0.48404255319148937
+          },
+          "5": {
+            "hits": 124,
+            "precision": 0.6595744680851063
+          },
+          "7": {
+            "hits": 130,
+            "precision": 0.6914893617021277
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 376,
+        "original_hits": 163,
+        "fill": 246,
+        "hits": 162,
+        "precision7": 0.6585365853658537,
+        "retention": 0.9938650306748467,
+        "distinct_rises": 110,
+        "distinct_original_rises": 111,
+        "median_lead": 3.0,
+        "horizons": {
+          "3": {
+            "hits": 108,
+            "precision": 0.43902439024390244
+          },
+          "5": {
+            "hits": 147,
+            "precision": 0.5975609756097561
+          },
+          "7": {
+            "hits": 162,
+            "precision": 0.6585365853658537
+          }
+        }
+      }
+    },
+    "2026-02": {
+      "E10": {
+        "scheduled": 252,
+        "original_hits": 194,
+        "fill": 195,
+        "hits": 180,
+        "precision7": 0.9230769230769231,
+        "retention": 0.9278350515463918,
+        "distinct_rises": 123,
+        "distinct_original_rises": 130,
+        "median_lead": 3.0,
+        "horizons": {
+          "3": {
+            "hits": 114,
+            "precision": 0.5846153846153846
+          },
+          "5": {
+            "hits": 162,
+            "precision": 0.8307692307692308
+          },
+          "7": {
+            "hits": 180,
+            "precision": 0.9230769230769231
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 321,
+        "original_hits": 236,
+        "fill": 244,
+        "hits": 216,
+        "precision7": 0.8852459016393442,
+        "retention": 0.9152542372881356,
+        "distinct_rises": 142,
+        "distinct_original_rises": 155,
+        "median_lead": 3.0,
+        "horizons": {
+          "3": {
+            "hits": 133,
+            "precision": 0.5450819672131147
+          },
+          "5": {
+            "hits": 184,
+            "precision": 0.7540983606557377
+          },
+          "7": {
+            "hits": 216,
+            "precision": 0.8852459016393442
+          }
+        }
+      }
+    },
+    "2026-03": {
+      "E10": {
+        "scheduled": 283,
+        "original_hits": 209,
+        "fill": 240,
+        "hits": 196,
+        "precision7": 0.8166666666666667,
+        "retention": 0.937799043062201,
+        "distinct_rises": 113,
+        "distinct_original_rises": 120,
+        "median_lead": 3.5,
+        "horizons": {
+          "3": {
+            "hits": 98,
+            "precision": 0.4083333333333333
+          },
+          "5": {
+            "hits": 147,
+            "precision": 0.6125
+          },
+          "7": {
+            "hits": 196,
+            "precision": 0.8166666666666667
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 358,
+        "original_hits": 265,
+        "fill": 294,
+        "hits": 241,
+        "precision7": 0.8197278911564626,
+        "retention": 0.909433962264151,
+        "distinct_rises": 126,
+        "distinct_original_rises": 143,
+        "median_lead": 4.0,
+        "horizons": {
+          "3": {
+            "hits": 108,
+            "precision": 0.3673469387755102
+          },
+          "5": {
+            "hits": 176,
+            "precision": 0.5986394557823129
+          },
+          "7": {
+            "hits": 241,
+            "precision": 0.8197278911564626
+          }
+        }
+      }
+    },
+    "2026-04": {
+      "E10": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      }
+    },
+    "2026-05": {
+      "E10": {
+        "scheduled": 222,
+        "original_hits": 98,
+        "fill": 142,
+        "hits": 96,
+        "precision7": 0.676056338028169,
+        "retention": 0.9795918367346939,
+        "distinct_rises": 81,
+        "distinct_original_rises": 81,
+        "median_lead": 2.0,
+        "horizons": {
+          "3": {
+            "hits": 75,
+            "precision": 0.528169014084507
+          },
+          "5": {
+            "hits": 92,
+            "precision": 0.647887323943662
+          },
+          "7": {
+            "hits": 96,
+            "precision": 0.676056338028169
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 260,
+        "original_hits": 121,
+        "fill": 179,
+        "hits": 116,
+        "precision7": 0.6480446927374302,
+        "retention": 0.9586776859504132,
+        "distinct_rises": 98,
+        "distinct_original_rises": 99,
+        "median_lead": 2.0,
+        "horizons": {
+          "3": {
+            "hits": 91,
+            "precision": 0.5083798882681564
+          },
+          "5": {
+            "hits": 111,
+            "precision": 0.6201117318435754
+          },
+          "7": {
+            "hits": 116,
+            "precision": 0.6480446927374302
+          }
+        }
+      }
+    },
+    "2026-06": {
+      "E10": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      }
+    },
+    "2026-07": {
+      "E10": {
+        "scheduled": 275,
+        "original_hits": 171,
+        "fill": 257,
+        "hits": 163,
+        "precision7": 0.6342412451361867,
+        "retention": 0.9532163742690059,
+        "distinct_rises": 158,
+        "distinct_original_rises": 166,
+        "median_lead": 5.0,
+        "horizons": {
+          "3": {
+            "hits": 45,
+            "precision": 0.17509727626459143
+          },
+          "5": {
+            "hits": 98,
+            "precision": 0.38132295719844356
+          },
+          "7": {
+            "hits": 163,
+            "precision": 0.6342412451361867
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 308,
+        "original_hits": 181,
+        "fill": 294,
+        "hits": 179,
+        "precision7": 0.608843537414966,
+        "retention": 0.988950276243094,
+        "distinct_rises": 171,
+        "distinct_original_rises": 173,
+        "median_lead": 5.0,
+        "horizons": {
+          "3": {
+            "hits": 55,
+            "precision": 0.1870748299319728
+          },
+          "5": {
+            "hits": 100,
+            "precision": 0.3401360544217687
+          },
+          "7": {
+            "hits": 179,
+            "precision": 0.608843537414966
+          }
+        }
+      }
+    },
+    "2026-08": {
+      "E10": {
+        "scheduled": 6,
+        "original_hits": 5,
+        "fill": 6,
+        "hits": 5,
+        "precision7": 0.8333333333333334,
+        "retention": 1.0,
+        "distinct_rises": 5,
+        "distinct_original_rises": 5,
+        "median_lead": 3.0,
+        "horizons": {
+          "3": {
+            "hits": 4,
+            "precision": 0.6666666666666666
+          },
+          "5": {
+            "hits": 5,
+            "precision": 0.8333333333333334
+          },
+          "7": {
+            "hits": 5,
+            "precision": 0.8333333333333334
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 9,
+        "original_hits": 8,
+        "fill": 8,
+        "hits": 7,
+        "precision7": 0.875,
+        "retention": 0.875,
+        "distinct_rises": 7,
+        "distinct_original_rises": 8,
+        "median_lead": 3.0,
+        "horizons": {
+          "3": {
+            "hits": 6,
+            "precision": 0.75
+          },
+          "5": {
+            "hits": 7,
+            "precision": 0.875
+          },
+          "7": {
+            "hits": 7,
+            "precision": 0.875
+          }
+        }
+      }
+    },
+    "2026-09": {
+      "E10": {
+        "scheduled": 39,
+        "original_hits": 38,
+        "fill": 39,
+        "hits": 38,
+        "precision7": 0.9743589743589743,
+        "retention": 1.0,
+        "distinct_rises": 37,
+        "distinct_original_rises": 37,
+        "median_lead": 4.0,
+        "horizons": {
+          "3": {
+            "hits": 14,
+            "precision": 0.358974358974359
+          },
+          "5": {
+            "hits": 36,
+            "precision": 0.9230769230769231
+          },
+          "7": {
+            "hits": 38,
+            "precision": 0.9743589743589743
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 38,
+        "original_hits": 37,
+        "fill": 38,
+        "hits": 37,
+        "precision7": 0.9736842105263158,
+        "retention": 1.0,
+        "distinct_rises": 35,
+        "distinct_original_rises": 35,
+        "median_lead": 4.0,
+        "horizons": {
+          "3": {
+            "hits": 13,
+            "precision": 0.34210526315789475
+          },
+          "5": {
+            "hits": 35,
+            "precision": 0.9210526315789473
+          },
+          "7": {
+            "hits": 37,
+            "precision": 0.9736842105263158
+          }
+        }
+      }
+    },
+    "2026-10": {
+      "E10": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      }
+    },
+    "2026-11": {
+      "E10": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      },
+      "U91": {
+        "scheduled": 0,
+        "original_hits": 0,
+        "fill": 0,
+        "hits": 0,
+        "precision7": null,
+        "retention": null,
+        "distinct_rises": 0,
+        "distinct_original_rises": 0,
+        "median_lead": null,
+        "horizons": {
+          "3": {
+            "hits": 0,
+            "precision": null
+          },
+          "5": {
+            "hits": 0,
+            "precision": null
+          },
+          "7": {
+            "hits": 0,
+            "precision": null
+          }
+        }
+      }
+    }
+  }
+}

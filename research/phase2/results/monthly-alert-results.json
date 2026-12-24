@@ -1,0 +1,900 @@
+{
+  "dev": {
+    "logistic": {
+      "alerts": {
+        "E10": {
+          "scheduled": 752,
+          "original_hits": 661,
+          "fill": 662,
+          "hits": 627,
+          "precision7": 0.947129909365559,
+          "retention": 0.9485627836611196,
+          "distinct_rises": 524,
+          "distinct_original_rises": 538,
+          "median_lead": 2.0,
+          "horizons": {
+            "3": {
+              "hits": 506,
+              "precision": 0.7643504531722054
+            },
+            "5": {
+              "hits": 606,
+              "precision": 0.9154078549848943
+            },
+            "7": {
+              "hits": 627,
+              "precision": 0.947129909365559
+            }
+          }
+        },
+        "U91": {
+          "scheduled": 891,
+          "original_hits": 800,
+          "fill": 791,
+          "hits": 748,
+          "precision7": 0.9456384323640961,
+          "retention": 0.935,
+          "distinct_rises": 627,
+          "distinct_original_rises": 660,
+          "median_lead": 2.0,
+          "horizons": {
+            "3": {
+              "hits": 608,
+              "precision": 0.7686472819216182
+            },
+            "5": {
+              "hits": 726,
+              "precision": 0.9178255372945638
+            },
+            "7": {
+              "hits": 748,
+              "precision": 0.9456384323640961
+            }
+          }
+        }
+      },
+      "monthly": [
+        {
+          "month": "2023-05",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-01-31",
+            "cal_start": "2023-02-01",
+            "cal_end": "2023-04-30",
+            "fit_alerts": 12402,
+            "cal_alerts": 1034
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-06",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-02-28",
+            "cal_start": "2023-03-01",
+            "cal_end": "2023-05-31",
+            "fit_alerts": 12863,
+            "cal_alerts": 354
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-07",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-03-31",
+            "cal_start": "2023-04-01",
+            "cal_end": "2023-06-30",
+            "fit_alerts": 13082,
+            "cal_alerts": 671
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-08",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-04-30",
+            "cal_start": "2023-05-01",
+            "cal_end": "2023-07-31",
+            "fit_alerts": 13436,
+            "cal_alerts": 552
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-09",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-05-31",
+            "cal_start": "2023-06-01",
+            "cal_end": "2023-08-31",
+            "fit_alerts": 13436,
+            "cal_alerts": 552
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-10",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-06-30",
+            "cal_start": "2023-07-01",
+            "cal_end": "2023-09-30",
+            "fit_alerts": 13753,
+            "cal_alerts": 501
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-11",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-07-31",
+            "cal_start": "2023-08-01",
+            "cal_end": "2023-10-31",
+            "fit_alerts": 13988,
+            "cal_alerts": 590
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-12",
+          "split": {
+            "fit_start": "2019-01-01",
+            "fit_end": "2023-08-31",
+            "cal_start": "2023-09-01",
+            "cal_end": "2023-11-30",
+            "fit_alerts": 14254,
+            "cal_alerts": 741
+          },
+          "threshold_fallback_days": 0
+        }
+      ]
+    },
+    "boosted_recent": {
+      "alerts": {
+        "E10": {
+          "scheduled": 752,
+          "original_hits": 661,
+          "fill": 662,
+          "hits": 625,
+          "precision7": 0.9441087613293051,
+          "retention": 0.9455370650529501,
+          "distinct_rises": 522,
+          "distinct_original_rises": 538,
+          "median_lead": 2.0,
+          "horizons": {
+            "3": {
+              "hits": 503,
+              "precision": 0.7598187311178247
+            },
+            "5": {
+              "hits": 602,
+              "precision": 0.9093655589123867
+            },
+            "7": {
+              "hits": 625,
+              "precision": 0.9441087613293051
+            }
+          }
+        },
+        "U91": {
+          "scheduled": 891,
+          "original_hits": 800,
+          "fill": 803,
+          "hits": 759,
+          "precision7": 0.9452054794520548,
+          "retention": 0.94875,
+          "distinct_rises": 641,
+          "distinct_original_rises": 660,
+          "median_lead": 2.0,
+          "horizons": {
+            "3": {
+              "hits": 612,
+              "precision": 0.7621419676214197
+            },
+            "5": {
+              "hits": 734,
+              "precision": 0.9140722291407223
+            },
+            "7": {
+              "hits": 759,
+              "precision": 0.9452054794520548
+            }
+          }
+        }
+      },
+      "monthly": [
+        {
+          "month": "2023-05",
+          "split": {
+            "fit_start": "2021-02-01",
+            "fit_end": "2023-01-31",
+            "cal_start": "2023-02-01",
+            "cal_end": "2023-04-30",
+            "fit_alerts": 6227,
+            "cal_alerts": 1034
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-06",
+          "split": {
+            "fit_start": "2021-03-01",
+            "fit_end": "2023-02-28",
+            "cal_start": "2023-03-01",
+            "cal_end": "2023-05-31",
+            "fit_alerts": 6437,
+            "cal_alerts": 354
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-07",
+          "split": {
+            "fit_start": "2021-04-01",
+            "fit_end": "2023-03-31",
+            "cal_start": "2023-04-01",
+            "cal_end": "2023-06-30",
+            "fit_alerts": 6336,
+            "cal_alerts": 671
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-08",
+          "split": {
+            "fit_start": "2021-05-01",
+            "fit_end": "2023-04-30",
+            "cal_start": "2023-05-01",
+            "cal_end": "2023-07-31",
+            "fit_alerts": 6435,
+            "cal_alerts": 552
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-09",
+          "split": {
+            "fit_start": "2021-06-01",
+            "fit_end": "2023-05-31",
+            "cal_start": "2023-06-01",
+            "cal_end": "2023-08-31",
+            "fit_alerts": 6127,
+            "cal_alerts": 552
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-10",
+          "split": {
+            "fit_start": "2021-07-01",
+            "fit_end": "2023-06-30",
+            "cal_start": "2023-07-01",
+            "cal_end": "2023-09-30",
+            "fit_alerts": 5969,
+            "cal_alerts": 501
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-11",
+          "split": {
+            "fit_start": "2021-08-01",
+            "fit_end": "2023-07-31",
+            "cal_start": "2023-08-01",
+            "cal_end": "2023-10-31",
+            "fit_alerts": 6109,
+            "cal_alerts": 590
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2023-12",
+          "split": {
+            "fit_start": "2021-09-01",
+            "fit_end": "2023-08-31",
+            "cal_start": "2023-09-01",
+            "cal_end": "2023-11-30",
+            "fit_alerts": 6117,
+            "cal_alerts": 741
+          },
+          "threshold_fallback_days": 0
+        }
+      ]
+    }
+  },
+  "folds": {
+    "2024": {
+      "alerts": {
+        "E10": {
+          "scheduled": 1864,
+          "original_hits": 1481,
+          "fill": 1449,
+          "hits": 1347,
+          "precision7": 0.9296066252587992,
+          "retention": 0.9095205941931127,
+          "distinct_rises": 957,
+          "distinct_original_rises": 1026,
+          "median_lead": 2.0,
+          "horizons": {
+            "3": {
+              "hits": 909,
+              "precision": 0.6273291925465838
+            },
+            "5": {
+              "hits": 1208,
+              "precision": 0.8336783988957902
+            },
+            "7": {
+              "hits": 1347,
+              "precision": 0.9296066252587992
+            }
+          }
+        },
+        "U91": {
+          "scheduled": 2331,
+          "original_hits": 1830,
+          "fill": 1914,
+          "hits": 1773,
+          "precision7": 0.9263322884012539,
+          "retention": 0.9688524590163935,
+          "distinct_rises": 1213,
+          "distinct_original_rises": 1240,
+          "median_lead": 3.0,
+          "horizons": {
+            "3": {
+              "hits": 1182,
+              "precision": 0.6175548589341693
+            },
+            "5": {
+              "hits": 1589,
+              "precision": 0.8301985370950888
+            },
+            "7": {
+              "hits": 1773,
+              "precision": 0.9263322884012539
+            }
+          }
+        }
+      },
+      "monthly": [
+        {
+          "month": "2024-01",
+          "split": {
+            "fit_start": "2021-10-01",
+            "fit_end": "2023-09-30",
+            "cal_start": "2023-10-01",
+            "cal_end": "2023-12-31",
+            "fit_alerts": 5816,
+            "cal_alerts": 564
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-02",
+          "split": {
+            "fit_start": "2021-11-01",
+            "fit_end": "2023-10-31",
+            "cal_start": "2023-11-01",
+            "cal_end": "2024-01-31",
+            "fit_alerts": 5839,
+            "cal_alerts": 1080
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-03",
+          "split": {
+            "fit_start": "2021-12-01",
+            "fit_end": "2023-11-30",
+            "cal_start": "2023-12-01",
+            "cal_end": "2024-02-29",
+            "fit_alerts": 5747,
+            "cal_alerts": 579
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-04",
+          "split": {
+            "fit_start": "2022-01-01",
+            "fit_end": "2023-12-31",
+            "cal_start": "2024-01-01",
+            "cal_end": "2024-03-31",
+            "fit_alerts": 5831,
+            "cal_alerts": 1103
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-05",
+          "split": {
+            "fit_start": "2022-02-01",
+            "fit_end": "2024-01-31",
+            "cal_start": "2024-02-01",
+            "cal_end": "2024-04-30",
+            "fit_alerts": 6076,
+            "cal_alerts": 905
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-06",
+          "split": {
+            "fit_start": "2022-03-01",
+            "fit_end": "2024-02-29",
+            "cal_start": "2024-03-01",
+            "cal_end": "2024-05-31",
+            "fit_alerts": 5735,
+            "cal_alerts": 881
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-07",
+          "split": {
+            "fit_start": "2022-04-01",
+            "fit_end": "2024-03-31",
+            "cal_start": "2024-04-01",
+            "cal_end": "2024-06-30",
+            "fit_alerts": 6113,
+            "cal_alerts": 775
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-08",
+          "split": {
+            "fit_start": "2022-05-01",
+            "fit_end": "2024-04-30",
+            "cal_start": "2024-05-01",
+            "cal_end": "2024-07-31",
+            "fit_alerts": 6216,
+            "cal_alerts": 755
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-09",
+          "split": {
+            "fit_start": "2022-06-01",
+            "fit_end": "2024-05-31",
+            "cal_start": "2024-06-01",
+            "cal_end": "2024-08-31",
+            "fit_alerts": 6005,
+            "cal_alerts": 960
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-10",
+          "split": {
+            "fit_start": "2022-07-01",
+            "fit_end": "2024-06-30",
+            "cal_start": "2024-07-01",
+            "cal_end": "2024-09-30",
+            "fit_alerts": 6127,
+            "cal_alerts": 903
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-11",
+          "split": {
+            "fit_start": "2022-08-01",
+            "fit_end": "2024-07-31",
+            "cal_start": "2024-08-01",
+            "cal_end": "2024-10-31",
+            "fit_alerts": 6529,
+            "cal_alerts": 914
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2024-12",
+          "split": {
+            "fit_start": "2022-09-01",
+            "fit_end": "2024-08-31",
+            "cal_start": "2024-09-01",
+            "cal_end": "2024-11-30",
+            "fit_alerts": 6377,
+            "cal_alerts": 836
+          },
+          "threshold_fallback_days": 0
+        }
+      ]
+    },
+    "2025": {
+      "alerts": {
+        "E10": {
+          "scheduled": 1624,
+          "original_hits": 1124,
+          "fill": 1236,
+          "hits": 1078,
+          "precision7": 0.872168284789644,
+          "retention": 0.9590747330960854,
+          "distinct_rises": 751,
+          "distinct_original_rises": 770,
+          "median_lead": 2.0,
+          "horizons": {
+            "3": {
+              "hits": 725,
+              "precision": 0.5865695792880259
+            },
+            "5": {
+              "hits": 955,
+              "precision": 0.7726537216828478
+            },
+            "7": {
+              "hits": 1078,
+              "precision": 0.872168284789644
+            }
+          }
+        },
+        "U91": {
+          "scheduled": 2083,
+          "original_hits": 1399,
+          "fill": 1596,
+          "hits": 1360,
+          "precision7": 0.8521303258145363,
+          "retention": 0.9721229449606862,
+          "distinct_rises": 937,
+          "distinct_original_rises": 952,
+          "median_lead": 3.0,
+          "horizons": {
+            "3": {
+              "hits": 901,
+              "precision": 0.5645363408521303
+            },
+            "5": {
+              "hits": 1188,
+              "precision": 0.7443609022556391
+            },
+            "7": {
+              "hits": 1360,
+              "precision": 0.8521303258145363
+            }
+          }
+        }
+      },
+      "monthly": [
+        {
+          "month": "2025-01",
+          "split": {
+            "fit_start": "2022-10-01",
+            "fit_end": "2024-09-30",
+            "cal_start": "2024-10-01",
+            "cal_end": "2024-12-31",
+            "fit_alerts": 6206,
+            "cal_alerts": 1025
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-02",
+          "split": {
+            "fit_start": "2022-11-01",
+            "fit_end": "2024-10-31",
+            "cal_start": "2024-11-01",
+            "cal_end": "2025-01-31",
+            "fit_alerts": 6496,
+            "cal_alerts": 639
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-03",
+          "split": {
+            "fit_start": "2022-12-01",
+            "fit_end": "2024-11-30",
+            "cal_start": "2024-12-01",
+            "cal_end": "2025-02-28",
+            "fit_alerts": 6689,
+            "cal_alerts": 1386
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-04",
+          "split": {
+            "fit_start": "2023-01-01",
+            "fit_end": "2024-12-31",
+            "cal_start": "2025-01-01",
+            "cal_end": "2025-03-31",
+            "fit_alerts": 6872,
+            "cal_alerts": 773
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-05",
+          "split": {
+            "fit_start": "2023-02-01",
+            "fit_end": "2025-01-31",
+            "cal_start": "2025-02-01",
+            "cal_end": "2025-04-30",
+            "fit_alerts": 6872,
+            "cal_alerts": 735
+          },
+          "threshold_fallback_days": 5
+        },
+        {
+          "month": "2025-06",
+          "split": {
+            "fit_start": "2023-03-01",
+            "fit_end": "2025-02-28",
+            "cal_start": "2025-03-01",
+            "cal_end": "2025-05-31",
+            "fit_alerts": 6965,
+            "cal_alerts": 616
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-07",
+          "split": {
+            "fit_start": "2023-04-01",
+            "fit_end": "2025-03-31",
+            "cal_start": "2025-04-01",
+            "cal_end": "2025-06-30",
+            "fit_alerts": 6965,
+            "cal_alerts": 703
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-08",
+          "split": {
+            "fit_start": "2023-05-01",
+            "fit_end": "2025-04-30",
+            "cal_start": "2025-05-01",
+            "cal_end": "2025-07-31",
+            "fit_alerts": 6611,
+            "cal_alerts": 1415
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-09",
+          "split": {
+            "fit_start": "2023-06-01",
+            "fit_end": "2025-05-31",
+            "cal_start": "2025-06-01",
+            "cal_end": "2025-08-31",
+            "fit_alerts": 6961,
+            "cal_alerts": 1085
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-10",
+          "split": {
+            "fit_start": "2023-07-01",
+            "fit_end": "2025-06-30",
+            "cal_start": "2025-07-01",
+            "cal_end": "2025-09-30",
+            "fit_alerts": 6997,
+            "cal_alerts": 960
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-11",
+          "split": {
+            "fit_start": "2023-08-01",
+            "fit_end": "2025-07-31",
+            "cal_start": "2025-08-01",
+            "cal_end": "2025-10-31",
+            "fit_alerts": 7474,
+            "cal_alerts": 973
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2025-12",
+          "split": {
+            "fit_start": "2023-09-01",
+            "fit_end": "2025-08-31",
+            "cal_start": "2025-09-01",
+            "cal_end": "2025-11-30",
+            "fit_alerts": 7571,
+            "cal_alerts": 783
+          },
+          "threshold_fallback_days": 0
+        }
+      ]
+    },
+    "2026": {
+      "alerts": {
+        "E10": {
+          "scheduled": 1385,
+          "original_hits": 852,
+          "fill": 1006,
+          "hits": 701,
+          "precision7": 0.6968190854870775,
+          "retention": 0.8227699530516432,
+          "distinct_rises": 560,
+          "distinct_original_rises": 636,
+          "median_lead": 3.0,
+          "horizons": {
+            "3": {
+              "hits": 402,
+              "precision": 0.3996023856858847
+            },
+            "5": {
+              "hits": 607,
+              "precision": 0.6033797216699801
+            },
+            "7": {
+              "hits": 701,
+              "precision": 0.6968190854870775
+            }
+          }
+        },
+        "U91": {
+          "scheduled": 1670,
+          "original_hits": 1011,
+          "fill": 1213,
+          "hits": 852,
+          "precision7": 0.7023907666941468,
+          "retention": 0.8427299703264095,
+          "distinct_rises": 615,
+          "distinct_original_rises": 717,
+          "median_lead": 3.0,
+          "horizons": {
+            "3": {
+              "hits": 495,
+              "precision": 0.40807914262159933
+            },
+            "5": {
+              "hits": 720,
+              "precision": 0.5935696619950536
+            },
+            "7": {
+              "hits": 852,
+              "precision": 0.7023907666941468
+            }
+          }
+        }
+      },
+      "monthly": [
+        {
+          "month": "2026-01",
+          "split": {
+            "fit_start": "2023-10-01",
+            "fit_end": "2025-09-30",
+            "cal_start": "2025-10-01",
+            "cal_end": "2025-12-31",
+            "fit_alerts": 7628,
+            "cal_alerts": 824
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-02",
+          "split": {
+            "fit_start": "2023-11-01",
+            "fit_end": "2025-10-31",
+            "cal_start": "2025-11-01",
+            "cal_end": "2026-01-31",
+            "fit_alerts": 7857,
+            "cal_alerts": 1188
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-03",
+          "split": {
+            "fit_start": "2023-12-01",
+            "fit_end": "2025-11-30",
+            "cal_start": "2025-12-01",
+            "cal_end": "2026-02-28",
+            "fit_alerts": 7529,
+            "cal_alerts": 1220
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-04",
+          "split": {
+            "fit_start": "2024-01-01",
+            "fit_end": "2025-12-31",
+            "cal_start": "2026-01-01",
+            "cal_end": "2026-03-31",
+            "fit_alerts": 7902,
+            "cal_alerts": 1898
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-05",
+          "split": {
+            "fit_start": "2024-02-01",
+            "fit_end": "2026-01-31",
+            "cal_start": "2026-02-01",
+            "cal_end": "2026-04-30",
+            "fit_alerts": 8062,
+            "cal_alerts": 1214
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-06",
+          "split": {
+            "fit_start": "2024-02-29",
+            "fit_end": "2026-02-28",
+            "cal_start": "2026-03-01",
+            "cal_end": "2026-05-31",
+            "fit_alerts": 8419,
+            "cal_alerts": 1123
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-07",
+          "split": {
+            "fit_start": "2024-04-01",
+            "fit_end": "2026-03-31",
+            "cal_start": "2026-04-01",
+            "cal_end": "2026-06-30",
+            "fit_alerts": 8752,
+            "cal_alerts": 482
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-08",
+          "split": {
+            "fit_start": "2024-05-01",
+            "fit_end": "2026-04-30",
+            "cal_start": "2026-05-01",
+            "cal_end": "2026-07-31",
+            "fit_alerts": 8330,
+            "cal_alerts": 1004
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-09",
+          "split": {
+            "fit_start": "2024-06-01",
+            "fit_end": "2026-05-31",
+            "cal_start": "2026-06-01",
+            "cal_end": "2026-08-31",
+            "fit_alerts": 8812,
+            "cal_alerts": 598
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-10",
+          "split": {
+            "fit_start": "2024-07-01",
+            "fit_end": "2026-06-30",
+            "cal_start": "2026-07-01",
+            "cal_end": "2026-09-30",
+            "fit_alerts": 8459,
+            "cal_alerts": 675
+          },
+          "threshold_fallback_days": 0
+        },
+        {
+          "month": "2026-11",
+          "split": {
+            "fit_start": "2024-08-01",
+            "fit_end": "2026-07-31",
+            "cal_start": "2026-08-01",
+            "cal_end": "2026-10-31",
+            "fit_alerts": 8487,
+            "cal_alerts": 92
+          },
+          "threshold_fallback_days": 0
+        }
+      ]
+    }
+  },
+  "note": "Exploratory design after initial historical drift finding. Not blind.",
+  "selected": "boosted_recent"
+}
