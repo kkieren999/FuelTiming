@@ -1,0 +1,2136 @@
+{
+  "status": "historical development only; primary selection Phase 4; no deployment",
+  "locked": {
+    "family": "phase4",
+    "params": {
+      "phase4": [
+        0,
+        1,
+        3
+      ],
+      "phase4_policy": [
+        0,
+        1,
+        3
+      ],
+      "pooled": [
+        0,
+        1,
+        5
+      ],
+      "station_calibrated": [
+        0,
+        1,
+        5
+      ],
+      "cheap_weighted": [
+        0,
+        1,
+        5
+      ]
+    }
+  },
+  "dev_objectives": {
+    "phase4": 0.3544017057912381,
+    "phase4_policy": 0.3544017057912381,
+    "pooled": 0.3628259503717677,
+    "station_calibrated": 0.35480576351198834,
+    "cheap_weighted": 0.3852016115451174
+  },
+  "periods": {
+    "2024": {
+      "scopes": {
+        "all": {
+          "E10": {
+            "n": 61981,
+            "stations": 178
+          },
+          "U91": {
+            "n": 74761,
+            "stations": 215
+          }
+        },
+        "primary": {
+          "E10": {
+            "n": 13152,
+            "stations": 67
+          },
+          "U91": {
+            "n": 13851,
+            "stations": 80
+          }
+        },
+        "strict": {
+          "E10": {
+            "n": 5460,
+            "stations": 32
+          },
+          "U91": {
+            "n": 4450,
+            "stations": 27
+          }
+        },
+        "legacy": {
+          "E10": {
+            "n": 6791,
+            "stations": 48
+          },
+          "U91": {
+            "n": 8581,
+            "stations": 54
+          }
+        }
+      },
+      "primary": {
+        "phase4": {
+          "3": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 184.94419860839844,
+              "regret": 0.2943582534790039,
+              "expensive10": 0.0038017031630170318,
+              "within2": 0.9715632603406326,
+              "mean_wait": 2.230079075425791,
+              "bought_now": 0.21791362530413624,
+              "mean_saving_vs_now": 2.685903310775757,
+              "within_point1": 0.9222171532846716,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 187.55470275878906,
+              "regret": 0.3200490474700928,
+              "expensive10": 0.0037542415710057034,
+              "within2": 0.9691719009457801,
+              "mean_wait": 2.154573676990831,
+              "bought_now": 0.24048805140423074,
+              "mean_saving_vs_now": 2.5356292724609375,
+              "within_point1": 0.916829109811566,
+              "distinct_stations": 80
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 183.3139190673828,
+              "regret": 0.4241863787174225,
+              "expensive10": 0.004257907542579075,
+              "within2": 0.95536800486618,
+              "mean_wait": 3.579303527980535,
+              "bought_now": 0.22825425790754258,
+              "mean_saving_vs_now": 4.316172122955322,
+              "within_point1": 0.8872414841849149,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 186.00494384765625,
+              "regret": 0.49278026819229126,
+              "expensive10": 0.004476211103891416,
+              "within2": 0.9491011479315573,
+              "mean_wait": 3.4508699732871273,
+              "bought_now": 0.25102880658436216,
+              "mean_saving_vs_now": 4.085387706756592,
+              "within_point1": 0.8767598007364089,
+              "distinct_stations": 80
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 181.7626953125,
+              "regret": 0.5673661231994629,
+              "expensive10": 0.0044099756690997565,
+              "within2": 0.9360553527980535,
+              "mean_wait": 4.786420316301703,
+              "bought_now": 0.24589416058394162,
+              "mean_saving_vs_now": 5.867403507232666,
+              "within_point1": 0.8518096107055961,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 184.4899139404297,
+              "regret": 0.6442567110061646,
+              "expensive10": 0.004476211103891416,
+              "within2": 0.9267200924121002,
+              "mean_wait": 4.5749765359901815,
+              "bought_now": 0.27008880225254495,
+              "mean_saving_vs_now": 5.600426197052002,
+              "within_point1": 0.8358241282217891,
+              "distinct_stations": 80
+            }
+          }
+        },
+        "phase4_policy": {
+          "3": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 184.94419860839844,
+              "regret": 0.2943582534790039,
+              "expensive10": 0.0038017031630170318,
+              "within2": 0.9715632603406326,
+              "mean_wait": 2.230079075425791,
+              "bought_now": 0.21791362530413624,
+              "mean_saving_vs_now": 2.685903310775757,
+              "within_point1": 0.9222171532846716,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 187.55470275878906,
+              "regret": 0.3200490474700928,
+              "expensive10": 0.0037542415710057034,
+              "within2": 0.9691719009457801,
+              "mean_wait": 2.154573676990831,
+              "bought_now": 0.24048805140423074,
+              "mean_saving_vs_now": 2.5356292724609375,
+              "within_point1": 0.916829109811566,
+              "distinct_stations": 80
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 183.3139190673828,
+              "regret": 0.4241863787174225,
+              "expensive10": 0.004257907542579075,
+              "within2": 0.95536800486618,
+              "mean_wait": 3.579303527980535,
+              "bought_now": 0.22825425790754258,
+              "mean_saving_vs_now": 4.316172122955322,
+              "within_point1": 0.8872414841849149,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 186.00494384765625,
+              "regret": 0.49278026819229126,
+              "expensive10": 0.004476211103891416,
+              "within2": 0.9491011479315573,
+              "mean_wait": 3.4508699732871273,
+              "bought_now": 0.25102880658436216,
+              "mean_saving_vs_now": 4.085387706756592,
+              "within_point1": 0.8767598007364089,
+              "distinct_stations": 80
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 181.7626953125,
+              "regret": 0.5673661231994629,
+              "expensive10": 0.0044099756690997565,
+              "within2": 0.9360553527980535,
+              "mean_wait": 4.786420316301703,
+              "bought_now": 0.24589416058394162,
+              "mean_saving_vs_now": 5.867403507232666,
+              "within_point1": 0.8518096107055961,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 184.4899139404297,
+              "regret": 0.6442567110061646,
+              "expensive10": 0.004476211103891416,
+              "within2": 0.9267200924121002,
+              "mean_wait": 4.5749765359901815,
+              "bought_now": 0.27008880225254495,
+              "mean_saving_vs_now": 5.600426197052002,
+              "within_point1": 0.8358241282217891,
+              "distinct_stations": 80
+            }
+          }
+        },
+        "pooled": {
+          "3": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 184.96359252929688,
+              "regret": 0.3137621283531189,
+              "expensive10": 0.0035736009732360097,
+              "within2": 0.9671532846715328,
+              "mean_wait": 2.1574665450121655,
+              "bought_now": 0.23403284671532848,
+              "mean_saving_vs_now": 2.666499137878418,
+              "within_point1": 0.9107360097323601,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 187.56544494628906,
+              "regret": 0.33078479766845703,
+              "expensive10": 0.0033932568045628476,
+              "within2": 0.9658508410945058,
+              "mean_wait": 2.0903183885640026,
+              "bought_now": 0.25030683705147644,
+              "mean_saving_vs_now": 2.524893283843994,
+              "within_point1": 0.9052775972853946,
+              "distinct_stations": 80
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 183.35830688476562,
+              "regret": 0.46855226159095764,
+              "expensive10": 0.0044099756690997565,
+              "within2": 0.9495894160583942,
+              "mean_wait": 3.493689172749392,
+              "bought_now": 0.23699817518248176,
+              "mean_saving_vs_now": 4.271806240081787,
+              "within_point1": 0.8740875912408759,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 186.02825927734375,
+              "regret": 0.5161070823669434,
+              "expensive10": 0.004404014150602845,
+              "within2": 0.9445527398743773,
+              "mean_wait": 3.382210670709696,
+              "bought_now": 0.25370009385603925,
+              "mean_saving_vs_now": 4.062060832977295,
+              "within_point1": 0.8647029095372175,
+              "distinct_stations": 80
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 181.82090759277344,
+              "regret": 0.6255702376365662,
+              "expensive10": 0.00479014598540146,
+              "within2": 0.9298965936739659,
+              "mean_wait": 4.699665450121654,
+              "bought_now": 0.24878345498783455,
+              "mean_saving_vs_now": 5.809199810028076,
+              "within_point1": 0.8391879562043796,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 184.53501892089844,
+              "regret": 0.6893725991249084,
+              "expensive10": 0.004909392823622843,
+              "within2": 0.9218106995884774,
+              "mean_wait": 4.527831925492745,
+              "bought_now": 0.26806728756046494,
+              "mean_saving_vs_now": 5.555310249328613,
+              "within_point1": 0.8258609486679662,
+              "distinct_stations": 80
+            }
+          }
+        },
+        "station_calibrated": {
+          "3": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 184.95654296875,
+              "regret": 0.3067137897014618,
+              "expensive10": 0.0031934306569343066,
+              "within2": 0.9663929440389294,
+              "mean_wait": 2.1353406326034063,
+              "bought_now": 0.2393552311435523,
+              "mean_saving_vs_now": 2.6735477447509766,
+              "within_point1": 0.905565693430657,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 187.5612335205078,
+              "regret": 0.3265901207923889,
+              "expensive10": 0.003176665944697134,
+              "within2": 0.9653454624214858,
+              "mean_wait": 2.0804274059634684,
+              "bought_now": 0.2519673669771136,
+              "mean_saving_vs_now": 2.529088020324707,
+              "within_point1": 0.9025341130604289,
+              "distinct_stations": 80
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 183.35975646972656,
+              "regret": 0.47001969814300537,
+              "expensive10": 0.004105839416058394,
+              "within2": 0.9478406326034063,
+              "mean_wait": 3.465936739659367,
+              "bought_now": 0.24019160583941607,
+              "mean_saving_vs_now": 4.270339012145996,
+              "within_point1": 0.8670164233576643,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 186.01881408691406,
+              "regret": 0.5066493153572083,
+              "expensive10": 0.004043029384159989,
+              "within2": 0.9440473612013573,
+              "mean_wait": 3.374269005847953,
+              "bought_now": 0.2542054725290593,
+              "mean_saving_vs_now": 4.0715179443359375,
+              "within_point1": 0.8619594253122518,
+              "distinct_stations": 80
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 181.82009887695312,
+              "regret": 0.6247870326042175,
+              "expensive10": 0.0044099756690997565,
+              "within2": 0.9272354014598541,
+              "mean_wait": 4.664461678832117,
+              "bought_now": 0.2512925790754258,
+              "mean_saving_vs_now": 5.809983253479004,
+              "within_point1": 0.8311283454987834,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 184.5149383544922,
+              "regret": 0.6693090200424194,
+              "expensive10": 0.004404014150602845,
+              "within2": 0.9216663056819002,
+              "mean_wait": 4.520756624070464,
+              "bought_now": 0.26799509060717636,
+              "mean_saving_vs_now": 5.575373649597168,
+              "within_point1": 0.8234062522561548,
+              "distinct_stations": 80
+            }
+          }
+        },
+        "cheap_weighted": {
+          "3": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 184.95346069335938,
+              "regret": 0.3036496043205261,
+              "expensive10": 0.003497566909975669,
+              "within2": 0.9691301703163017,
+              "mean_wait": 2.1739659367396595,
+              "bought_now": 0.22825425790754258,
+              "mean_saving_vs_now": 2.67661190032959,
+              "within_point1": 0.9141575425790754,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 187.56541442871094,
+              "regret": 0.33075588941574097,
+              "expensive10": 0.00353765071113999,
+              "within2": 0.9673669771135658,
+              "mean_wait": 2.1024474767164825,
+              "bought_now": 0.24648039852718215,
+              "mean_saving_vs_now": 2.5249223709106445,
+              "within_point1": 0.908237672370226,
+              "distinct_stations": 80
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 183.3536376953125,
+              "regret": 0.46388378739356995,
+              "expensive10": 0.004638077858880779,
+              "within2": 0.951794403892944,
+              "mean_wait": 3.52455900243309,
+              "bought_now": 0.23152372262773724,
+              "mean_saving_vs_now": 4.276475429534912,
+              "within_point1": 0.8782694647201946,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 186.02012634277344,
+              "regret": 0.5079632997512817,
+              "expensive10": 0.004620605010468558,
+              "within2": 0.9471518301927658,
+              "mean_wait": 3.404447332322576,
+              "bought_now": 0.25045123095805355,
+              "mean_saving_vs_now": 4.070204257965088,
+              "within_point1": 0.8688903328279547,
+              "distinct_stations": 80
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 13152,
+              "mean_paid": 181.8067626953125,
+              "regret": 0.6114354729652405,
+              "expensive10": 0.004942214111922141,
+              "within2": 0.9328619221411192,
+              "mean_wait": 4.733576642335766,
+              "bought_now": 0.24505778588807786,
+              "mean_saving_vs_now": 5.823334693908691,
+              "within_point1": 0.8440541362530414,
+              "distinct_stations": 67
+            },
+            "U91": {
+              "n": 13851,
+              "mean_paid": 184.5293731689453,
+              "regret": 0.6837195158004761,
+              "expensive10": 0.0053425745433542705,
+              "within2": 0.9254927442061945,
+              "mean_wait": 4.564507977763339,
+              "bought_now": 0.2640964551295935,
+              "mean_saving_vs_now": 5.560963153839111,
+              "within_point1": 0.830625947585012,
+              "distinct_stations": 80
+            }
+          }
+        }
+      },
+      "objectives": {
+        "phase4": 0.4991265472665469,
+        "phase4_policy": 0.4991265472665469,
+        "pooled": 0.5331588284677015,
+        "station_calibrated": 0.5228997548093709,
+        "cheap_weighted": 0.5278657435173749
+      },
+      "paired_7d_primary": {
+        "phase4_policy": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.0,
+              0.0
+            ],
+            "costly_wait_difference_ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.0,
+              0.0
+            ],
+            "costly_wait_difference_ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "pooled": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.025764717454961436,
+              0.09517174208178981
+            ],
+            "costly_wait_difference_ci": [
+              -0.0003216979990043093,
+              0.0014768771618924052
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.02153344236064338,
+              0.06663558278297366
+            ],
+            "costly_wait_difference_ci": [
+              -0.0002539696062933908,
+              0.0011312238523888325
+            ]
+          }
+        },
+        "station_calibrated": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.025547893266021686,
+              0.09041527692906692
+            ],
+            "costly_wait_difference_ci": [
+              -0.0008794656006738245,
+              0.0010867684454288961
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              -0.0006998813234628148,
+              0.05046008319618819
+            ],
+            "costly_wait_difference_ci": [
+              -0.0004547212659000847,
+              0.0001935236053673222
+            ]
+          }
+        },
+        "cheap_weighted": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.0032518927148741023,
+              0.0965286326419639
+            ],
+            "costly_wait_difference_ci": [
+              -0.0003216979990043093,
+              0.0019571449166960824
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.013413168061397134,
+              0.06188754650280757
+            ],
+            "costly_wait_difference_ci": [
+              -0.00023621425803940996,
+              0.0023049720867883822
+            ]
+          }
+        }
+      },
+      "station_equal_weight": {
+        "phase4_policy": {
+          "E10": {
+            "sites_min30": 63,
+            "mean_station_delta": 0.0,
+            "improved_sites": 0,
+            "worse_sites": 0,
+            "same_sites": 63
+          },
+          "U91": {
+            "sites_min30": 74,
+            "mean_station_delta": 0.0,
+            "improved_sites": 0,
+            "worse_sites": 0,
+            "same_sites": 74
+          }
+        },
+        "pooled": {
+          "E10": {
+            "sites_min30": 63,
+            "mean_station_delta": 0.04786911354131027,
+            "improved_sites": 19,
+            "worse_sites": 29,
+            "same_sites": 15
+          },
+          "U91": {
+            "sites_min30": 74,
+            "mean_station_delta": 0.06704740121586183,
+            "improved_sites": 21,
+            "worse_sites": 37,
+            "same_sites": 16
+          }
+        },
+        "station_calibrated": {
+          "E10": {
+            "sites_min30": 63,
+            "mean_station_delta": 0.04136097765537487,
+            "improved_sites": 23,
+            "worse_sites": 29,
+            "same_sites": 11
+          },
+          "U91": {
+            "sites_min30": 74,
+            "mean_station_delta": 0.05183360110620876,
+            "improved_sites": 27,
+            "worse_sites": 32,
+            "same_sites": 15
+          }
+        },
+        "cheap_weighted": {
+          "E10": {
+            "sites_min30": 63,
+            "mean_station_delta": 0.03972916743585981,
+            "improved_sites": 20,
+            "worse_sites": 27,
+            "same_sites": 16
+          },
+          "U91": {
+            "sites_min30": 74,
+            "mean_station_delta": 0.04778801051441441,
+            "improved_sites": 27,
+            "worse_sites": 31,
+            "same_sites": 16
+          }
+        }
+      },
+      "direct_cost_primary": {
+        "3": {
+          "E10": {
+            "n": 13152,
+            "mean_paid": 184.8837432861328,
+            "regret": 0.2339111715555191,
+            "expensive10": 0.0006843065693430657,
+            "within2": 0.9698144768856448,
+            "mean_wait": 2.1085766423357666,
+            "bought_now": 0.25159671532846717,
+            "mean_saving_vs_now": 2.7463502883911133,
+            "within_point1": 0.9137773722627737,
+            "distinct_stations": 67
+          },
+          "U91": {
+            "n": 13851,
+            "mean_paid": 187.49725341796875,
+            "regret": 0.26259472966194153,
+            "expensive10": 0.0010829542993285683,
+            "within2": 0.9671503862537001,
+            "mean_wait": 2.0445455201790486,
+            "bought_now": 0.2677063027940221,
+            "mean_saving_vs_now": 2.593083381652832,
+            "within_point1": 0.9128582773806946,
+            "distinct_stations": 80
+          }
+        },
+        "5": {
+          "E10": {
+            "n": 13152,
+            "mean_paid": 183.2809600830078,
+            "regret": 0.391225665807724,
+            "expensive10": 0.0015206812652068127,
+            "within2": 0.9497414841849149,
+            "mean_wait": 3.4083029197080292,
+            "bought_now": 0.25136861313868614,
+            "mean_saving_vs_now": 4.349133014678955,
+            "within_point1": 0.8757603406326034,
+            "distinct_stations": 67
+          },
+          "U91": {
+            "n": 13851,
+            "mean_paid": 185.96202087402344,
+            "regret": 0.4498664140701294,
+            "expensive10": 0.002238105551945708,
+            "within2": 0.9464298606598801,
+            "mean_wait": 3.3082809905421993,
+            "bought_now": 0.2652516063822107,
+            "mean_saving_vs_now": 4.12830114364624,
+            "within_point1": 0.8720669987726518,
+            "distinct_stations": 80
+          }
+        },
+        "7": {
+          "E10": {
+            "n": 13152,
+            "mean_paid": 181.77276611328125,
+            "regret": 0.5774482488632202,
+            "expensive10": 0.0025851581508515814,
+            "within2": 0.9263229927007299,
+            "mean_wait": 4.6335158150851585,
+            "bought_now": 0.2398874695863747,
+            "mean_saving_vs_now": 5.8573222160339355,
+            "within_point1": 0.8401003649635036,
+            "distinct_stations": 67
+          },
+          "U91": {
+            "n": 13851,
+            "mean_paid": 184.470703125,
+            "regret": 0.6250450611114502,
+            "expensive10": 0.003176665944697134,
+            "within2": 0.9253483502996174,
+            "mean_wait": 4.501985416215436,
+            "bought_now": 0.24561403508771928,
+            "mean_saving_vs_now": 5.6196370124816895,
+            "within_point1": 0.8377012490072919,
+            "distinct_stations": 80
+          }
+        }
+      },
+      "direct_cost_objective": 0.4421616681472855
+    },
+    "2025": {
+      "scopes": {
+        "all": {
+          "E10": {
+            "n": 62147,
+            "stations": 180
+          },
+          "U91": {
+            "n": 74994,
+            "stations": 218
+          }
+        },
+        "primary": {
+          "E10": {
+            "n": 6906,
+            "stations": 56
+          },
+          "U91": {
+            "n": 7782,
+            "stations": 59
+          }
+        },
+        "strict": {
+          "E10": {
+            "n": 1740,
+            "stations": 19
+          },
+          "U91": {
+            "n": 2262,
+            "stations": 14
+          }
+        },
+        "legacy": {
+          "E10": {
+            "n": 9716,
+            "stations": 43
+          },
+          "U91": {
+            "n": 11638,
+            "stations": 49
+          }
+        }
+      },
+      "primary": {
+        "phase4": {
+          "3": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 172.46238708496094,
+              "regret": 0.27354469895362854,
+              "expensive10": 0.00333043730089777,
+              "within2": 0.9626411815812337,
+              "mean_wait": 2.27758470894874,
+              "bought_now": 0.20011584129742252,
+              "mean_saving_vs_now": 2.0380682945251465,
+              "within_point1": 0.913408630176658,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 174.54721069335938,
+              "regret": 0.34117186069488525,
+              "expensive10": 0.0032125417630429194,
+              "within2": 0.9534823952711385,
+              "mean_wait": 2.15792855307119,
+              "bought_now": 0.22950398355178617,
+              "mean_saving_vs_now": 2.0564122200012207,
+              "within_point1": 0.8964276535594963,
+              "distinct_stations": 59
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 171.15675354003906,
+              "regret": 0.3936431407928467,
+              "expensive10": 0.0030408340573414424,
+              "within2": 0.942513756154069,
+              "mean_wait": 3.701274254271648,
+              "bought_now": 0.1982334202143064,
+              "mean_saving_vs_now": 3.343701124191284,
+              "within_point1": 0.8801042571676803,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 173.27638244628906,
+              "regret": 0.5052428245544434,
+              "expensive10": 0.0032125417630429194,
+              "within2": 0.925597532767926,
+              "mean_wait": 3.501285016705217,
+              "bought_now": 0.22770496016448213,
+              "mean_saving_vs_now": 3.3272550106048584,
+              "within_point1": 0.856206630686199,
+              "distinct_stations": 59
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 169.96231079101562,
+              "regret": 0.5084708333015442,
+              "expensive10": 0.0028960324355632784,
+              "within2": 0.9228207355922387,
+              "mean_wait": 4.986823052418187,
+              "bought_now": 0.21300318563567913,
+              "mean_saving_vs_now": 4.538141250610352,
+              "within_point1": 0.8496959165942659,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 172.1057891845703,
+              "regret": 0.6707401275634766,
+              "expensive10": 0.002827036751477769,
+              "within2": 0.8986121819583655,
+              "mean_wait": 4.665767154973015,
+              "bought_now": 0.2489077358005654,
+              "mean_saving_vs_now": 4.497828483581543,
+              "within_point1": 0.8179131328707273,
+              "distinct_stations": 59
+            }
+          }
+        },
+        "phase4_policy": {
+          "3": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 172.46238708496094,
+              "regret": 0.27354469895362854,
+              "expensive10": 0.00333043730089777,
+              "within2": 0.9626411815812337,
+              "mean_wait": 2.27758470894874,
+              "bought_now": 0.20011584129742252,
+              "mean_saving_vs_now": 2.0380682945251465,
+              "within_point1": 0.913408630176658,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 174.54721069335938,
+              "regret": 0.34117186069488525,
+              "expensive10": 0.0032125417630429194,
+              "within2": 0.9534823952711385,
+              "mean_wait": 2.15792855307119,
+              "bought_now": 0.22950398355178617,
+              "mean_saving_vs_now": 2.0564122200012207,
+              "within_point1": 0.8964276535594963,
+              "distinct_stations": 59
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 171.15675354003906,
+              "regret": 0.3936431407928467,
+              "expensive10": 0.0030408340573414424,
+              "within2": 0.942513756154069,
+              "mean_wait": 3.701274254271648,
+              "bought_now": 0.1982334202143064,
+              "mean_saving_vs_now": 3.343701124191284,
+              "within_point1": 0.8801042571676803,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 173.27638244628906,
+              "regret": 0.5052428245544434,
+              "expensive10": 0.0032125417630429194,
+              "within2": 0.925597532767926,
+              "mean_wait": 3.501285016705217,
+              "bought_now": 0.22770496016448213,
+              "mean_saving_vs_now": 3.3272550106048584,
+              "within_point1": 0.856206630686199,
+              "distinct_stations": 59
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 169.96231079101562,
+              "regret": 0.5084708333015442,
+              "expensive10": 0.0028960324355632784,
+              "within2": 0.9228207355922387,
+              "mean_wait": 4.986823052418187,
+              "bought_now": 0.21300318563567913,
+              "mean_saving_vs_now": 4.538141250610352,
+              "within_point1": 0.8496959165942659,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 172.1057891845703,
+              "regret": 0.6707401275634766,
+              "expensive10": 0.002827036751477769,
+              "within2": 0.8986121819583655,
+              "mean_wait": 4.665767154973015,
+              "bought_now": 0.2489077358005654,
+              "mean_saving_vs_now": 4.497828483581543,
+              "within_point1": 0.8179131328707273,
+              "distinct_stations": 59
+            }
+          }
+        },
+        "pooled": {
+          "3": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 172.4920196533203,
+              "regret": 0.3031710982322693,
+              "expensive10": 0.0026064291920069507,
+              "within2": 0.9568491167101072,
+              "mean_wait": 2.120909354184767,
+              "bought_now": 0.23530263538951637,
+              "mean_saving_vs_now": 2.008441686630249,
+              "within_point1": 0.8979148566463945,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 174.57611083984375,
+              "regret": 0.3700719475746155,
+              "expensive10": 0.002827036751477769,
+              "within2": 0.9479568234387047,
+              "mean_wait": 2.0037265484451297,
+              "bought_now": 0.26676946800308404,
+              "mean_saving_vs_now": 2.0275120735168457,
+              "within_point1": 0.8803649447442817,
+              "distinct_stations": 59
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 171.2038116455078,
+              "regret": 0.4407036602497101,
+              "expensive10": 0.0028960324355632784,
+              "within2": 0.932812047494932,
+              "mean_wait": 3.4782797567332753,
+              "bought_now": 0.22487691862148856,
+              "mean_saving_vs_now": 3.296640157699585,
+              "within_point1": 0.8637416739067477,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 173.30667114257812,
+              "regret": 0.5355435013771057,
+              "expensive10": 0.0025700334104343356,
+              "within2": 0.9199434592649705,
+              "mean_wait": 3.2946543305062965,
+              "bought_now": 0.25327679259830377,
+              "mean_saving_vs_now": 3.296954393386841,
+              "within_point1": 0.8378308918015934,
+              "distinct_stations": 59
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 170.0227813720703,
+              "regret": 0.5689399838447571,
+              "expensive10": 0.0023168259484506225,
+              "within2": 0.9099333912539821,
+              "mean_wait": 4.694902982913408,
+              "bought_now": 0.23819866782507965,
+              "mean_saving_vs_now": 4.4776716232299805,
+              "within_point1": 0.8310165073848828,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 172.1443328857422,
+              "regret": 0.7092777490615845,
+              "expensive10": 0.0020560267283474686,
+              "within2": 0.8919300950912362,
+              "mean_wait": 4.423413004369057,
+              "bought_now": 0.2697250064250835,
+              "mean_saving_vs_now": 4.459290504455566,
+              "within_point1": 0.7977383705988178,
+              "distinct_stations": 59
+            }
+          }
+        },
+        "station_calibrated": {
+          "3": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 172.49114990234375,
+              "regret": 0.3023023009300232,
+              "expensive10": 0.00333043730089777,
+              "within2": 0.9590211410367796,
+              "mean_wait": 2.166811468288445,
+              "bought_now": 0.22096727483347814,
+              "mean_saving_vs_now": 2.0093109607696533,
+              "within_point1": 0.901969302056183,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 174.5568084716797,
+              "regret": 0.3507709801197052,
+              "expensive10": 0.0032125417630429194,
+              "within2": 0.9529683885890516,
+              "mean_wait": 2.1020303263942433,
+              "bought_now": 0.2382420971472629,
+              "mean_saving_vs_now": 2.0468132495880127,
+              "within_point1": 0.8912875867386276,
+              "distinct_stations": 59
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 171.2020721435547,
+              "regret": 0.4389660358428955,
+              "expensive10": 0.003909643788010426,
+              "within2": 0.936432088039386,
+              "mean_wait": 3.55676223573704,
+              "bought_now": 0.21329278887923545,
+              "mean_saving_vs_now": 3.2983782291412354,
+              "within_point1": 0.8686649290472054,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 173.2816925048828,
+              "regret": 0.5105627775192261,
+              "expensive10": 0.003469545104086353,
+              "within2": 0.92739655615523,
+              "mean_wait": 3.4520688768953995,
+              "bought_now": 0.22873297352865588,
+              "mean_saving_vs_now": 3.3219354152679443,
+              "within_point1": 0.8515805705474171,
+              "distinct_stations": 59
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 170.00311279296875,
+              "regret": 0.5492469668388367,
+              "expensive10": 0.0030408340573414424,
+              "within2": 0.9158702577468868,
+              "mean_wait": 4.805097017086592,
+              "bought_now": 0.22487691862148856,
+              "mean_saving_vs_now": 4.497364521026611,
+              "within_point1": 0.8386909933391254,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 172.096435546875,
+              "regret": 0.6613723635673523,
+              "expensive10": 0.0025700334104343356,
+              "within2": 0.9020817270624518,
+              "mean_wait": 4.642379850938062,
+              "bought_now": 0.2456951940375225,
+              "mean_saving_vs_now": 4.507195949554443,
+              "within_point1": 0.8145720894371626,
+              "distinct_stations": 59
+            }
+          }
+        },
+        "cheap_weighted": {
+          "3": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 172.47314453125,
+              "regret": 0.28427448868751526,
+              "expensive10": 0.0026064291920069507,
+              "within2": 0.9603243556327831,
+              "mean_wait": 2.1524761077324066,
+              "bought_now": 0.22560092673037938,
+              "mean_saving_vs_now": 2.0273385047912598,
+              "within_point1": 0.9041413263828555,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 174.5605926513672,
+              "regret": 0.3545360863208771,
+              "expensive10": 0.002441531739912619,
+              "within2": 0.9502698535080956,
+              "mean_wait": 2.0268568491390386,
+              "bought_now": 0.25983037779491136,
+              "mean_saving_vs_now": 2.0430479049682617,
+              "within_point1": 0.8840914931894115,
+              "distinct_stations": 59
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 171.17709350585938,
+              "regret": 0.41398775577545166,
+              "expensive10": 0.0028960324355632784,
+              "within2": 0.937300897770055,
+              "mean_wait": 3.5321459600347525,
+              "bought_now": 0.21517520996235157,
+              "mean_saving_vs_now": 3.3233563899993896,
+              "within_point1": 0.8704025485085433,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 173.2787628173828,
+              "regret": 0.5076329708099365,
+              "expensive10": 0.0021845283988691853,
+              "within2": 0.9235415060395785,
+              "mean_wait": 3.3342328450269854,
+              "bought_now": 0.24466718067334875,
+              "mean_saving_vs_now": 3.3248651027679443,
+              "within_point1": 0.8436134669750707,
+              "distinct_stations": 59
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6906,
+              "mean_paid": 169.97349548339844,
+              "regret": 0.519635021686554,
+              "expensive10": 0.002027222704894295,
+              "within2": 0.9163046626122212,
+              "mean_wait": 4.77367506516073,
+              "bought_now": 0.22661453808282653,
+              "mean_saving_vs_now": 4.526976585388184,
+              "within_point1": 0.8415870257746887,
+              "distinct_stations": 56
+            },
+            "U91": {
+              "n": 7782,
+              "mean_paid": 172.113525390625,
+              "regret": 0.6784631013870239,
+              "expensive10": 0.0020560267283474686,
+              "within2": 0.8957851452068877,
+              "mean_wait": 4.484965304548959,
+              "bought_now": 0.26150089951169364,
+              "mean_saving_vs_now": 4.490105152130127,
+              "within_point1": 0.8045489591364687,
+              "distinct_stations": 59
+            }
+          }
+        }
+      },
+      "objectives": {
+        "phase4": 0.47966795442908094,
+        "phase4_policy": 0.47966795442908094,
+        "pooled": 0.5134052975004744,
+        "station_calibrated": 0.5014252965093619,
+        "cheap_weighted": 0.48344118944388276
+      },
+      "paired_7d_primary": {
+        "phase4_policy": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.0,
+              0.0
+            ],
+            "costly_wait_difference_ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.0,
+              0.0
+            ],
+            "costly_wait_difference_ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "pooled": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              0.011050466706882457,
+              0.1109627957534728
+            ],
+            "costly_wait_difference_ci": [
+              -0.0016788754914691946,
+              0.00014819881827719144
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              -0.015788173179720193,
+              0.10750489125389509
+            ],
+            "costly_wait_difference_ci": [
+              -0.0017420304561808462,
+              0.0
+            ]
+          }
+        },
+        "station_calibrated": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              -0.0003856997394910146,
+              0.08223260220707491
+            ],
+            "costly_wait_difference_ci": [
+              -0.0012055733683041714,
+              0.0012585898729117941
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              -0.056534595746742106,
+              0.050554821618798367
+            ],
+            "costly_wait_difference_ci": [
+              -0.0012755183407887267,
+              0.0007632916192111434
+            ]
+          }
+        },
+        "cheap_weighted": {
+          "E10": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              -0.04653053999469065,
+              0.05920045342512804
+            ],
+            "costly_wait_difference_ci": [
+              -0.002636882571437483,
+              0.0
+            ]
+          },
+          "U91": {
+            "blocks": 9,
+            "regret_difference_ci": [
+              -0.03632453296154117,
+              0.04848043606484375
+            ],
+            "costly_wait_difference_ci": [
+              -0.0017420304561808462,
+              0.0
+            ]
+          }
+        }
+      },
+      "station_equal_weight": {
+        "phase4_policy": {
+          "E10": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.0,
+            "improved_sites": 0,
+            "worse_sites": 0,
+            "same_sites": 43
+          },
+          "U91": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.0,
+            "improved_sites": 0,
+            "worse_sites": 0,
+            "same_sites": 43
+          }
+        },
+        "pooled": {
+          "E10": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.05992645454057427,
+            "improved_sites": 11,
+            "worse_sites": 30,
+            "same_sites": 2
+          },
+          "U91": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.047755295396440765,
+            "improved_sites": 8,
+            "worse_sites": 26,
+            "same_sites": 9
+          }
+        },
+        "station_calibrated": {
+          "E10": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.051193965515551325,
+            "improved_sites": 16,
+            "worse_sites": 24,
+            "same_sites": 3
+          },
+          "U91": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.009154162403250355,
+            "improved_sites": 16,
+            "worse_sites": 19,
+            "same_sites": 8
+          }
+        },
+        "cheap_weighted": {
+          "E10": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.02242294715494764,
+            "improved_sites": 15,
+            "worse_sites": 23,
+            "same_sites": 5
+          },
+          "U91": {
+            "sites_min30": 43,
+            "mean_station_delta": 0.0059063681824939466,
+            "improved_sites": 10,
+            "worse_sites": 26,
+            "same_sites": 7
+          }
+        }
+      },
+      "direct_cost_primary": {
+        "3": {
+          "E10": {
+            "n": 6906,
+            "mean_paid": 172.44393920898438,
+            "regret": 0.255096971988678,
+            "expensive10": 0.0007240081088908196,
+            "within2": 0.9613379669852302,
+            "mean_wait": 2.0534317984361423,
+            "bought_now": 0.27425427164784244,
+            "mean_saving_vs_now": 2.05651593208313,
+            "within_point1": 0.9094989863886476,
+            "distinct_stations": 56
+          },
+          "U91": {
+            "n": 7782,
+            "mean_paid": 174.50811767578125,
+            "regret": 0.302068829536438,
+            "expensive10": 0.0010280133641737343,
+            "within2": 0.9574659470573117,
+            "mean_wait": 1.9653045489591365,
+            "bought_now": 0.28475970187612437,
+            "mean_saving_vs_now": 2.095515251159668,
+            "within_point1": 0.8968131585710615,
+            "distinct_stations": 59
+          }
+        },
+        "5": {
+          "E10": {
+            "n": 6906,
+            "mean_paid": 171.15322875976562,
+            "regret": 0.39012449979782104,
+            "expensive10": 0.0014480162177816392,
+            "within2": 0.9387489139878367,
+            "mean_wait": 3.3850275123081377,
+            "bought_now": 0.2633941500144802,
+            "mean_saving_vs_now": 3.347219467163086,
+            "within_point1": 0.8760498117578916,
+            "distinct_stations": 56
+          },
+          "U91": {
+            "n": 7782,
+            "mean_paid": 173.2362518310547,
+            "regret": 0.46512460708618164,
+            "expensive10": 0.001670521716782318,
+            "within2": 0.9300950912361861,
+            "mean_wait": 3.230917501927525,
+            "bought_now": 0.27088152145977895,
+            "mean_saving_vs_now": 3.367373466491699,
+            "within_point1": 0.8576201490619378,
+            "distinct_stations": 59
+          }
+        },
+        "7": {
+          "E10": {
+            "n": 6906,
+            "mean_paid": 169.96046447753906,
+            "regret": 0.5066319108009338,
+            "expensive10": 0.0013032145960034753,
+            "within2": 0.9189110918042283,
+            "mean_wait": 4.683608456414712,
+            "bought_now": 0.24963799594555458,
+            "mean_saving_vs_now": 4.539979457855225,
+            "within_point1": 0.8463654792933681,
+            "distinct_stations": 56
+          },
+          "U91": {
+            "n": 7782,
+            "mean_paid": 172.0604248046875,
+            "regret": 0.6253661513328552,
+            "expensive10": 0.001156515034695451,
+            "within2": 0.9031097404266255,
+            "mean_wait": 4.429966589565664,
+            "bought_now": 0.25597532767925985,
+            "mean_saving_vs_now": 4.543201446533203,
+            "within_point1": 0.8206116679516834,
+            "distinct_stations": 59
+          }
+        }
+      },
+      "direct_cost_objective": 0.4362859768210303
+    },
+    "2026": {
+      "scopes": {
+        "all": {
+          "E10": {
+            "n": 56580,
+            "stations": 182
+          },
+          "U91": {
+            "n": 68336,
+            "stations": 217
+          }
+        },
+        "primary": {
+          "E10": {
+            "n": 6795,
+            "stations": 41
+          },
+          "U91": {
+            "n": 7544,
+            "stations": 48
+          }
+        },
+        "strict": {
+          "E10": {
+            "n": 2852,
+            "stations": 14
+          },
+          "U91": {
+            "n": 3088,
+            "stations": 17
+          }
+        },
+        "legacy": {
+          "E10": {
+            "n": 8317,
+            "stations": 49
+          },
+          "U91": {
+            "n": 10019,
+            "stations": 54
+          }
+        }
+      },
+      "primary": {
+        "phase4": {
+          "3": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 187.38265991210938,
+              "regret": 1.057100772857666,
+              "expensive10": 0.03635025754231052,
+              "within2": 0.8794701986754967,
+              "mean_wait": 1.9508462104488595,
+              "bought_now": 0.2922737306843267,
+              "mean_saving_vs_now": 0.9538631439208984,
+              "within_point1": 0.8144223693892568,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.82846069335938,
+              "regret": 1.0015509128570557,
+              "expensive10": 0.031813361611876985,
+              "within2": 0.8816277836691411,
+              "mean_wait": 1.8752651113467655,
+              "bought_now": 0.31561505832449627,
+              "mean_saving_vs_now": 0.9715402722358704,
+              "within_point1": 0.8133616118769883,
+              "distinct_stations": 48
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 186.6589813232422,
+              "regret": 1.506872534751892,
+              "expensive10": 0.056806475349521705,
+              "within2": 0.8457689477557028,
+              "mean_wait": 3.1036055923473143,
+              "bought_now": 0.2969830757910228,
+              "mean_saving_vs_now": 1.677527666091919,
+              "within_point1": 0.7705665930831493,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.1273651123047,
+              "regret": 1.4547455310821533,
+              "expensive10": 0.051299045599151646,
+              "within2": 0.8438494167550371,
+              "mean_wait": 2.981574761399788,
+              "bought_now": 0.32038706256627786,
+              "mean_saving_vs_now": 1.6726138591766357,
+              "within_point1": 0.7653764581124072,
+              "distinct_stations": 48
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 185.89260864257812,
+              "regret": 1.824812412261963,
+              "expensive10": 0.0631346578366446,
+              "within2": 0.8257542310522443,
+              "mean_wait": 4.038852097130243,
+              "bought_now": 0.3220014716703458,
+              "mean_saving_vs_now": 2.4439144134521484,
+              "within_point1": 0.744223693892568,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 189.33456420898438,
+              "regret": 1.7696579694747925,
+              "expensive10": 0.055805938494167553,
+              "within2": 0.8222428419936373,
+              "mean_wait": 3.899655355249205,
+              "bought_now": 0.344644750795334,
+              "mean_saving_vs_now": 2.4654293060302734,
+              "within_point1": 0.7360816542948038,
+              "distinct_stations": 48
+            }
+          }
+        },
+        "phase4_policy": {
+          "3": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 187.38265991210938,
+              "regret": 1.057100772857666,
+              "expensive10": 0.03635025754231052,
+              "within2": 0.8794701986754967,
+              "mean_wait": 1.9508462104488595,
+              "bought_now": 0.2922737306843267,
+              "mean_saving_vs_now": 0.9538631439208984,
+              "within_point1": 0.8144223693892568,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.82846069335938,
+              "regret": 1.0015509128570557,
+              "expensive10": 0.031813361611876985,
+              "within2": 0.8816277836691411,
+              "mean_wait": 1.8752651113467655,
+              "bought_now": 0.31561505832449627,
+              "mean_saving_vs_now": 0.9715402722358704,
+              "within_point1": 0.8133616118769883,
+              "distinct_stations": 48
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 186.6589813232422,
+              "regret": 1.506872534751892,
+              "expensive10": 0.056806475349521705,
+              "within2": 0.8457689477557028,
+              "mean_wait": 3.1036055923473143,
+              "bought_now": 0.2969830757910228,
+              "mean_saving_vs_now": 1.677527666091919,
+              "within_point1": 0.7705665930831493,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.1273651123047,
+              "regret": 1.4547455310821533,
+              "expensive10": 0.051299045599151646,
+              "within2": 0.8438494167550371,
+              "mean_wait": 2.981574761399788,
+              "bought_now": 0.32038706256627786,
+              "mean_saving_vs_now": 1.6726138591766357,
+              "within_point1": 0.7653764581124072,
+              "distinct_stations": 48
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 185.89260864257812,
+              "regret": 1.824812412261963,
+              "expensive10": 0.0631346578366446,
+              "within2": 0.8257542310522443,
+              "mean_wait": 4.038852097130243,
+              "bought_now": 0.3220014716703458,
+              "mean_saving_vs_now": 2.4439144134521484,
+              "within_point1": 0.744223693892568,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 189.33456420898438,
+              "regret": 1.7696579694747925,
+              "expensive10": 0.055805938494167553,
+              "within2": 0.8222428419936373,
+              "mean_wait": 3.899655355249205,
+              "bought_now": 0.344644750795334,
+              "mean_saving_vs_now": 2.4654293060302734,
+              "within_point1": 0.7360816542948038,
+              "distinct_stations": 48
+            }
+          }
+        },
+        "pooled": {
+          "3": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 187.28334045410156,
+              "regret": 0.9577778577804565,
+              "expensive10": 0.032671081677704196,
+              "within2": 0.8874172185430463,
+              "mean_wait": 1.8097130242825608,
+              "bought_now": 0.3333333333333333,
+              "mean_saving_vs_now": 1.0531861782073975,
+              "within_point1": 0.8185430463576159,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.786376953125,
+              "regret": 0.9594777226448059,
+              "expensive10": 0.029692470837751856,
+              "within2": 0.8834835630965006,
+              "mean_wait": 1.709437963944857,
+              "bought_now": 0.36267232237539765,
+              "mean_saving_vs_now": 1.0136134624481201,
+              "within_point1": 0.8063361611876988,
+              "distinct_stations": 48
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 186.565673828125,
+              "regret": 1.413554072380066,
+              "expensive10": 0.05327446651949963,
+              "within2": 0.8500367917586461,
+              "mean_wait": 2.917439293598234,
+              "bought_now": 0.32906548933039,
+              "mean_saving_vs_now": 1.7708462476730347,
+              "within_point1": 0.7698307579102281,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.09913635253906,
+              "regret": 1.4264979362487793,
+              "expensive10": 0.048250265111346766,
+              "within2": 0.8421261930010604,
+              "mean_wait": 2.763388123011665,
+              "bought_now": 0.35882820784729585,
+              "mean_saving_vs_now": 1.7008615732192993,
+              "within_point1": 0.7546394485683987,
+              "distinct_stations": 48
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 185.84083557128906,
+              "regret": 1.7730391025543213,
+              "expensive10": 0.05945548197203827,
+              "within2": 0.8247240618101546,
+              "mean_wait": 3.854598969830758,
+              "bought_now": 0.3449595290654893,
+              "mean_saving_vs_now": 2.495687961578369,
+              "within_point1": 0.7380426784400295,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 189.39552307128906,
+              "regret": 1.8306204080581665,
+              "expensive10": 0.053817603393425235,
+              "within2": 0.8126988335100742,
+              "mean_wait": 3.633085896076352,
+              "bought_now": 0.37791622481442205,
+              "mean_saving_vs_now": 2.4044668674468994,
+              "within_point1": 0.7176564156945917,
+              "distinct_stations": 48
+            }
+          }
+        },
+        "station_calibrated": {
+          "3": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 187.28599548339844,
+              "regret": 0.9604562520980835,
+              "expensive10": 0.03252391464311994,
+              "within2": 0.8855040470934511,
+              "mean_wait": 1.82560706401766,
+              "bought_now": 0.32818248712288445,
+              "mean_saving_vs_now": 1.0505077838897705,
+              "within_point1": 0.8155997056659309,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.7687530517578,
+              "regret": 0.941861093044281,
+              "expensive10": 0.029427359490986214,
+              "within2": 0.8848091198303287,
+              "mean_wait": 1.732237539766702,
+              "bought_now": 0.3552492046659597,
+              "mean_saving_vs_now": 1.031230092048645,
+              "within_point1": 0.8063361611876988,
+              "distinct_stations": 48
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 186.57579040527344,
+              "regret": 1.4236791133880615,
+              "expensive10": 0.05327446651949963,
+              "within2": 0.8487122884473878,
+              "mean_wait": 2.9443708609271524,
+              "bought_now": 0.3227373068432671,
+              "mean_saving_vs_now": 1.7607210874557495,
+              "within_point1": 0.7664459161147903,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.06512451171875,
+              "regret": 1.3924840688705444,
+              "expensive10": 0.04745493107104984,
+              "within2": 0.8435843054082715,
+              "mean_wait": 2.8043478260869565,
+              "bought_now": 0.3490190880169671,
+              "mean_saving_vs_now": 1.7348754405975342,
+              "within_point1": 0.7571580063626723,
+              "distinct_stations": 48
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 185.8328399658203,
+              "regret": 1.7650624513626099,
+              "expensive10": 0.05930831493745401,
+              "within2": 0.8242825607064017,
+              "mean_wait": 3.893598233995585,
+              "bought_now": 0.3384841795437822,
+              "mean_saving_vs_now": 2.503664493560791,
+              "within_point1": 0.7378955114054452,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 189.3678741455078,
+              "regret": 1.802969217300415,
+              "expensive10": 0.05395015906680806,
+              "within2": 0.8154825026511134,
+              "mean_wait": 3.7119565217391304,
+              "bought_now": 0.366118769883351,
+              "mean_saving_vs_now": 2.4321179389953613,
+              "within_point1": 0.7234888653234358,
+              "distinct_stations": 48
+            }
+          }
+        },
+        "cheap_weighted": {
+          "3": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 187.2783966064453,
+              "regret": 0.9528477191925049,
+              "expensive10": 0.03208241353936718,
+              "within2": 0.8860927152317881,
+              "mean_wait": 1.8160412067696836,
+              "bought_now": 0.3330389992641648,
+              "mean_saving_vs_now": 1.0581163167953491,
+              "within_point1": 0.8173657100809418,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.80523681640625,
+              "regret": 0.9783536791801453,
+              "expensive10": 0.029294803817603392,
+              "within2": 0.8806998939554613,
+              "mean_wait": 1.670731707317073,
+              "bought_now": 0.37712089077412514,
+              "mean_saving_vs_now": 0.9947375059127808,
+              "within_point1": 0.8016967126193001,
+              "distinct_stations": 48
+            }
+          },
+          "5": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 186.56015014648438,
+              "regret": 1.4080500602722168,
+              "expensive10": 0.05239146431199412,
+              "within2": 0.8491537895511405,
+              "mean_wait": 2.9323031640912434,
+              "bought_now": 0.32906548933039,
+              "mean_saving_vs_now": 1.7763502597808838,
+              "within_point1": 0.7702722590139809,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 190.12513732910156,
+              "regret": 1.4525052309036255,
+              "expensive10": 0.04758748674443266,
+              "within2": 0.8382820784729587,
+              "mean_wait": 2.702147401908802,
+              "bought_now": 0.37168610816542946,
+              "mean_saving_vs_now": 1.6748541593551636,
+              "within_point1": 0.75,
+              "distinct_stations": 48
+            }
+          },
+          "7": {
+            "E10": {
+              "n": 6795,
+              "mean_paid": 185.8547821044922,
+              "regret": 1.7870053052902222,
+              "expensive10": 0.059161147902869755,
+              "within2": 0.822075055187638,
+              "mean_wait": 3.867991169977925,
+              "bought_now": 0.34584253127299486,
+              "mean_saving_vs_now": 2.481721878051758,
+              "within_point1": 0.7370125091979397,
+              "distinct_stations": 41
+            },
+            "U91": {
+              "n": 7544,
+              "mean_paid": 189.4581756591797,
+              "regret": 1.893266201019287,
+              "expensive10": 0.05341993637327678,
+              "within2": 0.8073966065747614,
+              "mean_wait": 3.563096500530223,
+              "bought_now": 0.38931601272534466,
+              "mean_saving_vs_now": 2.3418211936950684,
+              "within_point1": 0.7104984093319194,
+              "distinct_stations": 48
+            }
+          }
+        }
+      },
+      "objectives": {
+        "phase4": 1.9278062496037087,
+        "phase4_policy": 1.9278062496037087,
+        "pooled": 1.8554301324640425,
+        "station_calibrated": 1.8409839422255285,
+        "cheap_weighted": 1.8685667871255733
+      },
+      "paired_7d_primary": {
+        "phase4_policy": {
+          "E10": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              0.0,
+              0.0
+            ],
+            "costly_wait_difference_ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "U91": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              0.0,
+              0.0
+            ],
+            "costly_wait_difference_ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "pooled": {
+          "E10": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              -0.12609592934914615,
+              0.024951321789117492
+            ],
+            "costly_wait_difference_ci": [
+              -0.006715202244241327,
+              -0.000981171555126078
+            ]
+          },
+          "U91": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              -0.020024789872449003,
+              0.16017348637470097
+            ],
+            "costly_wait_difference_ci": [
+              -0.004319937164550334,
+              0.0004083924697738531
+            ]
+          }
+        },
+        "station_calibrated": {
+          "E10": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              -0.13253392532593705,
+              0.01700355197617332
+            ],
+            "costly_wait_difference_ci": [
+              -0.006763340530740791,
+              -0.0010214408298825047
+            ]
+          },
+          "U91": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              -0.04155221478492232,
+              0.1250702044135936
+            ],
+            "costly_wait_difference_ci": [
+              -0.005425678016208887,
+              0.0024961232745967987
+            ]
+          }
+        },
+        "cheap_weighted": {
+          "E10": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              -0.12903833809823662,
+              0.05266051901910538
+            ],
+            "costly_wait_difference_ci": [
+              -0.007099412480781849,
+              -0.0009810509564900098
+            ]
+          },
+          "U91": {
+            "blocks": 8,
+            "regret_difference_ci": [
+              -0.017743783819446645,
+              0.3091527177230369
+            ],
+            "costly_wait_difference_ci": [
+              -0.005484560078529963,
+              0.0007047258451394148
+            ]
+          }
+        }
+      },
+      "station_equal_weight": {
+        "phase4_policy": {
+          "E10": {
+            "sites_min30": 33,
+            "mean_station_delta": 0.0,
+            "improved_sites": 0,
+            "worse_sites": 0,
+            "same_sites": 33
+          },
+          "U91": {
+            "sites_min30": 39,
+            "mean_station_delta": 0.0,
+            "improved_sites": 0,
+            "worse_sites": 0,
+            "same_sites": 39
+          }
+        },
+        "pooled": {
+          "E10": {
+            "sites_min30": 33,
+            "mean_station_delta": -0.05005645002598603,
+            "improved_sites": 21,
+            "worse_sites": 8,
+            "same_sites": 4
+          },
+          "U91": {
+            "sites_min30": 39,
+            "mean_station_delta": 0.0618299215390609,
+            "improved_sites": 20,
+            "worse_sites": 15,
+            "same_sites": 4
+          }
+        },
+        "station_calibrated": {
+          "E10": {
+            "sites_min30": 33,
+            "mean_station_delta": -0.03943411053102752,
+            "improved_sites": 18,
+            "worse_sites": 10,
+            "same_sites": 5
+          },
+          "U91": {
+            "sites_min30": 39,
+            "mean_station_delta": 0.0066997534892123305,
+            "improved_sites": 21,
+            "worse_sites": 14,
+            "same_sites": 4
+          }
+        },
+        "cheap_weighted": {
+          "E10": {
+            "sites_min30": 33,
+            "mean_station_delta": -0.03323463172914482,
+            "improved_sites": 20,
+            "worse_sites": 9,
+            "same_sites": 4
+          },
+          "U91": {
+            "sites_min30": 39,
+            "mean_station_delta": 0.13684413660755587,
+            "improved_sites": 16,
+            "worse_sites": 19,
+            "same_sites": 4
+          }
+        }
+      },
+      "direct_cost_primary": {
+        "3": {
+          "E10": {
+            "n": 6795,
+            "mean_paid": 187.23301696777344,
+            "regret": 0.9074760675430298,
+            "expensive10": 0.02781456953642384,
+            "within2": 0.8871228844738779,
+            "mean_wait": 1.8931567328918322,
+            "bought_now": 0.27608535688005886,
+            "mean_saving_vs_now": 1.1034878492355347,
+            "within_point1": 0.8161883738042679,
+            "distinct_stations": 41
+          },
+          "U91": {
+            "n": 7544,
+            "mean_paid": 190.72418212890625,
+            "regret": 0.8972825407981873,
+            "expensive10": 0.025715800636267234,
+            "within2": 0.8863997879109226,
+            "mean_wait": 1.8878579003181337,
+            "bought_now": 0.2636532343584305,
+            "mean_saving_vs_now": 1.0758085250854492,
+            "within_point1": 0.815084835630965,
+            "distinct_stations": 48
+          }
+        },
+        "5": {
+          "E10": {
+            "n": 6795,
+            "mean_paid": 186.49783325195312,
+            "regret": 1.3457248210906982,
+            "expensive10": 0.04988962472406181,
+            "within2": 0.8538631346578367,
+            "mean_wait": 3.072700515084621,
+            "bought_now": 0.2518027961736571,
+            "mean_saving_vs_now": 1.8386754989624023,
+            "within_point1": 0.772038263428992,
+            "distinct_stations": 41
+          },
+          "U91": {
+            "n": 7544,
+            "mean_paid": 189.99359130859375,
+            "regret": 1.3209569454193115,
+            "expensive10": 0.04480381760339343,
+            "within2": 0.8487539766702015,
+            "mean_wait": 3.027439024390244,
+            "bought_now": 0.24323966065747615,
+            "mean_saving_vs_now": 1.8064024448394775,
+            "within_point1": 0.7645811240721103,
+            "distinct_stations": 48
+          }
+        },
+        "7": {
+          "E10": {
+            "n": 6795,
+            "mean_paid": 185.87869262695312,
+            "regret": 1.810920000076294,
+            "expensive10": 0.0634289919058131,
+            "within2": 0.8195732155997056,
+            "mean_wait": 4.208388520971303,
+            "bought_now": 0.20573951434878587,
+            "mean_saving_vs_now": 2.4578073024749756,
+            "within_point1": 0.7253863134657836,
+            "distinct_stations": 41
+          },
+          "U91": {
+            "n": 7544,
+            "mean_paid": 189.36036682128906,
+            "regret": 1.7954533100128174,
+            "expensive10": 0.05633616118769883,
+            "within2": 0.8121686108165429,
+            "mean_wait": 4.140111346765641,
+            "bought_now": 0.19419406150583246,
+            "mean_saving_vs_now": 2.439633846282959,
+            "within_point1": 0.7160657476139979,
+            "distinct_stations": 48
+          }
+        }
+      },
+      "direct_cost_objective": 1.7929505568128203
+    }
+  }
+}

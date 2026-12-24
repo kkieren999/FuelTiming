@@ -1,0 +1,24 @@
+{
+  "freeze_date_aest": "2026-12-24",
+  "historical_end": "2026-11-30",
+  "unseen_archive_start": "2026-12-01",
+  "strict_prospective_start": "2027-01-01",
+  "status": "exploratory station shadow; primary development selection was Phase 4",
+  "station_feature_prefix": {
+    "E10": "d08dbb156e949e3e3d39b94832c8b67a5b0899407a144beecf20fe95e6f16f0c",
+    "U91": "18082c415953d710fcba18b92cfb0c2a1bc5f6b8a80897288ed92699508984d9"
+  },
+  "primary_cheap_prefix": {
+    "E10": "d5fdfcf83005ffcfaef86f32bcf04de6a0ddf8d550c1aa14459810ab1a5fab86",
+    "U91": "8d39cd1bf318a3d545650b900a808d699491fb7e7712e80abcf670e4c241eac4"
+  },
+  "code_sha256": {
+    "phase5/personalized.py": "644d426219168f8fdeb187635dac6b1cb4188b767ba0b3b885fca089b2457738",
+    "phase5/protocol.json": "02a65a32de24695d0033e0d815d48499b03a33dc570c7b0aec4f30272f72afa7",
+    "phase5/station_shadow.py": "8dea6ef31703565f1b24390bbba4db82edaaa702abf18ab49fa7bc34473b1ace",
+    "phase5/results/station-shadow.json": "3c1159563661623697e44ee6d28520cba967bb79140135c04b91050ec35063ad",
+    "phase4/results/regime-freeze.json": "6bfc80a54e739e6c5562ed32dd22773137bbd3a839b46033266a36b342f5c754",
+    "phase3/results/freeze.json": "95f40a69373397b82048e400bb0cb8d952d4fc4919929c379811f11da0e5fd59"
+  },
+  "gate": "Both grades: at least six complete 42-day market blocks, 1000 primary cheap windows and 30 distinct cheap sites per grade. At 7 days >=10% reduction in costly-wait rate, <=0.10c/L excess regret, <=1 percentage point decrease in within2, paired 95% upper costly-wait interval below zero. No worsening 3/5-day combined regret+10*risk objective. Human review; no auto-promote."
+}
