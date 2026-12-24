@@ -1,0 +1,22 @@
+{
+  "status": "PENDING_NO_MATURE_WINDOWS",
+  "end": "2026-11-30",
+  "new_source_sha256": {},
+  "periods": {
+    "unseen_archive": {
+      "status": "PENDING_NO_MATURE_WINDOWS",
+      "n": {
+        "E10": 0,
+        "U91": 0
+      }
+    },
+    "strict_prospective": {
+      "status": "PENDING_NO_MATURE_WINDOWS",
+      "n": {
+        "E10": 0,
+        "U91": 0
+      }
+    }
+  },
+  "note": "Independent archive evaluation starts December 1; strict prospective evaluation starts January 1. Notifications unchanged."
+}
