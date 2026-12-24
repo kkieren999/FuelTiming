@@ -151,6 +151,7 @@ function Dashboard({
         </button>
         {gradePicker}
       </div>
+      <FuelCard personal={personal} board={board} grade={prefs.grade}/>
       <CycleDial board={board} />
       <section className="ft-card ft-verdict ft-dial-verdict" aria-label="Fuel timing" data-action={action}>
         <div aria-live="polite">
@@ -167,7 +168,6 @@ function Dashboard({
       </section>
       <Phase6Outlook board={board} now={personal.clock} horizon={rec.horizon} />
       <p className="ft-dial-test-note">{personalEnabled && !personal.quote ? "Frozen forecast unavailable · " : ""}Simulated prices · Not live advice.</p>
-      <FuelCard personal={personal} board={board} grade={prefs.grade}/>
       {deal && (
         <section className="ft-card ft-dial-fill" aria-label="Fill estimate">
           <button className="ft-fill-estimate" onClick={() => go("settings")}>
@@ -369,6 +369,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             Your browser blocked saving. Changes last until you close or refresh this page.
           </p>
         )}
+        {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade}/>}
         {emptyDashboard ? (
           <section className="ft-card ft-notice">
             <Star size={28} aria-hidden />
@@ -440,7 +441,6 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             Checking prices…
           </div>
         )}
-        {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade}/>}
       </main>
       <nav className="ft-tabs" aria-label="FuelTiming">
         {tabs.map(([id, title, Icon]) => (
