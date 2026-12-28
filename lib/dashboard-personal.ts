@@ -3,6 +3,7 @@ import type { Board } from "./board";
 import { PHASE6_MODEL } from "./phase6";
 import { isFuel } from "./fuels";
 import { recordFill, type Fill, type TimingBenchmark } from "./fuel-card";
+import { demoWindow, loadEvidence, type DemoEvidence } from "./fuel-intelligence";
 import type { QuoteForecast } from "./personal-timing";
 
 export const FUEL_CARD_KEY = "fueltiming.fuel-card.v1";
@@ -34,7 +35,7 @@ export function frozenForecast(board:Board|null,now:number):QuoteForecast|null {
 
 // Treat local storage as untrusted; no fabricated records, future visits,
 // malformed dates or unknown optional fields. Never use generated samples here.
-export function loadFuelCard(raw:string|null,now:string):Fill[] {
+export function loadFuelCard(raw:string|null,now:string,vehicleId:typeof VEHICLE|typeof SAMPLE_VEHICLE=VEHICLE):Fill[] {
   if(!raw)return [];
   try {
     const source:unknown=JSON.parse(raw);
@@ -43,8 +44,8 @@ export function loadFuelCard(raw:string|null,now:string):Fill[] {
     const ids=new Set<string>(), visits=new Set<number>();
     // Retain every valid stored visit, not just the most recent 1000.
     for(const x of source){
-      if(!x||typeof x!=="object"||x.vehicleId!==VEHICLE||typeof x.id!=="string"||typeof x.at!=="string")continue;
-      const row:Fill={id:x.id.slice(0,100),vehicleId:VEHICLE,at:x.at};
+      if(!x||typeof x!=="object"||x.vehicleId!==vehicleId||typeof x.id!=="string"||typeof x.at!=="string")continue;
+      const row:Fill={id:x.id.slice(0,100),vehicleId,at:x.at};
       if(typeof x.stationId==="string"&&/^\d{1,15}$/.test(x.stationId))row.stationId=x.stationId;
       if(isFuel(x.grade))row.grade=x.grade;
       if(finite(x.litres)&&x.litres>0&&x.litres<=1000)row.litres=x.litres;
@@ -88,15 +89,17 @@ export function visitTimestamp(date:string,now:number) {
   if(!Number.isFinite(t)||brisbaneDate(t)!==date)throw Error("Choose a valid visit date.");
   return s;
 }
-// Six fictional visits, isolated in memory. Scores are calculated only on
+// Six fictional visits, isolated from real receipts. Scores are calculated only on
 // fully observed historical simulated closes, not real fuel purchases.
 // Anchored to the demo history's clock, then mapped to illustrative visit dates.
 export function exampleCard(board:Board|null,now:number) {
-  const fills:Fill[]=[],benchmarks:Record<string,TimingBenchmark>={};
+  const fills:Fill[]=[],benchmarks:Record<string,TimingBenchmark>={},evidence:DemoEvidence=Object.create(null);
   const site=board?.selected,h=board?.history;
   const iso=(ago:number)=>new Date(now-ago*DAY).toISOString();
-  for(const ago of [41,34,27,20,13,6]){
+  for(const [index,ago] of [41,34,27,20,13,6].entries()){
     const f:Fill={id:"sample-"+ago,vehicleId:SAMPLE_VEHICLE,at:iso(ago),stationId:site?.id,grade:board?.grade};
+    const window=demoWindow(board,ago);
+    if(window){f.litres=[37.2,42.1,45.4,40.8,43.5,39.7][index];f.fullTank=true;f.pumpCpl=window.tenths[6]/10;f.paidCpl=f.pumpCpl;evidence[f.id]=window;}
     fills.push(f);
     if(board?.source!=="demo"||!site||!h)continue;
     const i=h.station.length-1-ago;
@@ -107,5 +110,16 @@ export function exampleCard(board:Board|null,now:number) {
     benchmarks[f.id]={stationId:site.id,grade:board.grade,decisionAt:iso(ago+2),deadlineAt:iso(ago-2),
       minObservedPumpCpl:Math.min(...path as number[]),actualComparablePumpCpl:actual,fullCoverage:true,clockMatched:true};
   }
-  return {fills,benchmarks};
+  return {fills,benchmarks,evidence};
+}
+
+// Sample persistence has a different key and a strictly separate vehicle ID.
+export function loadSampleCard(raw:string|null,now:string):ReturnType<typeof exampleCard>|null {
+  if(!raw)return null;
+  try{
+    const x=JSON.parse(raw);
+    if(!x||!Array.isArray(x.fills))return null;
+    const fills=loadFuelCard(JSON.stringify(x.fills),now,SAMPLE_VEHICLE);
+    return {fills,benchmarks:{},evidence:loadEvidence(fills,x.evidence)};
+  }catch{return null}
 }

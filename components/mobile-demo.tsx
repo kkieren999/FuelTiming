@@ -63,18 +63,20 @@ function Dashboard({
   date,
   go,
   personal,
+  onUseLitres,
 }: {
   board: Board;
   prefs: Preferences;
   date: string;
   go: (tab: Tab, id?: string) => void;
   personal: PersonalFuel;
+  onUseLitres:(n:number)=>void;
 }) {
   const site = board.selected;
   if (!site)
     return (
       <>
-        <FuelCard personal={personal} board={board} grade={prefs.grade} favourite={prefs.primary}/>
+        <FuelCard personal={personal} board={board} grade={prefs.grade} favourite={prefs.primary} usualLitres={prefs.litres} onUseLitres={onUseLitres}/>
         <section className="ft-card ft-notice">
           <Star size={28} aria-hidden />
           <h2>Station unavailable</h2>
@@ -91,10 +93,10 @@ function Dashboard({
       : "No price forecast available right now.";
   return (
     <>
-      <FuelCard personal={personal} board={board} grade={prefs.grade} favourite={prefs.primary}/>
+      <FuelCard personal={personal} board={board} grade={prefs.grade} favourite={prefs.primary} usualLitres={prefs.litres} onUseLitres={onUseLitres}/>
       <CycleDial board={board} prefs={prefs} date={date} />
       <TodayOrLater
-        board={board} now={personal.clock} horizon={rec.horizon} litres={prefs.litres}
+        board={board} now={personal.clock} horizon={rec.horizon} litres={personal.sample && personal.learning.typicalLitres!==null && personal.learning.typicalLitres>=5 && personal.learning.typicalLitres<=100?Math.round(personal.learning.typicalLitres):prefs.litres}
         recommendation={personalEnabled ? rec : undefined}
         rangeControl={personalEnabled ? <RangeControl personal={personal}/> : undefined}
         sample={personalEnabled && personal.sample}
@@ -277,7 +279,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             Your browser blocked saving. Changes last until you close or refresh this page.
           </p>
         )}
-        {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade}/>}
+        {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade} usualLitres={prefs.litres} onUseLitres={litres=>update({litres})}/>}
         {tab === "settings" ? (
           <>
             <DemoSettings board={board} prefs={active} update={update}
@@ -303,6 +305,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 date={date}
                 go={go}
                 personal={personal}
+                onUseLitres={litres=>update({litres})}
               />
             )}
             {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} viewStation={id => go("stations", id)} />}

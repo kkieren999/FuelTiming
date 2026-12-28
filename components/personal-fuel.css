@@ -47,3 +47,38 @@
 .ft-log-tile strong {color:inherit;font-weight:700}
 .ft-log-form>.ft-person-label {margin:0}
 .ft-log-form .ft-fuel-error {margin:0}
+
+/* Phase 11 · compact wallet summary; detailed controls stay in the history sheet. */
+.ft-fuel-overview .ft-fuel-score{text-align:right;color:#fff;min-height:44px;padding:0 0 0 8px;flex:none}
+.ft-fuel-score strong{font-size:23px}.ft-fuel-score small{font-size:12px}
+.ft-wallet-performance{display:flex;gap:14px;justify-content:space-between;border-top:1px solid #ffffff32;margin-top:12px;padding-top:9px;align-items:flex-start}
+.ft-wallet-performance>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ft-wallet-performance>span+span{text-align:right}
+.ft-wallet-performance small{font-size:11px}.ft-wallet-performance b{font:720 16px/1.35 var(--display);font-variant-numeric:tabular-nums}
+.ft-sample-exit{color:#e2f2e9;font-size:12px;text-decoration:underline;min-height:38px}
+.ft-performance-period{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#edf2ee;padding:4px;border-radius:13px;margin:12px 0}
+.ft-performance-period button{min-height:40px;border-radius:10px;font-weight:650;color:var(--ft-muted);font-size:13px}
+.ft-performance-period button[aria-pressed=true]{background:#fff;color:#155c46;box-shadow:0 1px 3px #19392c19}
+.ft-performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ft-performance-grid>div{display:flex;flex-direction:column;gap:5px;border:1px solid var(--ft-border);border-radius:14px;padding:12px;min-width:0}
+.ft-performance-grid>div.ft-performance-score{background:#e8f4ed;border-color:#c4e4d0}
+.ft-performance-grid small,.ft-intelligence-grid small{font-size:12px;color:var(--ft-muted);line-height:1.3}
+.ft-performance-grid strong{font:750 21px/1.2 var(--display);letter-spacing:-.04em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ft-performance-grid span{font-size:11px;line-height:1.35;color:var(--ft-muted)}
+.ft-performance-help{margin:10px 0 15px;font-size:12px;color:var(--ft-accent)}
+.ft-performance-help summary{cursor:pointer;min-height:35px;display:list-item;padding:8px 0}
+.ft-performance-help p{font-size:12px}
+.ft-intelligence{background:var(--ft-page);border-radius:14px;padding:13px}
+.ft-intelligence h3,.ft-fuel-history-title{font:720 16px var(--display);margin:0 0 12px}
+.ft-intelligence-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 9px}
+.ft-intelligence-grid div{display:flex;flex-direction:column;gap:4px}
+.ft-intelligence-grid strong{font:690 15px var(--display)}
+.ft-intelligence-note{display:block;color:var(--ft-muted);font-size:11px;line-height:1.5;margin-top:13px}
+.ft-fuel-history-title{margin:20px 0 0}
+.ft-history-row{gap:7px}.ft-history-detail{min-width:0;flex:1}
+.ft-history-detail strong{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px}
+.ft-history-cost{color:var(--ft-ink);font-variant-numeric:tabular-nums}
+.ft-history-row button.ft-history-edit{color:var(--ft-accent)}
+.ft-history-row .ft-near-best{color:#17664f;font-weight:650}
+.ft-receipt-more{text-align:left}
+@media(max-width:360px){.ft-performance-grid>div{padding:9px}.ft-performance-grid strong{font-size:18px}.ft-history-row button{min-width:40px}.ft-fuel-overview .ft-fuel-score strong{font-size:20px}}
