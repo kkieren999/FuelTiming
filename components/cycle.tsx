@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Activity, ChevronDown, Eye, Hourglass, MapPin, TrendingUp } from "lucide-react";
 import { ALERT_DAYS, RISE_CPL } from "../lib/alerts";
 import type { Board, CycleHistory } from "../lib/board";
+import { TimingPanel } from "./timing";
 import "./cycle.css";
 
 type Series = (number | null)[];
@@ -9,6 +10,7 @@ type Props = {
   board: Board;
   primary: string | null;
   choose: (id: string) => void;
+  viewStation: (id: string) => void;
 };
 
 const cents = (value: number | null) => (value == null ? "—" : (value / 10).toFixed(1) + "¢");
@@ -290,7 +292,7 @@ function Outlook({ board }: { board: Board }) {
       <div className="fc-row">
         <div>
           <div className="fc-label">
-            Next {ALERT_DAYS} days{current && " · Brisbane · " + current.phase}
+            Original {ALERT_DAYS}-day alert{current && " · " + current.phase}
           </div>
           <h2>{action === "Fill up" ? "Fill up soon" : (action ?? "No signal")}</h2>
         </div>
@@ -317,7 +319,7 @@ function Outlook({ board }: { board: Board }) {
   );
 }
 
-export function Cycle({ board, primary, choose }: Props) {
+export function Cycle({ board, primary, choose, viewStation }: Props) {
   const [range, setRange] = useState(30);
   const { history, selected } = board;
   const sites = new Map(board.sites?.map((s) => [s.id, s.name]));
@@ -379,7 +381,13 @@ export function Cycle({ board, primary, choose }: Props) {
         )}
       </section>
       {board.timing ? (
-        <Outlook key={selected?.id} board={board} />
+        <>
+          <Outlook key={selected?.id} board={board} />
+          {selected && <section className="fc-performance" aria-label="Prediction performance">
+            <h2>Prediction performance</h2>
+            <TimingPanel logOnly board={board} choose={viewStation} />
+          </section>}
+        </>
       ) : (
         <p className="fc-note">Forecasts cover E10 and U91 in the Brisbane model area only.</p>
       )}

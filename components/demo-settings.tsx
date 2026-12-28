@@ -12,7 +12,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { freedomRate, isLockActive, offers, supportsLock } from "../lib/discounts";
-import { fillQuote, type Preferences } from "../lib/demo-preferences";
+import { alternative, fillQuote, type Preferences } from "../lib/demo-preferences";
 import { money, toggle } from "../lib/replay";
 import type { Board } from "../lib/board";
 import { fuelName, fuelShort, type Fuel as Grade } from "../lib/fuels";
@@ -39,8 +39,9 @@ function DiscountOptions({ prefs, update }: Pick<Props, "prefs" | "update">) {
   ));
 }
 
-export function DemoWallet({ board, prefs, update, date }: Props & { date: string }) {
+export function DemoWallet({ board, prefs, update, date, viewStation }: Props & { date: string; viewStation:(id:string)=>void }) {
   const deal = board.selected && fillQuote(board.selected, prefs, date);
+  const other = deal && board.selected && alternative(board.sites ?? [],board.selected.id,prefs,date,deal.total);
   const lock = prefs.lock;
   const [price, setPrice] = useState("");
   return (
@@ -70,6 +71,12 @@ export function DemoWallet({ board, prefs, update, date }: Props & { date: strin
           )}
         </section>
       )}
+      {other && <button className="ft-card ft-line-item ft-wallet-alternative" onClick={()=>viewStation(other.site.id)}>
+        <WalletCards size={20}/>
+        <span><strong>Save {money(other.saving)} at {other.site.name}</strong>
+          <small>With {other.offer}, before travel costs</small></span>
+        <ChevronRight size={18}/>
+      </button>}
       <section className="ft-card">
         <h2>My discounts</h2>
         <p>
@@ -191,7 +198,7 @@ export function DemoSettings({
           </span>
         </label>
         <p>
-          Suggest a discounted station within 5 km of your dashboard station when it saves at least
+          Suggest a discounted station in Wallet within 5 km of your selected station when it saves at least
           this much per fill, before travel costs.
         </p>
       </section>
@@ -271,7 +278,9 @@ export function DemoSettings({
         )}
       </section>
       <section className="ft-card">
-        <h2>Demo &amp; data</h2>
+        <h2>Data source</h2>
+        <p><strong>Simulated Queensland prices</strong> · not live advice.</p>
+        <p>Brisbane timing model: E10 &amp; U91. {board.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</p>
         <p>
           Changing your favourite leaves existing alerts in place. Use the bell to switch alerts to
           another station or grade.
@@ -288,7 +297,7 @@ export function DemoSettings({
           <ChevronRight size={16} />
         </a>
         <a className="ft-linkrow" href="/replay">
-          Historical replay
+          Historical replay · Brisbane E10 &amp; U91
           <ChevronRight size={16} />
         </a>
         <p>

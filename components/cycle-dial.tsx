@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Recommendation } from "../lib/personal-timing";
 import type { Board } from "../lib/board";
 import { isModelGrade } from "../lib/fuels";
+import { fillQuote, type Preferences } from "../lib/demo-preferences";
 import { recentPriceRange, fillOutlook, probabilityLabel, SAVING_THRESHOLD_CPL, RISE_THRESHOLD_CPL } from "../lib/dashboard-cycle";
 import { money } from "../lib/replay";
 import { ChevronDown, TrendingDown, TrendingUp } from "lucide-react";
@@ -10,10 +11,15 @@ const cents = (tenths: number) => (tenths / 10).toFixed(1);
 const arc = "M 23 137 A 127 127 0 0 1 277 137";
 
 /** The gauge is historical; it never determines the buy/wait verdict. */
-export function CycleDial({ board }: { board: Board }) {
+export function CycleDial({ board, prefs, date }: { board: Board; prefs?: Preferences; date?: string }) {
   const site = board.selected, range = recentPriceRange(board);
   const cyclical = range?.cyclical ?? (isModelGrade(board.grade) && !!board.timing);
   const current = site?.tenths;
+  // Only the headline price reflects an eligible user discount. The historical
+  // range and model still use undiscounted pump prices, including with a lock.
+  const deal = site && prefs && date && prefs.grade === board.grade ? fillQuote(site,prefs,date) : null;
+  const discount = deal?.offer && deal.discount > 0 ? deal : null;
+  const displayed = current == null ? null : discount ? discount.price.toFixed(1) : cents(current);
   const p = range?.position;
   const theta = p == null ? null : Math.PI * (1 - p);
   const label = range?.label ?? "Price history unavailable";
@@ -22,20 +28,21 @@ export function CycleDial({ board }: { board: Board }) {
       <div className="ft-dial-head">
         <div>
           <h2>{cyclical ? "Cycle position" : "Price position"}</h2>
-          <p>{range ? "Last " + range.days + " days" : "Recent prices"}</p>
+          <p>{range ? (discount ? "Pump prices · " : "Last ") + range.days + " days" : "Recent prices"}</p>
         </div>
         <div className="ft-dial-price-block">
-          <div className="ft-dial-price" aria-label={current != null ? cents(current) + " cents per litre, simulated pump price" : "Pump price unavailable"}>
-            {current == null ? "—" : <>{cents(current)}<span>¢</span><small>/L</small></>}
+          <div className="ft-dial-price" aria-label={displayed != null ? displayed + " cents per litre, simulated " + (discount ? "price with " + discount.offer : "pump price") : "Pump price unavailable"}>
+            {displayed == null ? "—" : <>{displayed}<span>¢</span><small>/L</small></>}
           </div>
           {site&&<p className="ft-dial-station">{site.name}</p>}
+          {discount && <p className="ft-dial-discount">With {discount.offer}</p>}
         </div>
       </div>
       {range ? (
         <>
           <div className="ft-dial-face" role="img" aria-label={
-            (p === null ? "Stable price" : label + ", " + cents(range.gap) + " cents per litre above the recent low") +
-            ". Recent low: " + cents(range.low) + " cents; recent high: " + cents(range.high) + " cents."}>
+            (p === null ? "Stable pump price" : label + ", " + cents(range.gap) + " cents per litre above the recent low") +
+            ". Recent pump low: " + cents(range.low) + " cents; recent pump high: " + cents(range.high) + " cents."}>
             <svg viewBox="0 0 300 152" aria-hidden="true">
               <g fill="none" strokeWidth="14" strokeLinecap="round">
                 <path d={arc} stroke="#e4ece6" />
@@ -49,12 +56,12 @@ export function CycleDial({ board }: { board: Board }) {
             </svg>
             <div className="ft-dial-center" aria-hidden="true">
               <strong>{label}</strong>
-              <span>{p === null ? "No change in observed prices" : <><b>{cents(range.gap)}¢</b> above recent low</>}</span>
+              <span>{p === null ? "No change in observed prices" : <><b>{cents(range.gap)}¢</b> above {discount ? "pump low" : "recent low"}</>}</span>
             </div>
           </div>
           <div className="ft-dial-limits">
-            <div><span>Recent low</span><strong>{cents(range.low)}¢</strong></div>
-            <div><span>Recent high</span><strong>{cents(range.high)}¢</strong></div>
+            <div><span>{discount ? "Pump low" : "Recent low"}</span><strong>{cents(range.low)}¢</strong></div>
+            <div><span>{discount ? "Pump high" : "Recent high"}</span><strong>{cents(range.high)}¢</strong></div>
           </div>
         </>
       ) : (
@@ -82,17 +89,15 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
     <section className="ft-card ft-dial-outlook" aria-label="Today or later?">
       <div className="ft-outlook-head"><h2>Today or later?</h2>{outlook && <span>Next {time}</span>}</div>
       {outlook ? <>
-      <p className="ft-outlook-context">Compared with filling up today.</p>
+      <p className="ft-outlook-context">Compared with today’s pump price.</p>
       <div className="ft-outlook-panels">
         <div className="ft-outlook-panel" data-tone="saving">
-          <TrendingDown size={22} aria-hidden="true"/>
-          <strong className="ft-outlook-probability">{probabilityLabel(outlook.saving)}</strong>
+          <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.saving)}</strong><TrendingDown size={19} aria-hidden="true"/></div>
           <span className="ft-outlook-label">Chance of saving</span>
           <strong className="ft-outlook-amount" aria-label={money(outlook.minimumSavingCents / 100) + " or more"}>{money(outlook.minimumSavingCents / 100)}+</strong>
         </div>
         <div className="ft-outlook-panel" data-tone="rise">
-          <TrendingUp size={22} aria-hidden="true"/>
-          <strong className="ft-outlook-probability">{probabilityLabel(outlook.rise)}</strong>
+          <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.rise)}</strong><TrendingUp size={19} aria-hidden="true"/></div>
           <span className="ft-outlook-label">Chance of paying extra</span>
           <strong className="ft-outlook-amount" aria-label={money(outlook.minimumExtraCostCents / 100) + " or more"}>{money(outlook.minimumExtraCostCents / 100)}+</strong>
         </div>

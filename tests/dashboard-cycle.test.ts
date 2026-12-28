@@ -10,6 +10,7 @@ import { loadPhase6Replay } from "../server/phase6-replay";
 import { cyclePrice } from "../server/cycle";
 import { frozenForecast } from "../lib/dashboard-personal";
 import { recommend } from "../lib/personal-timing";
+import { initialPreferences } from "../lib/demo-preferences";
 
 const now = Date.parse("2026-12-24T13:00:00+10:00");
 const stationId = "61477691";
@@ -93,7 +94,7 @@ test("risk card uses the exact frozen station quote probabilities and effective 
   const html = renderToStaticMarkup(createElement(TodayOrLater, { board: b, now, horizon: 2, litres: 45 }));
   assert.match(html, /Today or later\?/);
   assert.match(html, /Next 2 days/);
-  assert.match(html, /Compared with filling up today/);
+  assert.match(html, /Compared with today’s pump price/);
   assert.match(html, /simulated estimates/);
   assert.match(html, /Based on your usual 45 L fill/);
   assert.match(html, /Chance of saving/);
@@ -203,4 +204,30 @@ test("the combined card reflects confirmed decisions and preserves forecast abst
   assert.match(withoutForecast,/When do you need fuel\?/);
   assert.match(withoutForecast,/>Watch prices<\/strong>/);
   assert.doesNotMatch(withoutForecast,/Chance of saving|Chance of paying extra|Worth waiting/);
+});
+
+test("dial shows only the eligible discounted headline price; cycle position stays on pump prices", () => {
+  const b = board([...Array(58).fill(2099),1659,1699]);
+  b.selected = {...b.selected!, brand:"7-Eleven",name:"7-Eleven Test"};
+  const date = "2026-12-24";
+  const prefs = {...initialPreferences,enabled:["linkt"]};
+  const render=(board:Board, preferences=initialPreferences, day=date)=>renderToStaticMarkup(createElement(CycleDial,{board,prefs:preferences,date:day}));
+  const pump=render(b);
+  const discounted=render(b,prefs);
+  assert.match(pump,/169\.9 cents per litre, simulated pump price/);
+  assert.match(discounted,/163\.9 cents per litre, simulated price with Linkt Rewards/);
+  assert.match(discounted,/With Linkt Rewards/);
+  assert.match(discounted,/Pump low/);
+  assert.match(discounted,/165\.9/);
+  assert.match(discounted,/209\.9/);
+  assert.match(discounted,/4\.0¢/);
+  assert.equal(pump.match(/<circle[^>]+\/>/)?.[0],discounted.match(/<circle[^>]+\/>/)?.[0]);
+  const lock={...initialPreferences,lock:{grade:"E10" as const,price:150,start:date}};
+  assert.match(render(b,lock),/150\.0 cents per litre, simulated price with 7-Eleven Fuel Lock/);
+  assert.doesNotMatch(render(b,lock,"2026-12-31"),/With 7-Eleven Fuel Lock/);
+  assert.doesNotMatch(render(b,{...prefs,grade:"U91"}),/With Linkt Rewards/);
+  assert.doesNotMatch(render({...b,selected:{...b.selected!,brand:"Liberty",name:"Liberty Annerley"}},prefs),/With Linkt Rewards/);
+  const unavailable=render({...b,selected:{...b.selected!,tenths:null}},prefs);
+  assert.match(unavailable,/Pump price unavailable/);
+  assert.doesNotMatch(unavailable,/With Linkt Rewards/);
 });

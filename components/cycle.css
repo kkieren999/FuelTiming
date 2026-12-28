@@ -346,3 +346,6 @@
 .ft-cycle .fc-low {
   white-space: nowrap;
 }
+
+.ft-cycle .fc-performance h2 { margin-bottom: 4px; }
+.ft-cycle .fc-performance .ft-linkrow { min-height: 44px; }

@@ -1,7 +1,7 @@
 /* Mobile Cycle Dial dashboard — the gauge and decision are independent cards. */
 .ft-dial-card {
-  padding: 16px 17px 15px;
-  margin-bottom: 11px;
+  padding: 12px 15px 11px;
+  margin: 0;
   border-radius: 20px;
 }
 .ft-dial-head {
@@ -21,7 +21,8 @@
   margin-top: 4px;
 }
 .ft-dial-price-block { min-width: 0; flex: 0 1 53%; text-align: right; }
-.ft-dial-head .ft-dial-station { font-size: 13px; line-height: 1.28; overflow-wrap: anywhere; margin-top: 4px; }
+.ft-dial-head .ft-dial-station { font-size: 12px; line-height: 1.22; overflow-wrap: anywhere; margin-top: 2px; }
+.ft-dial-head .ft-dial-discount { font-size: 12px; line-height: 1.25; color: #176447; font-weight: 650; margin-top: 3px; }
 .ft-dial-price {
   color: var(--ft-ink);
   font: 780 clamp(25px, 7vw, 32px)/1.12 var(--display);
@@ -38,8 +39,8 @@
 }
 .ft-dial-face {
   position: relative;
-  width: min(100%, 340px);
-  margin: 12px auto 0;
+  width: min(100%, 252px);
+  margin: 5px auto 0;
 }
 .ft-dial-face > svg {
   width: 100%;
@@ -54,7 +55,7 @@
 .ft-dial-center > strong {
   display: block;
   color: var(--ft-ink);
-  font: 790 clamp(21px, 6.8vw, 29px)/1.11 var(--display);
+  font: 780 clamp(19px, 5.1vw, 23px)/1.1 var(--display);
   letter-spacing: -.8px;
 }
 .ft-dial-center > span {
@@ -68,8 +69,8 @@
 .ft-dial-limits {
   display: flex;
   justify-content: space-between;
-  width: min(100%, 340px);
-  margin: 1px auto 0;
+  width: min(100%, 286px);
+  margin: 0 auto;
   padding: 0 1px;
 }
 .ft-dial-limits > div:last-child { text-align: right; }
@@ -87,8 +88,8 @@
   line-height: 1.5;
 }
 .ft-outlook-timing {
-  margin-top: 13px;
-  padding-top: 8px;
+  margin-top: 8px;
+  padding-top: 3px;
   border-top: 1px solid var(--ft-border);
 }
 .ft-outlook-recommendation {
@@ -138,9 +139,9 @@
 .ft-dial-outlook .ft-range-note { margin: 4px 0 6px; }
 .ft-outlook-unavailable { color: var(--ft-muted); font-size: 13px; line-height: 1.45; padding: 7px 0 5px; }
 .ft-dial-outlook {
-  padding: 16px 16px 8px;
+  padding: 12px 14px 4px;
   border-radius: 18px;
-  margin-bottom: 9px;
+  margin: 0;
 }
 .ft-outlook-head {
   display: flex;
@@ -150,17 +151,17 @@
   margin: 0 0 5px;
 }
 .ft-outlook-head > span { color: var(--ft-muted); font-size: 13px; white-space: nowrap; }
-.ft-outlook-context { color: var(--ft-muted); font-size: 13px; line-height: 1.4; margin: 0 0 13px; }
+.ft-outlook-context { color: var(--ft-muted); font-size: 13px; line-height: 1.4; margin: 0 0 8px; }
 .ft-outlook-panels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .ft-outlook-panel {
   --ft-outlook-tone: #176447;
   --ft-outlook-bg: #e7f3eb;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   align-items: flex-start;
   min-width: 0;
-  padding: 14px 12px;
+  padding: 9px 11px;
   border-radius: 15px;
   background: var(--ft-outlook-bg);
   color: var(--ft-outlook-tone);
@@ -169,23 +170,24 @@
   --ft-outlook-tone: #8b561f;
   --ft-outlook-bg: #fbf0e4;
 }
-.ft-outlook-panel > svg { margin-bottom: 2px; }
+.ft-outlook-stat { display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; }
+.ft-outlook-stat svg { flex: none; }
 .ft-outlook-probability, .ft-outlook-amount {
-  font: 780 clamp(25px, 6.5vw, 32px)/1.12 var(--display);
+  font: 780 clamp(24px, 6.5vw, 30px)/1.1 var(--display);
   letter-spacing: -.7px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ft-outlook-label { font-size: 14px; font-weight: 570; line-height: 1.32; }
+.ft-outlook-label { font-size: 13px; font-weight: 570; line-height: 1.25; }
 .ft-outlook-amount { font-size: clamp(20px, 5.5vw, 25px); margin-top: auto; padding-top: 2px; }
-.ft-outlook-fill { color: var(--ft-muted); font-size: 13px; line-height: 1.4; margin: 12px 0 0; text-align: center; }
+.ft-outlook-fill { color: var(--ft-muted); font-size: 13px; line-height: 1.4; margin: 7px 0 0; text-align: center; }
 .ft-dial-details summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 7px;
   cursor: pointer;
-  min-height: 38px;
+  min-height: 40px;
   color: var(--ft-muted);
   font-size: 12px;
   font-weight: 560;
@@ -198,29 +200,28 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.ft-dial-test-note { margin: 0 2px 12px; font-size: 12px; color: var(--ft-muted); line-height: 1.45; }
-.ft-dial-fill {
-  padding: 12px 15px;
-  margin: 12px 0;
+/* Keep the ordinary dashboard to three cards; allow natural scrolling
+   when long station/offer names, larger text, or a confirmed verdict need it. */
+.ft-content[data-tab="dashboard"] {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 9px;
+  padding: 9px 13px 4px;
 }
-.ft-dial-fill .ft-fill-estimate {
-  width: 100%;
-  justify-content: space-between;
-  text-align: left;
-  min-height: 44px;
-  gap: 10px;
-}
-.ft-fill-estimate > span { display: grid; gap: 3px; }
-.ft-fill-estimate > span > small { color: var(--ft-muted); font-size: 12px; font-weight: 480; }
-.ft-fill-estimate > strong { font: 760 21px/1.2 var(--display); white-space: nowrap; flex-shrink: 0; }
-.ft-dial-fill .ft-deal { margin: 6px 0 0; min-height: 38px; }
-.ft-dial-legacy { border-bottom: 1px solid var(--ft-border); }
+.ft-content[data-tab="dashboard"] > .ft-card.ft-fuel-card { margin: 0; }
 @media(max-width:370px) {
-  .ft-dial-card { padding: 14px; }
-  .ft-dial-outlook { padding: 14px 13px 7px; }
+  .ft-dial-card { padding: 11px 12px 10px; }
+  .ft-dial-outlook { padding: 10px 12px 4px; }
   .ft-outlook-panels { gap: 8px; }
-  .ft-outlook-panel { padding: 12px 10px; }
+  .ft-outlook-panel { padding: 9px 9px; }
   .ft-outlook-label { font-size: 13px; }
   .ft-dial-center > span { font-size: 11px; }
-  .ft-dial-center > strong { font-size: 21px; }
+  .ft-dial-center > strong { font-size: 19px; }
+}
+
+@media (max-height: 790px) and (max-width: 610px) {
+  .ft-dial-face { width: min(100%, 225px); }
+  .ft-dial-center > span { margin-top: 3px; }
+  .ft-dial-center > strong { font-size: 19px; }
+  .ft-content[data-tab="dashboard"] { gap: 7px; padding-top: 7px; }
 }

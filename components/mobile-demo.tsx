@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ChartNoAxesCombined,
-  Check,
-  ChevronDown,
-  ChevronRight,
   CircleAlert,
-  History,
   LayoutDashboard,
   MapPin,
   RefreshCw,
@@ -18,18 +14,14 @@ import {
 } from "lucide-react";
 import { defaultStation, type Board, type Filters, type Prices } from "../lib/board";
 import {
-  alternative,
   demoKey,
-  fillQuote,
   initialPreferences,
   loadPreferences,
   type Preferences,
 } from "../lib/demo-preferences";
-import { money } from "../lib/replay";
 import { fuelName, isFuel, type Fuel } from "../lib/fuels";
 import { FuelPicker } from "./fuel-picker";
 import { PushAlerts } from "./push-alerts";
-import { TimingPanel } from "./timing";
 import { usePrices } from "./use-prices";
 import { Stations, type StationCamera } from "./stations";
 import { DashboardToolbar } from "./dashboard-preferences";
@@ -65,41 +57,6 @@ const messages: Record<Exclude<Prices, Board>["state"], string> = {
   off: "The price feed is off.",
   unavailable: "Prices are temporarily unavailable.",
 };
-const amount = (v: number) => (v / 10).toFixed(1) + "¢";
-
-function Trend({ history }: { history: NonNullable<Board["history"]> }) {
-  const values = history.market.slice(-30);
-  const known = values.filter((n): n is number => n !== null);
-  if (known.length < 2) return null;
-  const low = Math.min(...known),
-    span = Math.max(...known) - low;
-  const points = values.map((n, i) =>
-    n === null
-      ? ""
-      : (values[i - 1] == null ? "M" : "L") +
-        (2 + (96 * i) / (values.length - 1)) +
-        " " +
-        (span ? 32 - (28 * (n - low)) / span : 18),
-  );
-  return (
-    <svg
-      className="ft-trend"
-      viewBox="0 0 100 36"
-      role="img"
-      aria-label="Queensland median over the last 30 simulated days"
-    >
-      <path
-        d={points.join(" ")}
-        stroke="currentColor"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
-
 function Dashboard({
   board,
   prefs,
@@ -125,7 +82,6 @@ function Dashboard({
         </section>
       </>
     );
-  const signal = board.timing?.current;
   const personalEnabled = !!board.timing && site.tenths != null;
   const rec = personal.result;
   const unavailable = site.reportedAt === null
@@ -133,13 +89,10 @@ function Dashboard({
     : site.tenths == null ? "This fuel is temporarily unavailable in the simulation."
       : !personalEnabled ? "Timing forecasts currently cover Brisbane E10 and U91."
       : "No price forecast available right now.";
-  const deal = fillQuote(site, prefs, date);
-  const other = deal && alternative(board.sites ?? [], site.id, prefs, date, deal.total);
-  const median = board.history?.market.at(-1);
   return (
     <>
       <FuelCard personal={personal} board={board} grade={prefs.grade}/>
-      <CycleDial board={board} />
+      <CycleDial board={board} prefs={prefs} date={date} />
       <TodayOrLater
         board={board} now={personal.clock} horizon={rec.horizon} litres={prefs.litres}
         recommendation={personalEnabled ? rec : undefined}
@@ -152,55 +105,6 @@ function Dashboard({
           </button>
         ) : undefined}
       />
-      <p className="ft-dial-test-note">Simulated prices · Not live advice.</p>
-      {deal && (
-        <section className="ft-card ft-dial-fill" aria-label="Fill estimate">
-          <button className="ft-fill-estimate" onClick={() => go("settings")}>
-            <span><b>{prefs.litres} L fill estimate</b><small>Change fill size in Settings</small></span>
-            <strong>{money(deal.total)}</strong>
-          </button>
-          {deal.offer && (
-            <button className="ft-deal" onClick={() => go("wallet")}>
-              <Check size={16} /> {deal.offer} included · {deal.price.toFixed(1)}¢/L
-            </button>
-          )}
-        </section>
-      )}
-      {other && (
-        <button className="ft-card ft-line-item" onClick={() => go("stations", other.site.id)}>
-          <WalletCards size={20} />
-          <span>
-            <strong>
-              Save {money(other.saving)} at {other.site.name}
-            </strong>
-            <small>With {other.offer}, before travel costs</small>
-          </span>
-          <ChevronRight size={18} />
-        </button>
-      )}
-      <button className="ft-card ft-line-item" onClick={() => go("cycle")}>
-        <span>
-          <small>Queensland · {fuelName[board.grade]}</small>
-          <strong>Price history</strong>
-          {median != null && <small>Median {amount(median)}/L</small>}
-        </span>
-        {board.history && <Trend history={board.history} />}
-        <ChevronRight size={18} />
-      </button>
-      <div className="ft-card ft-links">
-        {signal && (
-          <details className="ft-dial-details ft-dial-legacy" key={site.id + board.grade}>
-            <summary>Original 7-day alert: {signal.action} <ChevronDown size={15} /></summary>
-            <p>{signal.reason}</p>
-          </details>
-        )}
-        {board.timing && <TimingPanel logOnly board={board} choose={(id) => go("stations", id)} />}
-        <a className="ft-linkrow" href="/replay">
-          <History size={18} />
-          Brisbane replay · E10 &amp; U91
-          <ChevronRight size={16} />
-        </a>
-      </div>
     </>
   );
 }
@@ -394,7 +298,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 personal={personal}
               />
             )}
-            {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} />}
+            {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} viewStation={id => go("stations", id)} />}
             {tab === "stations" && (
               <Stations
                 footer={footer}
@@ -415,7 +319,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
               />
             )}
             {tab === "wallet" && (
-              <DemoWallet board={board} prefs={active} date={date} update={update} />
+              <DemoWallet board={board} prefs={active} date={date} update={update} viewStation={id => go("stations",id)} />
             )}
             {tab === "settings" && (
               <DemoSettings
@@ -428,7 +332,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 setGeoKey={setGeoKey}
               />
             )}
-            {tab !== "stations" && footer}
+            {tab !== "stations" && tab !== "dashboard" && footer}
           </>
         ) : body && body.state !== "ready" ? (
           <section className="ft-card ft-notice" role="status">

@@ -30,9 +30,12 @@ The test suite includes the previous Phase 6/7 scorecard and policy parity fixtu
 
 ## Cycle Dial dashboard
 
-The phone dashboard's main card now shows the selected station/grade's current
-simulated **undiscounted pump price** within its observed trailing 60-day
-price range. It uses only daily closes through the current quote, ignores
+The phone dashboard shows the selected station/grade's current simulated
+price, applying the best eligible enabled offer or lock from the same quote
+logic used by the stations list. A discreet label identifies the discount.
+The dial still locates the **undiscounted pump price** within its observed
+trailing 60-day pump-price range; forecast probabilities and threshold
+amounts likewise remain based on undiscounted prices. It uses only daily closes through the current quote, ignores
 stock-outs, requires at least 30 calendar days and 80% valid closes, and
 abstains for mismatched or thin history. When the range is flat, there is no
 needle. The bottom/top 20% of the observed price span is labelled near
@@ -54,5 +57,10 @@ period. Before a positive waiting limit is confirmed, the next 24 hours is
 informational only. It abstains from displaying probabilities on missing,
 stale or mismatched forecasts, retaining the relevant availability message and
 safe waiting control where applicable. No weights, thresholds, push alerts, station
-selection, discounts or scorecard data are changed. The original 7-day alert,
-fill estimate and offers are retained below the main decision. My Fuel Card now sits immediately above the Cycle Dial. The dashboard toolbar contains one compact station-brand and fuel-type control. It opens a centred modal for the favourite station and any of the nine fuel types, with Queensland station search and a map shortcut. Apply both changes together with Done; closing the modal leaves preferences as they were. Fuel-only changes keep the saved favourite and the active station (including notification links); only an explicitly selected station is saved as the new favourite. The station name appears underneath its pump price in Cycle Dial. Other tabs retain their selectors.
+selection, discounts or scorecard data are changed. The dashboard has only three primary cards: My Fuel Card, Cycle Dial and Today
+or later?. Last fuel-up and routine details and the sample toggle are in fuel-up
+history. The original 7-day alert, price history, state median and prediction
+log are available in Cycle; fill estimate and discounted alternatives are in
+Wallet; typical fill size and replay/data information remain in Settings.
+Cards are compact with natural scrolling for small screens, large text, long
+station names, or expanded content. The dashboard toolbar contains one compact station-brand and fuel-type control. It opens a centred modal for the favourite station and any of the nine fuel types, with Queensland station search and a map shortcut. Apply both changes together with Done; closing the modal leaves preferences as they were. Fuel-only changes keep the saved favourite and the active station (including notification links); only an explicitly selected station is saved as the new favourite. The station name appears underneath its displayed price in Cycle Dial. Other tabs retain their selectors.

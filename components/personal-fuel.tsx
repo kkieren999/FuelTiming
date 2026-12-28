@@ -154,18 +154,9 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
         {card.timingScore!==null&&<div className="ft-fuel-score"><strong>{card.timingScore}%</strong><small>{personal.sample?"Sample timing score":"Timing score"}</small></div>}
       </div>
       <MonthlyFuelStamps month={months.current} loaded={personal.loaded} sample={personal.sample} onAdd={openLog}/>
-      <small>{c.medianDays===null?Math.max(0,5-card.stamps)+" more visits to learn your routine":c.consistency==="regular"?"Usual refill every "+Number(c.medianDays.toFixed(1))+" days":"Your refill intervals vary"}</small>
-    </div>
-    <div className="ft-fuel-bottom">
-      <div className="ft-fuel-stats">
-        <div><small>Last fuel-up</small><strong>{c.lastFillAt?formatDay(c.lastFillAt):"—"}</strong></div>
-        <div><small>Likely next fill</small><strong>{routineLabel(personal)}</strong></div>
-      </div>
-      <div className="ft-fuel-actions">
+      <div className="ft-fuel-compact-footer">
+        <small>{c.medianDays===null?"Learning your routine":c.consistency==="regular"?"Usual refill every "+Number(c.medianDays.toFixed(1))+" days":"Your refill intervals vary"}</small>
         <button type="button" onClick={()=>hist.current?.showModal()}>View history</button>
-        {personal.sample
-          ?<button type="button" onClick={()=>{personal.endSample();setNotice("Returned to your own card.")}}>Exit sample</button>
-          :<button type="button" onClick={()=>{personal.useSample();setNotice("Sample history only. Your real card is unchanged.")}}>Try sample routine</button>}
       </div>
       {personal.storageFailed&&<p className="ft-fuel-notice" role="status">Your browser blocked saving; entries are only in this session.</p>}
       {notice&&<p className="ft-fuel-notice" role="status">{notice}</p>}
@@ -199,6 +190,11 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
           <strong>{card.stamps} {card.stamps===1?"fuel-up":"fuel-ups"} in total</strong>
           <small>{card.timingScore!==null?card.timingScore+"% timing score · "+card.nearBest+" of "+card.eligible+" comparable purchases within 2¢/L of best price":personal.sample?"Sample score needs complete simulated price windows.":"Timing score awaits verified price observations."}</small>
         </div>
+        <div className="ft-fuel-stats ft-fuel-history-routine">
+          <div><small>Last fuel-up</small><strong>{c.lastFillAt?formatDay(c.lastFillAt):"—"}</strong></div>
+          <div><small>Likely next fill</small><strong>{routineLabel(personal)}</strong></div>
+        </div>
+        {c.medianDays===null&&<p>{Math.max(0,5-card.stamps)} more visits to learn your routine.</p>}
         {months.history.length===0&&<p>No fuel-ups recorded.</p>}
         <div className="ft-history-list">
           {months.history.map(month=><section key={month.key} className="ft-history-month">
@@ -206,7 +202,12 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
             {month.fills.map(f=><div className="ft-history-row" key={f.id}><div><strong>{formatDay(f.at)}</strong><small>{[f.grade,f.litres!==undefined?f.litres+" L":undefined,f.paidCpl!==undefined?f.paidCpl.toFixed(1)+"¢/L":undefined,f.fullTank===true?"Full":f.fullTank===false?"Partial":undefined].filter(Boolean).join(" · ")||"Stamp"}</small></div><button aria-label={"Delete fuel-up "+formatDay(f.at)} onClick={()=>personal.remove(f.id)}><Trash2 size={17}/></button></div>)}
           </section>)}
         </div>
-        {personal.fills.length>0&&<button className="ft-person-text ft-fuel-error" onClick={clearAll}>Clear all history</button>}
+        <div className="ft-fuel-actions">
+          {personal.sample
+            ?<button type="button" onClick={()=>{personal.endSample();setNotice("Returned to your own card.");hist.current?.close()}}>Exit sample</button>
+            :<button type="button" onClick={()=>{personal.useSample();setNotice("Sample history only. Your real card is unchanged.");hist.current?.close()}}>Try sample routine</button>}
+          {personal.fills.length>0&&<button type="button" className="ft-person-text ft-fuel-error" onClick={clearAll}>Clear all history</button>}
+        </div>
       </div>
     </dialog>
   </section>;
