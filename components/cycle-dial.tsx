@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import type { Recommendation } from "../lib/personal-timing";
 import type { Board } from "../lib/board";
 import { isModelGrade } from "../lib/fuels";
 import { recentPriceRange, fillOutlook, probabilityLabel, SAVING_THRESHOLD_CPL, RISE_THRESHOLD_CPL } from "../lib/dashboard-cycle";
@@ -62,16 +64,24 @@ export function CycleDial({ board }: { board: Board }) {
   );
 }
 
-/** Price-event probabilities, separate from the Phase 6/7 buy-wait policy. */
-export function TodayOrLater({ board, now, horizon, litres }: {
+/** Price-event probabilities and the unchanged Phase 6/7 timing decision in one card. */
+export function TodayOrLater({ board, now, horizon, litres, recommendation, rangeControl, sample, unavailable, unavailableAction }: {
   board: Board; now: number; horizon: number | null; litres: number;
+  recommendation?: Recommendation; rangeControl?: ReactNode; sample?: boolean;
+  unavailable?: string; unavailableAction?: ReactNode;
 }) {
   const outlook = fillOutlook(board, now, horizon, litres);
-  if (!outlook) return null;
-  const time = outlook.horizon === 1 ? "24 hours" : outlook.horizon + " days";
+  if (!outlook && !unavailable && !rangeControl && !recommendation) return null;
+  const time = outlook ? (outlook.horizon === 1 ? "24 hours" : outlook.horizon + " days") : null;
+  const action = recommendation?.action;
+  const title = action === "FILL UP" ? "Fill up" : action === "WAIT" ? "Worth waiting" : action === "WATCH" ? "Watch prices" : null;
+  const message = action === "WAIT"
+    ? "Wait at most one day, then recheck the price and your fuel range. Fill sooner if needed."
+    : recommendation?.message;
   return (
     <section className="ft-card ft-dial-outlook" aria-label="Today or later?">
-      <div className="ft-outlook-head"><h2>Today or later?</h2><span>Next {time}</span></div>
+      <div className="ft-outlook-head"><h2>Today or later?</h2>{outlook && <span>Next {time}</span>}</div>
+      {outlook ? <>
       <p className="ft-outlook-context">Compared with filling up today.</p>
       <div className="ft-outlook-panels">
         <div className="ft-outlook-panel" data-tone="saving">
@@ -88,11 +98,31 @@ export function TodayOrLater({ board, now, horizon, litres }: {
         </div>
       </div>
       <p className="ft-outlook-fill">Based on your usual {outlook.litres} L fill</p>
-      <details className="ft-dial-details">
+      </> : (
+        <div className="ft-outlook-unavailable">
+          <p>{unavailable ?? "No price forecast available right now."}</p>
+          {unavailableAction}
+        </div>
+      )}
+      {(recommendation || rangeControl) && <div className="ft-outlook-timing">
+        <div aria-live="polite">
+          {title && (
+            <div className="ft-outlook-recommendation" data-action={action}>
+              <strong>{title}</strong>
+              <p>{message}</p>
+            </div>
+          )}
+          {action === "CHECK RANGE" && message !== "Confirm how long you can safely wait." &&
+            <p className="ft-range-note">{message}</p>}
+        </div>
+        {rangeControl}
+        {sample && <p className="ft-range-note">Sample routine · Your own visits are unchanged.</p>}
+      </div>}
+      {outlook && <details className="ft-dial-details">
         <summary>How it's calculated · simulated estimates <ChevronDown size={15}/></summary>
         <p>Phase 6 estimates the chance of a drop of {SAVING_THRESHOLD_CPL}¢/L or more, or a rise of {RISE_THRESHOLD_CPL}¢/L or more, at this station within the displayed period. The amounts use your typical fill in Settings and compare pump prices before discounts; + means at least this amount, not a predicted or guaranteed saving. Both events could occur within the same period.</p>
-        <p>{horizon===null||horizon===0?"The 24-hour outlook is informational only. ":""}Use the separate timing recommendation and your confirmed safe range to decide when to fill. {outlook.consistentlyCheap ? "Station meets the consistently-cheap cohort rule; continued waiting uses the Phase 4 rule." : "This station is outside the consistently-cheap cohort, so its timing decision uses the Phase 4 rule."} Prices and forecasts are simulated, not live advice.</p>
-      </details>
+        <p>{horizon===null||horizon===0?"The 24-hour outlook is informational only. ":""}The timing recommendation uses your confirmed safe waiting limit; the price probabilities alone do not advise you to wait. {outlook.consistentlyCheap ? "Station meets the consistently-cheap cohort rule; continued waiting uses the Phase 4 rule." : "This station is outside the consistently-cheap cohort, so its timing decision uses the Phase 4 rule."} Prices and forecasts are simulated, not live advice.</p>
+      </details>}
     </section>
   );
 }

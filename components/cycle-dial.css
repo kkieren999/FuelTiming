@@ -86,39 +86,28 @@
   color: var(--ft-muted);
   line-height: 1.5;
 }
-.ft-dial-verdict {
-  --ft-dial-tone: #126148;
-  --ft-dial-bg: #e7f3ea;
-  --ft-dial-border: #d4e8d9;
-  border-color: var(--ft-dial-border);
-  background: var(--ft-dial-bg);
-  border-radius: 18px;
-  padding: 15px 16px;
-  margin-bottom: 11px;
+.ft-outlook-timing {
+  margin-top: 13px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ft-border);
 }
-.ft-dial-verdict[data-action="Fill up"],
-.ft-dial-verdict[data-action="Watch"] {
-  --ft-dial-tone: #905019;
-  --ft-dial-bg: #fff1e2;
-  --ft-dial-border: #efdfc9;
+.ft-outlook-recommendation {
+  color: #126148;
+  padding: 4px 0 5px;
 }
-.ft-dial-verdict[data-action="Monitor"] {
-  --ft-dial-tone: #2b5646;
-  --ft-dial-bg: #eff5f1;
-  --ft-dial-border: #dce6e0;
+.ft-outlook-recommendation[data-action="FILL UP"],
+.ft-outlook-recommendation[data-action="WATCH"] { color: #905019; }
+.ft-outlook-recommendation > strong {
+  font: 750 19px/1.25 var(--display);
+  letter-spacing: -.3px;
 }
-.ft-dial-verdict-title {
-  color: var(--ft-dial-tone);
-  font: 790 clamp(25px, 7vw, 31px)/1.12 var(--display);
-  letter-spacing: -.95px;
-}
-.ft-dial-verdict-text {
-  margin-top: 6px;
+.ft-outlook-recommendation > p {
+  margin: 4px 0 0;
   color: var(--ft-ink);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.45;
 }
-.ft-dial-verdict .ft-dial-range {
+.ft-outlook-timing .ft-dial-range {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,28 +115,28 @@
   text-align: left;
   width: 100%;
   min-height: 44px;
-  margin: 10px 0 0;
 }
 .ft-dial-range > span:first-child {
-  color: var(--ft-dial-tone);
+  color: var(--ft-ink);
   font-size: 13px;
   font-weight: 650;
 }
 .ft-dial-range > span:last-child {
-  background: #fff;
-  border: 1px solid var(--ft-dial-border);
+  background: #f1f6f3;
+  border: 1px solid var(--ft-border);
   border-radius: 10px;
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 36px;
+  padding: 7px 10px;
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--ft-ink);
+  color: #126148;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
-.ft-dial-verdict .ft-range-note { margin-top: 4px; color: var(--ft-dial-tone); }
+.ft-dial-outlook .ft-range-note { margin: 4px 0 6px; }
+.ft-outlook-unavailable { color: var(--ft-muted); font-size: 13px; line-height: 1.45; padding: 7px 0 5px; }
 .ft-dial-outlook {
   padding: 16px 16px 8px;
   border-radius: 18px;
@@ -228,7 +217,6 @@
 .ft-dial-legacy { border-bottom: 1px solid var(--ft-border); }
 @media(max-width:370px) {
   .ft-dial-card { padding: 14px; }
-  .ft-dial-verdict { padding: 14px; }
   .ft-dial-outlook { padding: 14px 13px 7px; }
   .ft-outlook-panels { gap: 8px; }
   .ft-outlook-panel { padding: 12px 10px; }

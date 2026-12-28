@@ -128,18 +128,11 @@ function Dashboard({
   const signal = board.timing?.current;
   const personalEnabled = !!board.timing && site.tenths != null;
   const rec = personal.result;
-  const action = personalEnabled
-    ? rec.action === "FILL UP" ? "Fill up" : rec.action === "WAIT" ? "Wait" : rec.action === "WATCH" ? "Watch" : "Monitor"
-    : "Monitor";
-  const missing = site.reportedAt === null;
-  const title = personalEnabled
-    ? rec.action === "FILL UP" ? "Fill up" : rec.action === "WAIT" ? "Worth waiting" : rec.action === "WATCH" ? "Watch prices" : "Check your range"
-    : missing ? "No report here" : site.tenths == null ? "Out of stock" : "Price tracking";
-  const caption = personalEnabled
-    ? rec.action === "WAIT" ? "The model favours waiting one day. Check your price and fuel range again before filling." : rec.message
-    : missing ? "This station has no recorded price for " + fuelName[board.grade] + "."
-      : site.tenths == null ? "This fuel is temporarily unavailable in the simulation."
-      : "Timing forecasts currently cover Brisbane E10 and U91. The dial shows the observed price range only.";
+  const unavailable = site.reportedAt === null
+    ? "No recorded price for " + fuelName[board.grade] + " at this station."
+    : site.tenths == null ? "This fuel is temporarily unavailable in the simulation."
+      : !personalEnabled ? "Timing forecasts currently cover Brisbane E10 and U91."
+      : "No price forecast available right now.";
   const deal = fillQuote(site, prefs, date);
   const other = deal && alternative(board.sites ?? [], site.id, prefs, date, deal.total);
   const median = board.history?.market.at(-1);
@@ -147,21 +140,19 @@ function Dashboard({
     <>
       <FuelCard personal={personal} board={board} grade={prefs.grade}/>
       <CycleDial board={board} />
-      <section className="ft-card ft-verdict ft-dial-verdict" aria-label="Fuel timing" data-action={action}>
-        <div aria-live="polite">
-          <h1 className="ft-dial-verdict-title">{title}</h1>
-          <p className="ft-dial-verdict-text">{caption}</p>
-        </div>
-        {personalEnabled && <RangeControl personal={personal}/>}
-        {personalEnabled && personal.sample && <p className="ft-range-note">Sample routine · Your own visits are unchanged.</p>}
-        {site.tenths == null && (
+      <TodayOrLater
+        board={board} now={personal.clock} horizon={rec.horizon} litres={prefs.litres}
+        recommendation={personalEnabled ? rec : undefined}
+        rangeControl={personalEnabled ? <RangeControl personal={personal}/> : undefined}
+        sample={personalEnabled && personal.sample}
+        unavailable={unavailable}
+        unavailableAction={site.tenths == null ? (
           <button className="ft-action ft-find-fuel" onClick={() => go("stations")}>
             Find {fuelName[board.grade]} stations
           </button>
-        )}
-      </section>
-      <TodayOrLater board={board} now={personal.clock} horizon={rec.horizon} litres={prefs.litres} />
-      <p className="ft-dial-test-note">{personalEnabled && !personal.quote ? "Frozen forecast unavailable · " : ""}Simulated prices · Not live advice.</p>
+        ) : undefined}
+      />
+      <p className="ft-dial-test-note">Simulated prices · Not live advice.</p>
       {deal && (
         <section className="ft-card ft-dial-fill" aria-label="Fill estimate">
           <button className="ft-fill-estimate" onClick={() => go("settings")}>

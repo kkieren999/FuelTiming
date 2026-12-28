@@ -8,6 +8,8 @@ import { CycleDial, TodayOrLater } from "../components/cycle-dial";
 import { phase6At } from "../lib/phase6";
 import { loadPhase6Replay } from "../server/phase6-replay";
 import { cyclePrice } from "../server/cycle";
+import { frozenForecast } from "../lib/dashboard-personal";
+import { recommend } from "../lib/personal-timing";
 
 const now = Date.parse("2026-12-24T13:00:00+10:00");
 const stationId = "61477691";
@@ -149,4 +151,56 @@ test("Today or later uses unchanged price-event thresholds and real frozen proba
   assert.equal(fillOutlook({...b,grade:"Diesel"},now,2,45),null);
   assert.equal(fillOutlook(b,now+30*60_000,2,45),null);
   assert.equal(fillOutlook({...b,phase6:{...f,stationId:"unmatched"}},now,2,45),null);
+});
+
+test("combined timing card defaults to informational 24 hours, with no verdict before confirmation", () => {
+  const b = board(Array.from({ length: 80 }, (_, d) => cyclePrice(stationId, "E10", d)));
+  b.phase6 = phase6At(loadPhase6Replay("E10"), stationId, 79, b.selected!.tenths)!;
+  const rec = recommend({policy:"personal_soft_zero", fills:[], vehicleId:"car", stationId, grade:"E10",
+    now:new Date(now).toISOString(), confirmation:null, quote:frozenForecast(b,now)});
+  assert.equal(rec.action,"CHECK RANGE");
+  const html = renderToStaticMarkup(createElement(TodayOrLater, {
+    board:b, now, horizon:rec.horizon, litres:45, recommendation:rec,
+    rangeControl:createElement("button",null,"When do you need fuel?"), unavailable:"No price forecast available right now.",
+  }));
+  assert.match(html,/Next 24 hours/);
+  assert.match(html,/informational only/);
+  assert.match(html,/When do you need fuel\?/);
+  assert.equal((html.match(/<h2>/g)??[]).length,1);
+  assert.doesNotMatch(html,/Check your range|ft-outlook-recommendation|Worth waiting/);
+});
+
+test("the combined card reflects confirmed decisions and preserves forecast abstention", () => {
+  const b = board(Array.from({ length: 80 }, (_, d) => cyclePrice(stationId, "E10", d)));
+  b.phase6 = phase6At(loadPhase6Replay("E10"), stationId, 79, b.selected!.tenths)!;
+  const observation = new Date(now).toISOString();
+  const rec = (days:number, quote:ReturnType<typeof frozenForecast>) => recommend({
+    policy:"personal_soft_zero", fills:[], vehicleId:"car", stationId, grade:"E10", now:observation,
+    confirmation:{vehicleId:"car", confirmedAt:observation, maxSafeWaitDays:days}, quote,
+  });
+  const render=(board:Board, recommendation:ReturnType<typeof rec>)=>renderToStaticMarkup(createElement(TodayOrLater,{
+    board, now, horizon:recommendation.horizon, litres:45, recommendation,
+    rangeControl:createElement("button",null,"When do you need fuel?"), unavailable:"No price forecast available right now.",
+  }));
+  const quote=frozenForecast(b,now)!;
+  assert.ok(quote);
+  const fill=rec(0,quote);
+  assert.equal(fill.action,"FILL UP");
+  assert.match(render(b,fill),/>Fill up<\/strong>/);
+  assert.doesNotMatch(render(b,fill),/>Worth waiting<\/strong>/);
+  const wait=rec(2,{...quote,consistentlyCheap:true,waitCostCpl:[0,0,0,0,0]});
+  assert.equal(wait.action,"WAIT");
+  const waiting=render(b,wait);
+  assert.match(waiting,/Next 2 days/);
+  assert.match(waiting,/>Worth waiting<\/strong>/);
+  assert.match(waiting,/Wait at most one day/);
+  assert.match(waiting,/recheck the price and your fuel range/);
+  const missing={...b,phase6:undefined};
+  const watch=rec(2,frozenForecast(missing,now));
+  assert.equal(watch.action,"WATCH");
+  const withoutForecast=render(missing,watch);
+  assert.match(withoutForecast,/No price forecast available right now/);
+  assert.match(withoutForecast,/When do you need fuel\?/);
+  assert.match(withoutForecast,/>Watch prices<\/strong>/);
+  assert.doesNotMatch(withoutForecast,/Chance of saving|Chance of paying extra|Worth waiting/);
 });

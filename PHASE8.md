@@ -39,16 +39,20 @@ needle. The bottom/top 20% of the observed price span is labelled near
 bottom/peak (or near recent low/high when the cycle model is out of scope).
 This is a descriptive gauge, never a forecast of the absolute bottom.
 
-The separate verdict uses the same frozen Phase 6/7 policy, explicit safe
-waiting confirmation and Phase 4 fallback as before. A compact range button
-opens the existing confirmation dialog. The **Today or later?** card replaces Price Outlook and shows the actual
+The **Today or later?** card combines the former range verdict and Price
+Outlook into one decision card. A discreet "When do you need fuel?" control
+opens the existing safe waiting confirmation dialog; the personalised
+recommendation uses the same frozen Phase 6/7 policy and Phase 4 fallback
+as before. Until the user confirms, there is no recommendation to wait.
+It shows the actual
 matched frozen probabilities of a rise >=10¢/L and saving >=3¢/L over the
 effective decision horizon (1–5 days). The dollar amounts are those thresholds
 multiplied by the saved typical fill size in Settings (e.g. 45 L gives $1.35+
 savings and $4.50+ extra cost), before discounts; not expected costs,
 conditional averages or guaranteed savings. Both events may occur in the same
 period. Before a positive waiting limit is confirmed, the next 24 hours is
-informational only. It abstains on missing,
-stale or mismatched forecasts. No weights, thresholds, push alerts, station
+informational only. It abstains from displaying probabilities on missing,
+stale or mismatched forecasts, retaining the relevant availability message and
+safe waiting control where applicable. No weights, thresholds, push alerts, station
 selection, discounts or scorecard data are changed. The original 7-day alert,
 fill estimate and offers are retained below the main decision. My Fuel Card now sits immediately above the Cycle Dial. The dashboard toolbar contains one compact station-brand and fuel-type control. It opens a centred modal for the favourite station and any of the nine fuel types, with Queensland station search and a map shortcut. Apply both changes together with Done; closing the modal leaves preferences as they were. Fuel-only changes keep the saved favourite and the active station (including notification links); only an explicitly selected station is saved as the new favourite. The station name appears underneath its pump price in Cycle Dial. Other tabs retain their selectors.

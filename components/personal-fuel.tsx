@@ -96,10 +96,10 @@ export function RangeControl({personal}:{personal:PersonalFuel}) {
   const result=personal.result;
   const label=result.action==="CHECK RANGE"?"Set waiting limit":personal.activeConfirmation?"Update waiting limit":"Confirm waiting limit";
   const chosen=personal.activeConfirmation?.maxSafeWaitDays;
-  const value=result.action==="CHECK RANGE"?(chosen===undefined?"Set limit":"Reconfirm"):chosen===0?"Today":chosen===undefined?"Set limit":dayCount(chosen);
+  const value=result.action==="CHECK RANGE"?(chosen===undefined?"Set time":"Reconfirm"):chosen===0?"Today":chosen===undefined?"Set time":dayCount(chosen);
   return <>
     <button className="ft-dial-range" aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
-      <span>My safe waiting limit</span><span>{value}<ChevronDown size={16}/></span>
+      <span>When do you need fuel?</span><span>{value}<ChevronDown size={16}/></span>
     </button>
     {chosen!==undefined && result.action!=="CHECK RANGE" && result.confirmedDays!==null && result.confirmedDays<chosen &&
       <small className="ft-range-note">{result.confirmedDays===0?"No full-day wait remains.":dayCount(result.confirmedDays)+" of safe waiting time remain."}</small>}
