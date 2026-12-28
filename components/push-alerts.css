@@ -171,3 +171,9 @@
     padding: 12px;
   }
 }
+.push-options .push-horizon {align-items:center;justify-content:space-between;gap:14px;padding-top:12px}
+.push-options .push-horizon label {border:0;margin:0;padding:0;font-weight:650;font-size:14px}
+.push-horizon select {min-width:105px;border:1px solid var(--line);border-radius:10px;background:white;padding:9px;font-size:14px;color:inherit}
+.push-status {border:1px solid #c6e4d6;background:#f1f8f4;border-radius:12px;padding:12px;display:grid;gap:4px;color:#185c41}
+.push-status small {font-size:12px}
+.push-controls.hosted .push-smart-test {grid-column:1/-1;width:100%;min-height:44px}

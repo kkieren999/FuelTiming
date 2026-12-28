@@ -36,6 +36,14 @@ export type QuoteForecast={
   phase4BuyNow:readonly (boolean|null)[]
   consistentlyCheap:boolean;modelSupported:boolean;simulationDay?:number;simulationStepMs?:number
 }
+// The same frozen model rule is reused by market-only background alerts.
+// A market verdict is not a driver range confirmation or permission to wait.
+export function forecastVerdict(quote:QuoteForecast,horizon:number,threshold:number,guard:boolean):"FILL UP"|"WAIT"|"WATCH" {
+  if(!Number.isInteger(horizon)||horizon<1||horizon>5)return "WATCH"
+  const v=quote.waitCostCpl[horizon-1],teacher=quote.phase4BuyNow[horizon-1]
+  if(guard?typeof teacher!=="boolean":typeof v!=="number"||!Number.isFinite(v))return "WATCH"
+  return (guard?!teacher:(v as number)<=threshold)?"WAIT":"FILL UP"
+}
 export type Session={
   vehicleId:string;stationId:string;grade:string;startedAt:string;deadlineAt:string;
   simulationStartDay?:number;simulationDeadlineDay?:number;simulationLastDay?:number;
@@ -136,11 +144,10 @@ export function recommend(input:{
   const detail={...withLimit,confirmedDays,horizon,threshold}
   if(horizon===0)return {...detail,action:"FILL UP",message:"Your routine or chosen timing policy favours filling now."}
   const guard=effectivePolicy==="phase4"||!quote.consistentlyCheap
-  const v=quote.waitCostCpl[horizon-1],teacher=quote.phase4BuyNow[horizon-1]
-  if(guard?typeof teacher!=="boolean":typeof v!=="number"||!Number.isFinite(v))
+  const verdict=forecastVerdict(quote,horizon,threshold,guard)
+  if(verdict==="WATCH")
     return {...detail,action:"WATCH",message:"The forecast is unavailable. Check the price and your range; no wait advice."}
-  const wait=guard?!teacher:(v as number)<=threshold
-  if(!wait)return {...detail,action:"FILL UP",message:"The estimated cost of waiting outweighs the potential benefit.",
+  if(verdict==="FILL UP")return {...detail,action:"FILL UP",message:"The estimated cost of waiting outweighs the potential benefit.",
     session:activeSession?nextSession:null}
   const review=Math.min(boundedDeadline,anchor+DAY,confirmedAt+DAY,
     step!==undefined?observed+step:Infinity,observed+DAY)

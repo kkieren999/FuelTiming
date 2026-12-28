@@ -17,8 +17,9 @@ self.addEventListener("push", (event) => {
   } catch {
     // Keep the notification visible without guessing at a price or action.
   }
+  const fresh = message?.expiresAt === undefined || (Number.isSafeInteger(message.expiresAt) && Date.now() < message.expiresAt);
   const valid =
-    validTarget(message) &&
+    fresh && validTarget(message) &&
     [message.title, message.body, message.tag].every(
       (value) => typeof value === "string" && value.trim().length > 0,
     );

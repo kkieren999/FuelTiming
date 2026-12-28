@@ -42,7 +42,7 @@ validation is pending and Queensland live API access is not yet available.
   day mismatch, insufficient market coverage, missing or stale input, or an
   unsupported grade/region returns no model advice. SQLite demo requests
   outside days 79–111 also abstain. No model output is used on a real QLD board.
-- Original 7-day Fill up/Watch alerts and push notifications are unchanged.
+- The original 7-day Fill up/Watch prediction log is unchanged. The hosted Phase 10 push alerts use the updated Phase 9 timing policy and frozen Phase 6/Phase 4 forecasts (see [Phase 10](PHASE10.md)).
   Dashboard exposes model-only test probabilities in the **Today or later?**
   card. The probabilities estimate occurrence within the horizon of >=10¢/L
   hike or >=3¢/L saving, not confidence or promised savings. Dollar amounts

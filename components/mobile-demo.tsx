@@ -259,7 +259,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 applyDashboardPreferences(fuel);go("stations");
               }}/>
             :<span>Simulated</span>}
-          <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} />
+          <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} personal={personal} />
         </div>
       </header>
       <main className="ft-content" data-tab={tab} aria-busy={busy}>

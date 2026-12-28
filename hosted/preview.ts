@@ -26,6 +26,7 @@ async function preview() {
           bind(...values) {
             return {
               first: async <T>() => (stmt.get(...values) as T | undefined) ?? null,
+              all: async <T>() => ({results:stmt.all(...values) as T[]}),
               run: async () => stmt.run(...values),
             };
           },

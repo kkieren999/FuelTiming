@@ -1,4 +1,5 @@
-import { CYCLE_DAYS, demoBoard, type Tape } from "./board";
+import { demoBoard, type Tape } from "./board";
+import { playbackAt, handleBackground } from "./smart-push";
 import { handlePush, type Context, type Environment } from "./push";
 import { handleVehicleLookup } from "../server/vehicle-lookup";
 
@@ -7,7 +8,7 @@ declare const SIMULATION_DATA: Tape;
 
 const assets = BUNDLED_ASSETS;
 const tape = SIMULATION_DATA;
-const step = 300000;
+
 
 // Each browser starts with Freedom's simulated Fill up opportunity. The
 // timestamp cookie is only a playback position and grants no permissions.
@@ -15,15 +16,14 @@ function clock(request: Request, now: number) {
   const stored = Number(
     request.headers.get("cookie")?.match(/(?:^|;\s*)fuel_demo=(\d{13})(?:;|$)/)?.[1],
   );
-  const elapsed = now - stored;
-  const fresh = !(elapsed >= 0 && elapsed < CYCLE_DAYS * step);
+  const fresh = !Number.isSafeInteger(stored) || stored<=0 || stored>now;
   const start = fresh ? now : stored;
-  const index = Math.floor((now - start) / step);
+  const {index,checkedAt}=playbackAt(start,now)!;
   return {
     index,
-    checkedAt: start + index * step,
+    checkedAt,
     cookie: fresh
-      ? `fuel_demo=${start}; Max-Age=${(CYCLE_DAYS * step) / 1000}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      ? `fuel_demo=${start}; Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=Lax`
       : null,
   };
 }
@@ -34,6 +34,7 @@ async function serve(request: Request, env: Environment, ctx: Context): Promise<
   const now = Date.now();
   const { index, checkedAt, cookie } = clock(request, now);
   if (path === "/api/vehicle") return handleVehicleLookup(request,env.PLATEAPI_KEY);
+  if (path === "/api/push/background") return handleBackground(request,env,tape);
   if (path === "/api/push") return handlePush(request, env, ctx, tape, index, checkedAt);
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
   const headers = new Headers({
