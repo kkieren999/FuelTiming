@@ -43,9 +43,11 @@ validation is pending and Queensland live API access is not yet available.
   unsupported grade/region returns no model advice. SQLite demo requests
   outside days 79–111 also abstain. No model output is used on a real QLD board.
 - Original 7-day Fill up/Watch alerts and push notifications are unchanged.
-  Dashboard exposes model-only test probabilities in the expandable **Phase 6
-  prediction** row. The probabilities estimate occurrence within the horizon
-  of >=10¢/L hike or >=3¢/L saving, not confidence or promised savings.
+  Dashboard exposes model-only test probabilities in the **Today or later?**
+  card. The probabilities estimate occurrence within the horizon of >=10¢/L
+  hike or >=3¢/L saving, not confidence or promised savings. Dollar amounts
+  multiply these unchanged thresholds by the typical fill size in Settings,
+  before discounts; the existing timing decision policy is unchanged.
   Confirm safe range before requesting a personal WAIT recommendation.
   One demo day advances every five minutes, so a simulated waiting session
   moves to the Phase 4 rule on the next simulated day and cannot pass its

@@ -59,6 +59,26 @@ export function priceRadar(board: Board, now: number, decisionHorizon: number | 
   return { horizon, rise: forecast.riseProbability[horizon - 1], saving: forecast.savingProbability[horizon - 1], consistentlyCheap: forecast.consistentlyCheap };
 }
 
+// Phase 6 event heads estimate price changes of at least 3¢/L down or
+// 10¢/L up. Convert these same thresholds to cents per typical fill;
+// do not multiply by the probabilities or pass them off as expected savings.
+export const SAVING_THRESHOLD_CPL = 3;
+export const RISE_THRESHOLD_CPL = 10;
+export type FillOutlook = PriceRadar & {
+  litres: number;
+  minimumSavingCents: number;
+  minimumExtraCostCents: number;
+};
+
+export function fillOutlook(board: Board, now: number, decisionHorizon: number | null, litres: number): FillOutlook | null {
+  const radar = priceRadar(board, now, decisionHorizon);
+  // Match the saved typical-fill preference's bounds; never invent a volume.
+  if (!radar || !Number.isInteger(litres) || litres < 5 || litres > 100) return null;
+  return { ...radar, litres,
+    minimumSavingCents: SAVING_THRESHOLD_CPL * litres,
+    minimumExtraCostCents: RISE_THRESHOLD_CPL * litres };
+}
+
 export function probabilityLabel(p: number): string {
   if (p > 0 && p < .01) return "<1%";
   if (p > .99 && p < 1) return ">99%";

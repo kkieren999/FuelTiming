@@ -35,7 +35,7 @@ import { Stations, type StationCamera } from "./stations";
 import { DashboardToolbar } from "./dashboard-preferences";
 import { dashboardStation, dashboardFilters, dashboardPreferencePatch, stationIdentity, type DashboardStation } from "../lib/dashboard-preferences";
 import { Cycle } from "./cycle";
-import { CycleDial, Phase6Outlook } from "./cycle-dial";
+import { CycleDial, TodayOrLater } from "./cycle-dial";
 import { DemoSettings, DemoWallet } from "./demo-settings";
 import { FuelCard, RangeControl, usePersonalFuel, type PersonalFuel } from "./personal-fuel";
 import "./mobile-demo.css";
@@ -160,7 +160,7 @@ function Dashboard({
           </button>
         )}
       </section>
-      <Phase6Outlook board={board} now={personal.clock} horizon={rec.horizon} />
+      <TodayOrLater board={board} now={personal.clock} horizon={rec.horizon} litres={prefs.litres} />
       <p className="ft-dial-test-note">{personalEnabled && !personal.quote ? "Frozen forecast unavailable · " : ""}Simulated prices · Not live advice.</p>
       {deal && (
         <section className="ft-card ft-dial-fill" aria-label="Fill estimate">

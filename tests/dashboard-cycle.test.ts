@@ -3,14 +3,15 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Board } from "../lib/board";
-import { recentPriceRange, priceRadar, probabilityLabel } from "../lib/dashboard-cycle";
-import { CycleDial, Phase6Outlook } from "../components/cycle-dial";
+import { recentPriceRange, priceRadar, probabilityLabel, fillOutlook } from "../lib/dashboard-cycle";
+import { CycleDial, TodayOrLater } from "../components/cycle-dial";
 import { phase6At } from "../lib/phase6";
 import { loadPhase6Replay } from "../server/phase6-replay";
 import { cyclePrice } from "../server/cycle";
 
 const now = Date.parse("2026-12-24T13:00:00+10:00");
 const stationId = "61477691";
+const htmlProbability=(p:number)=>probabilityLabel(p).replace("<","&lt;").replace(">","&gt;");
 const scores = { total: 0, pending: 0, incomplete: 0, fill: { hits: 0, scored: 0 }, watch: { hits: 0, scored: 0 }, retention: null };
 
 function board(closes: (number | null)[], grade: Board["grade"] = "E10", modelRegion = true): Board {
@@ -87,20 +88,65 @@ test("risk card uses the exact frozen station quote probabilities and effective 
     assert.equal(radar.rise, f.riseProbability[h - 1]);
     assert.equal(radar.saving, f.savingProbability[h - 1]);
   }
-  const html = renderToStaticMarkup(createElement(Phase6Outlook, { board: b, now, horizon: 2 }));
+  const html = renderToStaticMarkup(createElement(TodayOrLater, { board: b, now, horizon: 2, litres: 45 }));
+  assert.match(html, /Today or later\?/);
   assert.match(html, /Next 2 days/);
-  assert.match(html, /Phase 6 · simulated estimates/);
-  assert.ok(html.includes(probabilityLabel(f.savingProbability[1])));
+  assert.match(html, /Compared with filling up today/);
+  assert.match(html, /simulated estimates/);
+  assert.match(html, /Based on your usual 45 L fill/);
+  assert.match(html, /Chance of saving/);
+  assert.match(html, /Chance of paying extra/);
+  assert.ok(html.includes(htmlProbability(f.savingProbability[1])));
+  assert.ok(html.includes(htmlProbability(f.riseProbability[1])));
+  assert.match(html, /\$1\.35\+/);
+  assert.match(html, /\$4\.50\+/);
   assert.equal(priceRadar({ ...b, phase6: undefined }, now, 2), null);
   assert.equal(priceRadar({ ...b, phase6: { ...f, stationId: "other" } }, now, 2), null);
   assert.equal(priceRadar({ ...b, phase6: { ...f, riseProbability: [0, 1, 0, 1, 1] } }, now, 2), null);
   assert.equal(priceRadar(b, now + 30 * 60_000, 2), null);
   assert.equal(priceRadar(b, now, 6), null);
-  assert.equal(renderToStaticMarkup(createElement(Phase6Outlook, { board: { ...b, phase6: undefined }, now, horizon: 2 })), "");
+  assert.equal(renderToStaticMarkup(createElement(TodayOrLater, { board: { ...b, phase6: undefined }, now, horizon: 2, litres: 45 })), "");
 });
 
 test("rounded risk percentages avoid presenting small nonzero probabilities as certainty", () => {
   assert.equal(probabilityLabel(.00152), "<1%");
   assert.equal(probabilityLabel(.998), ">99%");
   assert.equal(probabilityLabel(.143), "14%");
+});
+
+test("Today or later uses unchanged price-event thresholds and real frozen probabilities for each fill size and horizon", () => {
+  const b = board(Array.from({length:80},(_,d)=>cyclePrice(stationId,"E10",d)));
+  b.phase6 = phase6At(loadPhase6Replay("E10"),stationId,79,b.selected!.tenths)!;
+  const f = b.phase6;
+  for (const litres of [5,25,45,60,100]) {
+    for (const h of [null,0,1,2,3,4,5]) {
+      const expectedH = h || 1;
+      const result = fillOutlook(b,now,h,litres)!;
+      assert.equal(result.horizon,expectedH);
+      assert.equal(result.saving,f.savingProbability[expectedH-1]);
+      assert.equal(result.rise,f.riseProbability[expectedH-1]);
+      assert.equal(result.minimumSavingCents,3*litres);
+      assert.equal(result.minimumExtraCostCents,10*litres);
+      assert.equal(result.litres,litres);
+    }
+  }
+  const render=(litres:number,horizon:number|null)=>renderToStaticMarkup(createElement(TodayOrLater,{board:b,now,horizon,litres}));
+  const at60=render(60,2);
+  assert.match(at60,/Based on your usual 60 L fill/);
+  assert.match(at60,/\$1\.80\+/);
+  assert.match(at60,/\$6\.00\+/);
+  // Updating the user's volume changes money, never the forecast probability.
+  assert.ok(at60.includes(htmlProbability(f.savingProbability[1])));
+  assert.ok(at60.includes(htmlProbability(f.riseProbability[1])));
+  assert.match(render(45,null),/Next 24 hours/);
+  assert.match(render(45,0),/informational only/);
+  assert.match(render(45,5),/Next 5 days/);
+  for(const invalid of [0,4,101,45.5,NaN,Infinity]) {
+    assert.equal(fillOutlook(b,now,2,invalid),null);
+    assert.equal(render(invalid,2),"");
+  }
+  assert.equal(fillOutlook({...b,source:"qld"},now,2,45),null);
+  assert.equal(fillOutlook({...b,grade:"Diesel"},now,2,45),null);
+  assert.equal(fillOutlook(b,now+30*60_000,2,45),null);
+  assert.equal(fillOutlook({...b,phase6:{...f,stationId:"unmatched"}},now,2,45),null);
 });
