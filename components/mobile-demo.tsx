@@ -74,7 +74,7 @@ function Dashboard({
   if (!site)
     return (
       <>
-        <FuelCard personal={personal} board={board} grade={prefs.grade}/>
+        <FuelCard personal={personal} board={board} grade={prefs.grade} favourite={prefs.primary}/>
         <section className="ft-card ft-notice">
           <Star size={28} aria-hidden />
           <h2>Station unavailable</h2>
@@ -91,7 +91,7 @@ function Dashboard({
       : "No price forecast available right now.";
   return (
     <>
-      <FuelCard personal={personal} board={board} grade={prefs.grade}/>
+      <FuelCard personal={personal} board={board} grade={prefs.grade} favourite={prefs.primary}/>
       <CycleDial board={board} prefs={prefs} date={date} />
       <TodayOrLater
         board={board} now={personal.clock} horizon={rec.horizon} litres={prefs.litres}
@@ -278,7 +278,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           </p>
         )}
         {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade}/>}
-        {emptyDashboard ? (
+        {tab === "settings" ? (
+          <>
+            <DemoSettings board={board} prefs={active} update={update}
+              changeGrade={changeGrade} viewPlace={place=>go("stations",undefined,place)}
+              geoKey={geoKey} setGeoKey={setGeoKey}/>
+            {footer}
+          </>
+        ) : emptyDashboard ? (
           <section className="ft-card ft-notice">
             <Star size={28} aria-hidden />
             <h2>No favourite station</h2>
@@ -320,17 +327,6 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             )}
             {tab === "wallet" && (
               <DemoWallet board={board} prefs={active} date={date} update={update} viewStation={id => go("stations",id)} />
-            )}
-            {tab === "settings" && (
-              <DemoSettings
-                board={board}
-                prefs={active}
-                update={update}
-                changeGrade={changeGrade}
-                viewPlace={(place) => go("stations", undefined, place)}
-                geoKey={geoKey}
-                setGeoKey={setGeoKey}
-              />
             )}
             {tab !== "stations" && tab !== "dashboard" && footer}
           </>

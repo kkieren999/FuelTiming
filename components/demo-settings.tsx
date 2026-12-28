@@ -17,6 +17,7 @@ import { money, toggle } from "../lib/replay";
 import type { Board } from "../lib/board";
 import { fuelName, fuelShort, type Fuel as Grade } from "../lib/fuels";
 import { FuelPicker } from "./fuel-picker";
+import { VehicleSettings } from "./vehicle-settings";
 
 type Props = { board: Board; prefs: Preferences; update: (options: Partial<Preferences>) => void };
 
@@ -146,16 +147,18 @@ export function DemoSettings({
   viewPlace,
   geoKey,
   setGeoKey,
-}: Props & {
+}: Omit<Props,"board"> & {
+  board: Board | null;
   changeGrade: (grade: Grade) => void;
   viewPlace: (suburb: string) => void;
   geoKey: string;
   setGeoKey: (key: string) => void;
 }) {
   const [key, setKey] = useState("");
-  const suburbs = [...new Set(board.sites?.map((site) => site.suburb))].sort();
+  const suburbs = [...new Set(board?.sites?.map((site) => site.suburb))].sort();
   return (
     <div className="ft-options">
+      <VehicleSettings/>
       <section className="ft-card">
         <h2>
           <Settings2 size={19} />
@@ -280,7 +283,7 @@ export function DemoSettings({
       <section className="ft-card">
         <h2>Data source</h2>
         <p><strong>Simulated Queensland prices</strong> · not live advice.</p>
-        <p>Brisbane timing model: E10 &amp; U91. {board.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</p>
+        <p>Brisbane timing model: E10 &amp; U91. {board?.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</p>
         <p>
           Changing your favourite leaves existing alerts in place. Use the bell to switch alerts to
           another station or grade.

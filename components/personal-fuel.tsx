@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Trash2, WalletCards, X } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Circle, Droplets, Fuel as FuelIcon, Trash2, WalletCards, X } from "lucide-react";
 import type { Board } from "../lib/board";
-import { FUEL_CARD_KEY, VEHICLE, SAMPLE_VEHICLE, brisbaneDate, exampleCard, loadFuelCard, frozenForecast, visitTimestamp, fuelCardMonths } from "../lib/dashboard-personal";
+import { FUEL_CARD_KEY, VEHICLE, SAMPLE_VEHICLE, exampleCard, loadFuelCard, frozenForecast, fuelCardMonths } from "../lib/dashboard-personal";
 import { deleteFill, recordFill, type Confirmation, type Fill, type TimingBenchmark } from "../lib/fuel-card";
 import { personalScore, recommend, type Session } from "../lib/personal-timing";
 import { fuelShort, type Fuel } from "../lib/fuels";
 import { MonthlyFuelStamps } from "./fuel-stamps";
+import { fuelUpContext, makeFuelUp, type FuelUpContext } from "../lib/fuel-up-entry";
 import "./personal-fuel.css";
 
 type Example = {fills:Fill[];benchmarks:Record<string,TimingBenchmark>};
@@ -64,12 +65,11 @@ export function usePersonalFuel(board:Board|null, grade:Fuel) {
     setClock(ms);
     setConfirmation({stationId,grade,value:{vehicleId,confirmedAt:new Date(ms).toISOString(),maxSafeWaitDays:days}});
   }
-  function add(details:{date:string;litres?:number;paidCpl?:number;fullTank?:boolean;atStation:boolean}){
+  function add(details:{context:FuelUpContext;tank:"full"|"partial";litres:string;price:string;atStation:boolean}){
     if(!loaded)throw Error("Finish loading your fuel card first.");
-    const ms=Date.now(),stamp=visitTimestamp(details.date,ms);
+    const ms=Date.now();
     const id=typeof crypto!=="undefined"&&typeof crypto.randomUUID==="function"?crypto.randomUUID():String(ms)+"-"+Math.random().toString(36).slice(2);
-    const f:Fill={id,vehicleId,at:stamp,grade,stationId:details.atStation?board?.selected?.id:undefined,
-      litres:details.litres,paidCpl:details.paidCpl,fullTank:details.fullTank};
+    const f=makeFuelUp({...details, sample:!!sample,id,vehicleId,now:ms});
     update(recordFill(fills,f,new Date(ms).toISOString()));
   }
   function remove(id:string){update(deleteFill(fills,id))}
@@ -122,9 +122,10 @@ export function RangeControl({personal}:{personal:PersonalFuel}) {
   </>;
 }
 
-export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Board|null;grade:Fuel}) {
+export function FuelCard({personal,board,grade,favourite}:{personal:PersonalFuel;board:Board|null;grade:Fuel;favourite?:string|null}) {
   const dlg=useRef<HTMLDialogElement>(null),hist=useRef<HTMLDialogElement>(null);
-  const [date,setDate]=useState(""),[litres,setLitres]=useState(""),[price,setPrice]=useState(""),[tank,setTank]=useState(""),[atStation,setAtStation]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
+  const [context,setContext]=useState<FuelUpContext|null>(null);
+  const [litres,setLitres]=useState(""),[price,setPrice]=useState(""),[tank,setTank]=useState<"full"|"partial">("full"),[atStation,setAtStation]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const {card}=personal;
   const c=card.cadence;
   // The month is derived from the real, periodically refreshed clock, not demo time.
@@ -134,7 +135,8 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
   const count=months.current.fills.length;
   const title=personal.sample?"Sample Fuel Card":"My Fuel Card";
   function openLog(){
-    setDate(brisbaneDate(Date.now()));setLitres("");setPrice("");setTank("");setAtStation(!!board?.selected);setError("");dlg.current?.showModal();
+    const next=fuelUpContext(board,grade,Date.now(),personal.sample);
+    setContext(next);setLitres("");setPrice(next.suggestedPaidCpl?.toFixed(1)??"");setTank("full");setAtStation(!!next.stationId);setError("");dlg.current?.showModal();
   }
   function clearAll(){
     if(window.confirm(personal.sample?"Clear the sample visits?":"Delete all fuel-up history stored on this device?")){
@@ -164,22 +166,45 @@ export function FuelCard({personal,board,grade}:{personal:PersonalFuel;board:Boa
     <dialog ref={dlg} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)dlg.current?.close()}}>
       <div className="ft-person-inner">
         <div className="ft-person-head"><h2>{personal.sample?"Log a sample fill":"Log a fuel-up"}</h2><button aria-label="Close" onClick={()=>dlg.current?.close()}><X size={21}/></button></div>
-        <p>{personal.sample?"Fictional visits stay separate from your own card.":"Only log a genuine visit. No simulated pump price is copied to your purchase."}</p>
-        <form onSubmit={e=>{
-          e.preventDefault();try{personal.add({date,litres:litres===""?undefined:Number(litres),paidCpl:price===""?undefined:Number(price),fullTank:tank===""?undefined:tank==="full",atStation});dlg.current?.close();setNotice(date.slice(0,7)===brisbaneDate(Date.now()).slice(0,7)?"Fuel-up recorded. Confirm your range again before waiting.":"Fuel-up recorded in the month of your visit. View it in history. Confirm your range again before waiting.")}
+        {context && <form className="ft-log-form" onSubmit={e=>{
+          e.preventDefault();
+          try{personal.add({context,litres,price,tank,atStation});dlg.current?.close();setNotice("Fuel-up recorded. Confirm your range again before waiting.")}
           catch(err){setError(err instanceof Error?err.message:"Could not save this visit.")}
         }}>
-          <label className="ft-person-label">Visit date<input type="date" required max={brisbaneDate(Date.now())} value={date} onChange={e=>setDate(e.target.value)}/></label>
-          <label className="ft-person-label">Fuel type<strong>{fuelShort[grade]}</strong></label>
-          {board?.selected&&<label className="ft-check"><input type="checkbox" checked={atStation} onChange={e=>setAtStation(e.target.checked)}/><span>At {board.selected.name}</span></label>}
-          <div className="ft-person-grid">
-            <label className="ft-person-label">Litres (optional)<input inputMode="decimal" type="number" min="0.1" max="1000" step="0.1" placeholder="45" value={litres} onChange={e=>setLitres(e.target.value)}/></label>
-            <label className="ft-person-label">Paid ¢/L (optional)<input inputMode="decimal" type="number" min="0.1" max="1000" step="0.1" placeholder="169.9" value={price} onChange={e=>setPrice(e.target.value)}/></label>
+          <div className="ft-log-station">
+            <span className="ft-log-icon"><FuelIcon size={22}/></span>
+            <div><strong>{atStation?context.stationName:"Other station"}</strong><small>{fuelShort[context.grade]}{atStation && context.stationId===favourite?" · Favourite station":""}</small></div>
+            {context.stationId && <button type="button" onClick={()=>{
+              const next=!atStation;setAtStation(next);setPrice(next?context.suggestedPaidCpl?.toFixed(1)??"":"");setError("");
+            }}>{atStation?"Change":"Use selected"}</button>}
           </div>
-          <label className="ft-person-label">Fill type (optional)<span className="ft-person-select"><select value={tank} onChange={e=>setTank(e.target.value)}><option value="">Not specified</option><option value="full">Full tank</option><option value="partial">Partial fill</option></select><ChevronDown size={17}/></span></label>
+          <div className="ft-log-price">
+            <label className="ft-person-label">
+              <span className="ft-log-price-label"><span>{atStation&&context.suggestedPaidCpl!==undefined?"Pump price (¢/L)":"Paid price (¢/L)"}</span>
+                {atStation && context.suggestedPaidCpl!==undefined && <small>{context.source==="demo"?"Sample quote":"Auto-filled"}</small>}
+                {atStation && context.source==="demo" && !personal.sample && context.quotedCpl!==undefined && <small>Demo {context.quotedCpl.toFixed(1)}¢/L</small>}</span>
+              <input inputMode="decimal" type="number" min="0.1" max="1000" step="0.1" placeholder="Enter price (optional)" value={price} onChange={e=>setPrice(e.target.value)}/>
+            </label>
+            <small>{atStation&&context.source==="demo"&&!personal.sample
+              ? "Simulated pump quote only. Enter what you actually paid, or leave blank."
+              : atStation&&context.suggestedPaidCpl!==undefined
+                ? "Edit if you paid a different price after discounts."
+                : "Enter your receipt price if known."}</small>
+          </div>
+          <fieldset className="ft-log-fieldset">
+            <legend>How much did you fill?</legend>
+            <div className="ft-log-tiles">
+              {([{id:"full",label:"Full tank",Icon:FuelIcon},{id:"partial",label:"Enter litres",Icon:Droplets}] as const).map(({id,label,Icon})=><button
+                type="button" key={id} className="ft-log-tile" aria-pressed={tank===id} onClick={()=>{setTank(id);setError("")}}>
+                <Icon size={30}/><strong>{label}</strong>{tank===id?<CheckCircle2 size={18}/>:<Circle size={18}/>}
+              </button>)}
+            </div>
+          </fieldset>
+          {tank==="partial" && <label className="ft-person-label">Litres purchased<input inputMode="decimal" type="number" required min="0.1" max="1000" step="0.1" placeholder="e.g. 32.5" value={litres} onChange={e=>setLitres(e.target.value)}/></label>}
           {error&&<p className="ft-fuel-error" role="alert">{error}</p>}
-          <button className="ft-action ft-person-primary" type="submit"><Check size={18}/> Add stamp</button>
-        </form>
+          <button className="ft-action ft-person-primary" type="submit" disabled={tank==="partial"&&!(Number(litres)>0&&Number(litres)<=1000)}><Check size={18}/> Add stamp</button>
+          {personal.sample && <small>Sample visit only. Your real fuel card is unchanged.</small>}
+        </form>}
       </div>
     </dialog>
     <dialog ref={hist} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)hist.current?.close()}}>

@@ -1,5 +1,6 @@
 import { CYCLE_DAYS, demoBoard, type Tape } from "./board";
 import { handlePush, type Context, type Environment } from "./push";
+import { handleVehicleLookup } from "../server/vehicle-lookup";
 
 declare const BUNDLED_ASSETS: Record<string, [string, string, boolean]>;
 declare const SIMULATION_DATA: Tape;
@@ -32,6 +33,7 @@ async function serve(request: Request, env: Environment, ctx: Context): Promise<
   const path = url.pathname.replace(/\/$/, "") || "/";
   const now = Date.now();
   const { index, checkedAt, cookie } = clock(request, now);
+  if (path === "/api/vehicle") return handleVehicleLookup(request,env.PLATEAPI_KEY);
   if (path === "/api/push") return handlePush(request, env, ctx, tape, index, checkedAt);
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
   const headers = new Headers({

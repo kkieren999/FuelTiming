@@ -64,3 +64,29 @@ log are available in Cycle; fill estimate and discounted alternatives are in
 Wallet; typical fill size and replay/data information remain in Settings.
 Cards are compact with natural scrolling for small screens, large text, long
 station names, or expanded content. The dashboard toolbar contains one compact station-brand and fuel-type control. It opens a centred modal for the favourite station and any of the nine fuel types, with Queensland station search and a map shortcut. Apply both changes together with Done; closing the modal leaves preferences as they were. Fuel-only changes keep the saved favourite and the active station (including notification links); only an explicitly selected station is saved as the new favourite. The station name appears underneath its displayed price in Cycle Dial. Other tabs retain their selectors.
+
+## One-tap fuel-up entry and vehicle profile
+
+A new fuel-up is dated at submission using the real timestamp (Brisbane
+calendar grouping remains unchanged). The selected station and grade are
+captured at opening; choosing another station clears the suggested price and
+association. Full tank is a one-tap tile and does not invent litres. The
+partial-fill tile requires the actual litres. A fresh, matching Queensland
+API pump quote can prefill the editable price and is kept separately from
+the amount actually paid. While the hosted board is simulated, the real
+fuel card only displays the demo quote as a labelled reference and leaves the
+paid-price input empty; explicit Sample Fuel Card mode can prefill simulated
+prices without saving them to actual history.
+
+Settings > My vehicle accepts plate and state/territory, stores the confirmed
+profile on the device, and offers the appropriate official registration check
+for manual verification. Optional automatic lookup is wired to PlateAPI's
+documented lookup endpoint (https://plateapi.com.au/docs/), through the
+server-only PLATEAPI_KEY secret and explicit Find vehicle tap. No key is
+included or purchased. Without one the service makes no external request.
+Responses omit VIN, ownership and other unrelated metadata, reject sandbox
+results, and require the user to review details before saving. Review the
+provider's plan, terms and privacy obligations before enabling it or making
+the site public; shared API proxy/resale is not covered by the free plan.
+The registration profile does not change the existing fuel history or model,
+and never infers actual fuel remaining from vehicle specifications.

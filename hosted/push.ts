@@ -14,6 +14,7 @@ export type Database = {
 };
 export type Environment = {
   DB: Database;
+  PLATEAPI_KEY?: string;
   DEMO_VAPID_PUBLIC_KEY: string;
   DEMO_VAPID_PRIVATE_KEY: string;
 };

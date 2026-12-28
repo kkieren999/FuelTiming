@@ -23,3 +23,27 @@
 .ft-history-list{max-height:45dvh;overflow:auto}.ft-history-month h3{font-size:14px;line-height:1.4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0 7px;margin:0;color:var(--ft-ink)}.ft-history-month h3 span{font-size:12px;color:var(--ft-muted);font-weight:500}.ft-history-month+.ft-history-month{margin-top:8px}.ft-history-row{padding:10px 0;border-bottom:1px solid var(--ft-border)}.ft-history-row strong,.ft-history-row small{display:block}.ft-history-row small{color:var(--ft-muted);font-size:12px;margin-top:3px}.ft-history-row button{border:1px solid var(--ft-border);border-radius:10px;min-width:44px;min-height:44px;display:grid;place-items:center;color:#a63f33}.ft-person-inner .ft-fuel-error,.ft-fuel-error{color:#ad4235}
 .ft-person-note{font-size:12px;line-height:1.4;color:var(--ft-muted);padding:0 18px 12px;margin:0}
 @media(max-width:360px){.ft-fuel-overview strong{font-size:26px}.ft-fuel-score strong{font-size:20px}.ft-fuel-wallet{padding:11px 13px 5px}.ft-fuel-top{gap:6px}.ft-fuel-top>span:first-child{font-size:14px}.ft-fuel-month{font-size:12px}.ft-fuel-actions{gap:4px}.ft-fuel-actions button{font-size:12px}}
+
+.ft-log-form {display:grid;gap:15px;margin-top:12px}
+.ft-log-station {display:flex;align-items:center;gap:11px;min-width:0}
+.ft-log-icon {width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:13px;background:#e9f4ee;color:#17664f}
+.ft-log-station>div {flex:1;min-width:0;overflow-wrap:anywhere}
+.ft-log-station strong,.ft-log-station small {display:block}
+.ft-log-station strong {font-size:15px;color:var(--ft-ink)}
+.ft-log-station small {color:var(--ft-muted);font-size:13px;margin-top:3px}
+.ft-log-station button {color:var(--ft-accent);font-size:13px;font-weight:650;min-height:44px;flex:none}
+.ft-log-price {padding:12px;background:#f3f7f4;border:1px solid var(--ft-border);border-radius:14px}
+.ft-log-price .ft-person-label {margin:0 0 7px}
+.ft-log-price-label {display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ft-ink)}
+.ft-log-price-label small {font-size:12px;color:var(--ft-accent)}
+.ft-log-price input {background:white;font:750 24px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.ft-log-price input::placeholder {font-size:15px;font-weight:500}
+.ft-log-price>small,.ft-log-form>small {display:block;font-size:12px;line-height:1.4;color:var(--ft-muted)}
+.ft-log-fieldset {min-width:0;padding:0;margin:0;border:0}
+.ft-log-fieldset legend {font-size:15px;font-weight:650;margin-bottom:9px}
+.ft-log-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ft-log-tile {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:113px;padding:12px 9px;border:1px solid var(--ft-border);border-radius:15px;background:#f6f8f7;color:var(--ft-muted);font-size:14px}
+.ft-log-tile[aria-pressed="true"] {background:#e5f3ea;border-color:#9ac9b0;color:#17664f}
+.ft-log-tile strong {color:inherit;font-weight:700}
+.ft-log-form>.ft-person-label {margin:0}
+.ft-log-form .ft-fuel-error {margin:0}
