@@ -8,6 +8,10 @@ The private phone demo uses **simulated prices**. Sign in as the site owner. In 
 
 To test push notifications, open the bell and select **Turn on alerts**. Choose **Test in 10 seconds** and lock your phone. For iPhone or iPad, first add the site to your Home Screen and launch it from the icon. The web app checks forecast alerts while the dashboard is open. The delayed test runs on the server after you leave the page.
 
+## Phase 9: reliable timing decisions
+
+The personalised dashboard now anchors its daily-close forecast slots to an absolute waiting limit and requires a fresh review rather than resetting the clock on each refresh. See [Phase 9 reliability and paired backtest](research/phase9/README.md). The private demo still uses the unchanged frozen Phase 6 model and simulated prices.
+
 ## Try Phase 2C push notifications
 
 Use Node.js 22.13 or newer. From the repository root, start the app and its price worker together.

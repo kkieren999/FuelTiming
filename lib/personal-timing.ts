@@ -1,4 +1,4 @@
-// Phase 7 research policy, wired into the Phase 8 phone test. Canonical client decision contract; no network,
+// Phase 7 policy with Phase 9 deadline reliability. Canonical client decision contract; no network,
 // no live-model promotion, no implied vehicle range from the stamp history.
 import { estimateCadence, timingHorizon, timingResult, scorecard } from "./fuel-card"
 import type { Fill, Confirmation, Cadence, TimingBenchmark } from "./fuel-card"
@@ -34,33 +34,40 @@ export type QuoteForecast={
   // NOT exact promised fuel savings. Null = unavailable.
   waitCostCpl:readonly (number|null)[]
   phase4BuyNow:readonly (boolean|null)[]
-  consistentlyCheap:boolean;modelSupported:boolean;simulationDay?:number
+  consistentlyCheap:boolean;modelSupported:boolean;simulationDay?:number;simulationStepMs?:number
 }
-export type Session={vehicleId:string;stationId:string;grade:string;startedAt:string;deadlineAt:string;simulationStartDay?:number;simulationDeadlineDay?:number}
+export type Session={
+  vehicleId:string;stationId:string;grade:string;startedAt:string;deadlineAt:string;
+  simulationStartDay?:number;simulationDeadlineDay?:number;simulationLastDay?:number;
+  simulationEpochMs?:number;simulationStepMs?:number
+}
 export type Recommendation={
   action:"FILL UP"|"WAIT"|"CHECK RANGE"|"WATCH";message:string;cadence:Cadence|null;
   routine:Routine|null;confirmedDays:number|null;horizon:number|null;threshold:number|null;
-  nextReviewAt:string|null;session:Session|null;policy:Policy
+  // confirmedDays/horizon are discrete forecast slots, not elapsed range.
+  // The absolute deadline and remaining wall time are the safety constraints.
+  remainingMs:number|null;deadlineAt:string|null;nextReviewAt:string|null;session:Session|null;policy:Policy
 }
+const iso=(t:number)=>new Date(t).toISOString()
 export function recommend(input:{
   policy:Policy;fills:readonly Fill[];vehicleId:string;stationId:string;grade:string;now:string;
   confirmation:Confirmation|null;quote:QuoteForecast|null;session?:Session|null
 }):Recommendation{
   const {policy,vehicleId,stationId,grade,now,confirmation,quote,session}=input
   const empty:Recommendation={action:"CHECK RANGE",message:"Confirm how long you can safely wait.",cadence:null,routine:null,
-    confirmedDays:null,horizon:null,threshold:null,nextReviewAt:null,session:null,policy}
+    confirmedDays:null,horizon:null,threshold:null,remainingMs:null,deadlineAt:null,nextReviewAt:null,session:null,policy}
   if(!validTime(now))return {...empty,message:"A current timestamp is required."}
+  const n=Date.parse(now)
   let cadence:Cadence
   try{cadence=estimateCadence(input.fills,vehicleId,now)}catch{return {...empty,message:"Check your saved fuel-up dates."}}
   const routine=relativeRoutine(cadence,now),base={...empty,cadence,routine}
-  let checked
-  try{checked=timingHorizon(cadence,vehicleId,confirmation,now)}catch{return {...base,message:"Confirm your current fuel range."}}
-  if(checked.horizon===null||!confirmation)return {...base,message:checked.reason}
-  const n=Date.parse(now)
-  let confirmedDays=confirmation.maxSafeWaitDays
-  // Even a still-valid confirmation ages: a 1-day confirmation from 23h
-  // ago cannot establish another full day of waiting.
-  confirmedDays=Math.max(0,Math.floor((Date.parse(confirmation.confirmedAt)+confirmedDays*DAY-n)/DAY))
+  if(!confirmation||confirmation.vehicleId!==vehicleId||!validTime(confirmation.confirmedAt)||
+    !Number.isInteger(confirmation.maxSafeWaitDays)||confirmation.maxSafeWaitDays<0||confirmation.maxSafeWaitDays>5)
+    return base
+  const confirmedAt=Date.parse(confirmation.confirmedAt)
+  if(confirmedAt>n||(cadence.lastFillAt!==null&&Date.parse(cadence.lastFillAt)>confirmedAt))
+    return {...base,message:"Update your fuel range before deciding to wait."}
+  let deadline=confirmedAt+confirmation.maxSafeWaitDays*DAY
   let activeSession:Session|null=null
   if(session){
     if(session.vehicleId!==vehicleId||session.stationId!==stationId||session.grade!==grade||
@@ -69,45 +76,79 @@ export function recommend(input:{
        Date.parse(session.deadlineAt)-Date.parse(session.startedAt)>5*DAY||
        (cadence.lastFillAt!==null&&Date.parse(cadence.lastFillAt)>Date.parse(session.startedAt)))
       return {...base,message:"The previous timing session has ended. Confirm a new session."}
-    activeSession=session
-    confirmedDays=Math.min(confirmedDays,Math.max(0,Math.floor((Date.parse(session.deadlineAt)-n)/DAY)))
+    deadline=Math.min(deadline,Date.parse(session.deadlineAt))
+    // Keep a shorter explicit range even if the price is missing or the verdict
+    // becomes fill-now. Reconfirming later must not silently extend this plan.
+    activeSession={...session,deadlineAt:iso(Math.max(Date.parse(session.startedAt),deadline))}
   }
-  if(confirmedDays===0)return {...base,action:"FILL UP",message:"No full-day wait fits within your confirmed range. Fill before your actual limit.",confirmedDays,horizon:0,session:activeSession}
+  const started=activeSession?Date.parse(activeSession.startedAt):confirmedAt
+  // Model horizons are daily-close slots anchored to the original plan. Wall
+  // clock refreshes within a slot must not consume a whole day or restart it.
+  const anchor=started+Math.floor((n-started)/DAY)*DAY
+  let confirmedDays=Math.max(0,Math.min(5,Math.floor((deadline-anchor)/DAY)))
+  const withLimit={...base,confirmedDays,remainingMs:Math.max(0,deadline-n),deadlineAt:iso(deadline),session:activeSession}
+  if(activeSession&&deadline<=n)
+    return {...withLimit,action:"FILL UP",message:"Your confirmed waiting limit has arrived. Fill up before running low.",confirmedDays:0,horizon:0}
+  let checked
+  try{checked=timingHorizon(cadence,vehicleId,confirmation,now)}catch{return {...base,message:"Confirm your current fuel range."}}
+  if(checked.horizon===null)return {...withLimit,action:"CHECK RANGE",message:checked.reason,horizon:null}
+  if(deadline<=n)return {...withLimit,action:"FILL UP",message:"You need fuel now. Fill up before running low.",confirmedDays:0,horizon:0}
+  // No extrapolation to sub-day price forecasts after a partial final slot.
+  if(confirmedDays===0)return {...withLimit,action:"WATCH",message:"Less than a full forecast day remains. Check your range and fill before your limit.",horizon:0}
   if(!quote||quote.stationId!==stationId||quote.grade!==grade||!quote.modelSupported||!validTime(quote.observationAt)||
       Date.parse(quote.observationAt)>n||n-Date.parse(quote.observationAt)>=DAY||!Number.isFinite(quote.pumpCpl)||quote.pumpCpl<=0)
-    return {...base,action:"WATCH",message:"No fresh matching price. Check the actual pump quote; no wait advice.",confirmedDays}
-  // In hosted demo mode a five-minute tick is one model day. Continue the
-  // frozen wait-one-then-Phase4 policy on the next simulated close, rather
-  // than repeatedly restarting Phase 6 until a wall-clock day has elapsed.
-  const simulated = quote.simulationDay;
-  const startDay = activeSession?.simulationStartDay;
-  const deadlineDay = activeSession?.simulationDeadlineDay;
-  if(activeSession && startDay!==undefined){
-    if(!Number.isInteger(simulated)||simulated!<startDay||!Number.isInteger(deadlineDay))
-      return {...base,message:"The demo replay restarted. Clear this timing check and confirm again."}
+    return {...withLimit,action:"WATCH",message:"No fresh matching price. Check the actual pump quote; no wait advice."}
+  const observed=Date.parse(quote.observationAt)
+  const simulated=quote.simulationDay,step=quote.simulationStepMs
+  if((simulated!==undefined&&(!Number.isInteger(simulated)||simulated<0))||
+     (step!==undefined&&(simulated===undefined||!Number.isInteger(step)||step<=0||step>DAY)))
+    return {...withLimit,action:"WATCH",message:"The forecast clock is unavailable. Check again."}
+  const epoch=simulated!==undefined&&step!==undefined?observed-simulated*step:undefined
+  const startDay=activeSession?.simulationStartDay,deadlineDay=activeSession?.simulationDeadlineDay
+  if(activeSession&&((startDay===undefined)!==(simulated===undefined)||
+    (startDay!==undefined&&(!Number.isInteger(deadlineDay)||simulated!<(activeSession.simulationLastDay??startDay)||
+      activeSession.simulationStepMs!==step||activeSession.simulationEpochMs!==epoch))))
+    return {...withLimit,message:"The demo replay restarted. Clear this timing check and confirm again."}
+  if(step!==undefined&&n>=observed+step)
+    return {...withLimit,action:"WATCH",message:"A new simulated price is due. Refresh before deciding to wait."}
+  if(startDay!==undefined){
     confirmedDays=Math.min(confirmedDays,Math.max(0,deadlineDay!-simulated!))
-    if(confirmedDays===0)return {...base,action:"FILL UP",message:"Your simulated waiting deadline has arrived. Check your actual range.",confirmedDays,horizon:0,session:activeSession}
+    if(confirmedDays===0)return {...withLimit,action:"FILL UP",message:"Your simulated waiting deadline has arrived. Check your actual range.",confirmedDays:0,horizon:0,
+      session:{...activeSession!,simulationLastDay:simulated}}
   }
-  const continuation=activeSession&&(n-Date.parse(activeSession.startedAt)>=DAY||
-    (startDay!==undefined&&simulated!==undefined&&simulated>startDay))
-  const effectivePolicy=continuation||(!quote.consistentlyCheap)?"phase4":policy
+  const continuation=!!activeSession&&(anchor>started||(startDay!==undefined&&simulated!>startDay))
+  const effectivePolicy=continuation||!quote.consistentlyCheap?"phase4":policy
   const {horizon,threshold}=policyLimits(effectivePolicy,confirmedDays,routine)
-  const nextSession:Session=activeSession?{...activeSession,deadlineAt:new Date(Math.min(Date.parse(activeSession.deadlineAt),n+horizon*DAY)).toISOString()}:
-    {vehicleId,stationId,grade,startedAt:now,deadlineAt:new Date(n+horizon*DAY).toISOString()}
-  if(simulated!==undefined&&Number.isInteger(simulated)){
+  // Real deadline and accelerated demo deadline are independent; a new
+  // simulated close consumes a model day, not 24 hours of the driver's range.
+  const wallHorizon=policyLimits(effectivePolicy,withLimit.confirmedDays,routine).horizon
+  const boundedDeadline=Math.min(deadline,anchor+wallHorizon*DAY)
+  const nextSession:Session={
+    vehicleId,stationId,grade,startedAt:iso(started),deadlineAt:iso(boundedDeadline)
+  }
+  if(simulated!==undefined){
     nextSession.simulationStartDay=startDay??simulated
     nextSession.simulationDeadlineDay=Math.min(deadlineDay??Infinity,simulated+horizon)
+    nextSession.simulationLastDay=simulated
+    nextSession.simulationStepMs=step
+    nextSession.simulationEpochMs=epoch
   }
-  const detail={...base,confirmedDays,horizon,threshold,session:nextSession}
+  const detail={...withLimit,confirmedDays,horizon,threshold}
   if(horizon===0)return {...detail,action:"FILL UP",message:"Your routine or chosen timing policy favours filling now."}
   const guard=effectivePolicy==="phase4"||!quote.consistentlyCheap
   const v=quote.waitCostCpl[horizon-1],teacher=quote.phase4BuyNow[horizon-1]
   if(guard?typeof teacher!=="boolean":typeof v!=="number"||!Number.isFinite(v))
     return {...detail,action:"WATCH",message:"The forecast is unavailable. Check the price and your range; no wait advice."}
   const wait=guard?!teacher:(v as number)<=threshold
-  if(!wait)return {...detail,action:"FILL UP",message:"The estimated cost of waiting outweighs the potential benefit."}
-  return {...detail,action:"WAIT",message:"Consider waiting at most one day, then check your range and current price again. Do not wait if your plans or range change.",
-    nextReviewAt:new Date(n+DAY).toISOString()}
+  if(!wait)return {...detail,action:"FILL UP",message:"The estimated cost of waiting outweighs the potential benefit.",
+    session:activeSession?nextSession:null}
+  const review=Math.min(boundedDeadline,anchor+DAY,confirmedAt+DAY,
+    step!==undefined?observed+step:Infinity,observed+DAY)
+  if(review<=n)return {...detail,action:"WATCH",message:"A new price or range check is due. Recheck before waiting."}
+  return {...detail,action:"WAIT",message:simulated!==undefined
+    ?"Recheck the price and your fuel range at the next simulated update. Fill sooner if needed."
+    :"Recheck the price and your fuel range by the review time. Fill sooner if needed.",
+    remainingMs:boundedDeadline-n,deadlineAt:iso(boundedDeadline),session:nextSession,nextReviewAt:iso(review)}
 }
 // Score genuine visits against matured and compatible price observation windows.
 // Never reward quantity or number of stamps. Unknown/missing outcome is unscored.

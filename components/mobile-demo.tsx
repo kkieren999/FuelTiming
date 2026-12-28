@@ -226,7 +226,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         : null);
   const grade = filters?.grade ?? prefs.grade;
   const active = { ...prefs, grade };
-  const personal = usePersonalFuel(ready, grade);
+  const personal = usePersonalFuel(ready, grade, displayedStationId??"");
   const gradePicker = <FuelPicker compact value={grade} change={changeGrade} />;
   const day = board?.history?.day ?? board?.timing?.day;
   const date = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);

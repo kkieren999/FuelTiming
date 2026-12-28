@@ -14,7 +14,7 @@ import "./personal-fuel.css";
 type Example = {fills:Fill[];benchmarks:Record<string,TimingBenchmark>};
 type Context = {stationId:string;grade:Fuel;value:Confirmation};
 
-export function usePersonalFuel(board:Board|null, grade:Fuel) {
+export function usePersonalFuel(board:Board|null, grade:Fuel, requestedStationId:string) {
   const [actual,setActual]=useState<Fill[]>([]);
   const [sample,setSample]=useState<Example|null>(null);
   const [loaded,setLoaded]=useState(false);
@@ -23,7 +23,7 @@ export function usePersonalFuel(board:Board|null, grade:Fuel) {
   const [session,setSession]=useState<Session|null>(null);
   const [clock,setClock]=useState(()=>Date.now());
   const now=new Date(clock).toISOString();
-  const stationId=board?.selected?.id??"";
+  const stationId=requestedStationId;
   const vehicleId=sample?SAMPLE_VEHICLE:VEHICLE;
   const fills=sample?.fills??actual;
   useEffect(()=>{
@@ -37,6 +37,9 @@ export function usePersonalFuel(board:Board|null, grade:Fuel) {
     return()=>{window.clearInterval(id);document.removeEventListener("visibilitychange",tick);window.removeEventListener("pageshow",tick)}
   },[]);
   useEffect(()=>{setClock(Date.now())},[board?.checkedAt]);
+  // A different selected station/fuel ends a timing check. A transient fetch
+  // does not, so the original deadline survives refreshes and reconnects.
+  useEffect(()=>{setConfirmation(null);setSession(null)},[stationId,grade]);
   const activeConfirmation=confirmation?.stationId===stationId&&confirmation.grade===grade&&confirmation.value.vehicleId===vehicleId?confirmation.value:null;
   const activeSession=session?.vehicleId===vehicleId&&session.stationId===stationId&&session.grade===grade?session:null;
   // A board change or stale feed cannot reuse another station's prediction.
@@ -44,9 +47,19 @@ export function usePersonalFuel(board:Board|null, grade:Fuel) {
   const result=useMemo(()=>recommend({policy:"personal_soft_zero",fills,vehicleId,stationId,grade,now,
     confirmation:activeConfirmation,quote,session:activeSession}),[fills,vehicleId,stationId,grade,now,activeConfirmation,quote,activeSession]);
   useEffect(()=>{
-    if(result.action==="WAIT"&&!activeSession&&result.session)setSession(result.session);
-    else if(result.action==="WAIT"&&activeSession&&result.session&&result.session.deadlineAt<activeSession.deadlineAt)setSession(result.session);
+    if(result.session&&(result.action==="WAIT"||activeSession)&&
+      JSON.stringify(result.session)!==JSON.stringify(activeSession))setSession(result.session);
   },[result.action,result.session,activeSession]);
+  useEffect(()=>{
+    // Re-evaluate at the exact scheduled review/confirmed limit, not just the
+    // periodic refresh. No recommendation is renewed by a clock tick.
+    const limits=[result.nextReviewAt,result.deadlineAt,activeConfirmation?
+      new Date(Date.parse(activeConfirmation.confirmedAt)+86_400_000).toISOString():null]
+      .filter((v):v is string=>v!==null).map(Date.parse).filter(t=>t>clock);
+    if(!limits.length)return;
+    const id=window.setTimeout(()=>setClock(Date.now()),Math.max(1,Math.min(...limits)-Date.now()));
+    return()=>window.clearTimeout(id);
+  },[result.nextReviewAt,result.deadlineAt,activeConfirmation,clock]);
   const card=useMemo(()=>personalScore(fills,vehicleId,now,sample?.benchmarks??{}),[fills,vehicleId,now,sample]);
   function invalidate(){setConfirmation(null);setSession(null);setClock(Date.now())}
   function persist(rows:Fill[]){
@@ -60,7 +73,7 @@ export function usePersonalFuel(board:Board|null, grade:Fuel) {
     invalidate();
   }
   function confirm(days:number){
-    if(!stationId||!Number.isInteger(days)||days<0||days>5)return;
+    if(!stationId||board?.selected?.id!==stationId||!Number.isInteger(days)||days<0||days>5)return;
     const ms=Date.now();
     setClock(ms);
     setConfirmation({stationId,grade,value:{vehicleId,confirmedAt:new Date(ms).toISOString(),maxSafeWaitDays:days}});
@@ -101,8 +114,8 @@ export function RangeControl({personal}:{personal:PersonalFuel}) {
     <button className="ft-dial-range" aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
       <span>When do you need fuel?</span><span>{value}<ChevronDown size={16}/></span>
     </button>
-    {chosen!==undefined && result.action!=="CHECK RANGE" && result.confirmedDays!==null && result.confirmedDays<chosen &&
-      <small className="ft-range-note">{result.confirmedDays===0?"No full-day wait remains.":dayCount(result.confirmedDays)+" of safe waiting time remain."}</small>}
+    {chosen!==undefined && chosen>0 && result.action!=="CHECK RANGE" && result.deadlineAt &&
+      <small className="ft-range-note">{result.remainingMs===0?"Your waiting limit has arrived.":"Waiting limit: "+new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Australia/Brisbane"}).format(new Date(result.deadlineAt))}</small>}
     <dialog ref={dialog} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
       <div className="ft-person-inner">
         <div className="ft-person-head"><h2>How long can you safely wait?</h2><button type="button" aria-label="Close" onClick={()=>dialog.current?.close()}><X size={21}/></button></div>

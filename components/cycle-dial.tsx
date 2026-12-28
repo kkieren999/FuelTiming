@@ -82,9 +82,7 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
   const time = outlook ? (outlook.horizon === 1 ? "24 hours" : outlook.horizon + " days") : null;
   const action = recommendation?.action;
   const title = action === "FILL UP" ? "Fill up" : action === "WAIT" ? "Worth waiting" : action === "WATCH" ? "Watch prices" : null;
-  const message = action === "WAIT"
-    ? "Wait at most one day, then recheck the price and your fuel range. Fill sooner if needed."
-    : recommendation?.message;
+  const message = recommendation?.message;
   return (
     <section className="ft-card ft-dial-outlook" aria-label="Today or later?">
       <div className="ft-outlook-head"><h2>Today or later?</h2>{outlook && <span>Next {time}</span>}</div>
@@ -126,7 +124,7 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
       {outlook && <details className="ft-dial-details">
         <summary>How it's calculated · simulated estimates <ChevronDown size={15}/></summary>
         <p>Phase 6 estimates the chance of a drop of {SAVING_THRESHOLD_CPL}¢/L or more, or a rise of {RISE_THRESHOLD_CPL}¢/L or more, at this station within the displayed period. The amounts use your typical fill in Settings and compare pump prices before discounts; + means at least this amount, not a predicted or guaranteed saving. Both events could occur within the same period.</p>
-        <p>{horizon===null||horizon===0?"The 24-hour outlook is informational only. ":""}The timing recommendation uses your confirmed safe waiting limit; the price probabilities alone do not advise you to wait. {outlook.consistentlyCheap ? "Station meets the consistently-cheap cohort rule; continued waiting uses the Phase 4 rule." : "This station is outside the consistently-cheap cohort, so its timing decision uses the Phase 4 rule."} Prices and forecasts are simulated, not live advice.</p>
+        <p>{horizon===null||horizon===0?"The 24-hour outlook is informational only. ":""}The displayed period is a daily-close forecast, not a countdown of safe fuel range. Your waiting limit and next price check are enforced separately; the probabilities alone do not advise you to wait. {outlook.consistentlyCheap ? "Station meets the consistently-cheap cohort rule; continued waiting uses the Phase 4 rule." : "This station is outside the consistently-cheap cohort, so its timing decision uses the Phase 4 rule."} Prices and forecasts are simulated, not live advice.</p>
       </details>}
     </section>
   );

@@ -30,6 +30,8 @@ test("frozen adapter matches original replay and rejects stale, mismatched and m
  assert.equal(frozenForecast({...b,phase6:{...b.phase6!,stationId:"61401545"}},now),null);
  assert.equal(frozenForecast({...b,selected:{...b.selected!,tenths:9999}},now),null);
  assert.equal(frozenForecast({...b,checkedAt:now-30*60_000},now),null);
+ assert.ok(frozenForecast(b,now+299_999));
+ assert.equal(frozenForecast(b,now+300_000),null);
  assert.equal(frozenForecast({...b,checkedAt:now+1},now),null);
  assert.deepEqual(frozenForecast(structuredClone(b),now),q);
 });
@@ -45,9 +47,10 @@ test("a simulated next day switches to frozen Phase 4 continuation and enforces 
  const q={...base,consistentlyCheap:true,waitCostCpl:[-1,-1,-1,-1,-1],phase4BuyNow:[true,true,true,true,true]};
  const input={policy:"personal_soft_zero" as const,fills:[],vehicleId:VEHICLE,stationId:station,grade:"E10",now:new Date(now).toISOString(),confirmation:{vehicleId:VEHICLE,confirmedAt:new Date(now).toISOString(),maxSafeWaitDays:3},quote:q};
  const rec=recommend(input);assert.equal(rec.action,"WAIT");assert.equal(rec.session?.simulationDeadlineDay,82);
- const next=recommend({...input,quote:{...q,simulationDay:80},session:rec.session});
+ const at=(d:number)=>new Date(now+(d-79)*300_000).toISOString();
+ const next=recommend({...input,now:at(80),quote:{...q,observationAt:at(80),simulationDay:80},session:rec.session});
  assert.equal(next.action,"FILL UP");assert.equal(next.horizon,2);
- assert.equal(recommend({...input,quote:{...q,simulationDay:82},session:rec.session}).action,"FILL UP");
+ assert.equal(recommend({...input,now:at(82),quote:{...q,observationAt:at(82),simulationDay:82},session:rec.session}).action,"FILL UP");
  assert.equal(recommend({...input,quote:{...q,simulationDay:78},session:rec.session}).action,"CHECK RANGE");
 });
 test("sample scorecard is isolated from personal storage and may score only simulated mature windows",()=>{

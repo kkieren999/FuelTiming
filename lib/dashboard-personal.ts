@@ -25,9 +25,11 @@ export function frozenForecast(board:Board|null,now:number):QuoteForecast|null {
       typeof f.consistentlyCheap!=="boolean"||f.waitCostCpl.length!==5||!f.waitCostCpl.every(finite)||
       f.phase4BuyNow.length!==5||!f.phase4BuyNow.every(x=>typeof x==="boolean"))return null;
   if(t.current&&(t.current.siteId!==s.id||t.current.grade!==board.grade||t.current.tenths!==s.tenths||t.current.day!==h.day))return null;
+  const step=finite(t.stepSeconds)&&Number.isInteger(t.stepSeconds)&&t.stepSeconds>0?t.stepSeconds*1000:undefined;
+  if(step!==undefined&&now>=board.checkedAt+step)return null;
   return {stationId:s.id,grade:board.grade,observationAt:new Date(board.checkedAt).toISOString(),
     pumpCpl:s.tenths/10,modelSupported:true,consistentlyCheap:f.consistentlyCheap,
-    waitCostCpl:f.waitCostCpl,phase4BuyNow:f.phase4BuyNow,simulationDay:f.day};
+    waitCostCpl:f.waitCostCpl,phase4BuyNow:f.phase4BuyNow,simulationDay:f.day,simulationStepMs:step};
 }
 
 // Treat local storage as untrusted; no fabricated records, future visits,

@@ -194,8 +194,8 @@ test("the combined card reflects confirmed decisions and preserves forecast abst
   const waiting=render(b,wait);
   assert.match(waiting,/Next 2 days/);
   assert.match(waiting,/>Worth waiting<\/strong>/);
-  assert.match(waiting,/Wait at most one day/);
-  assert.match(waiting,/recheck the price and your fuel range/);
+  assert.match(waiting,/next simulated update/);
+  assert.match(waiting,/Recheck the price and your fuel range/);
   const missing={...b,phase6:undefined};
   const watch=rec(2,frozenForecast(missing,now));
   assert.equal(watch.action,"WATCH");

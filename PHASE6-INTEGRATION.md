@@ -47,7 +47,7 @@ validation is pending and Queensland live API access is not yet available.
   card. The probabilities estimate occurrence within the horizon of >=10¢/L
   hike or >=3¢/L saving, not confidence or promised savings. Dollar amounts
   multiply these unchanged thresholds by the typical fill size in Settings,
-  before discounts; the existing timing decision policy is unchanged.
+  before discounts; Phase 9 corrects the decision clock without changing frozen model weights or thresholds. See [Phase 9 reliability](research/phase9/README.md).
   Confirm safe range before requesting a personal WAIT recommendation.
   One demo day advances every five minutes, so a simulated waiting session
   moves to the Phase 4 rule on the next simulated day and cannot pass its
