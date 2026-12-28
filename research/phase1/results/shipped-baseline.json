@@ -1,0 +1,619 @@
+{
+  "start": "2025-01-01",
+  "end": "2026-11-30",
+  "sites": 228,
+  "results": [
+    {
+      "grade": "E10",
+      "prefixAudit": {
+        "through": "2026-03-30",
+        "matchedAlerts": 2965,
+        "passed": true
+      },
+      "periods": [
+        {
+          "label": "All",
+          "from": "2025-01-01",
+          "through": "2026-11-30",
+          "original": {
+            "alerts": 3443,
+            "hits": 2158,
+            "misses": 1285,
+            "rises": 1460,
+            "precision": 0.6267789718268951,
+            "leadDays": 3,
+            "savingsCpl": 20.747923322683707,
+            "cheaperMisses": 383,
+            "largeDrops": 102
+          },
+          "fill": {
+            "alerts": 2743,
+            "hits": 2075,
+            "misses": 668,
+            "rises": 1418,
+            "precision": 0.7564710171345242,
+            "leadDays": 3,
+            "savingsCpl": 25.886620488516222,
+            "cheaperMisses": 132,
+            "largeDrops": 5
+          },
+          "watch": {
+            "alerts": 700,
+            "hits": 83,
+            "misses": 617,
+            "rises": 82,
+            "precision": 0.11857142857142858,
+            "leadDays": 4,
+            "savingsCpl": 0.6115714285714285,
+            "cheaperMisses": 251,
+            "largeDrops": 97
+          },
+          "retention": 0.9615384615384616,
+          "policies": [
+            {
+              "days": 3,
+              "n": 119597,
+              "meanPaid": 188.3013261202204,
+              "meanRegret": 1.7763932205657333,
+              "expensiveMistake10": 0.05049457762318453,
+              "within2OfBest": 0.8703813640810388
+            },
+            {
+              "days": 7,
+              "n": 119597,
+              "meanPaid": 186.76520815739525,
+              "meanRegret": 3.293600173917406,
+              "expensiveMistake10": 0.10847262055068271,
+              "within2OfBest": 0.7996438037743422
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 1244,
+              "fillHits": 1203
+            },
+            {
+              "days": 5,
+              "originalHits": 1785,
+              "fillHits": 1723
+            },
+            {
+              "days": 7,
+              "originalHits": 2158,
+              "fillHits": 2075
+            }
+          ]
+        },
+        {
+          "label": "2025",
+          "from": "2025-01-01",
+          "through": "2025-12-31",
+          "original": {
+            "alerts": 2156,
+            "hits": 1333,
+            "misses": 823,
+            "rises": 846,
+            "precision": 0.6182745825602969,
+            "leadDays": 3,
+            "savingsCpl": 22.531539888682747,
+            "cheaperMisses": 278,
+            "largeDrops": 61
+          },
+          "fill": {
+            "alerts": 1714,
+            "hits": 1286,
+            "misses": 428,
+            "rises": 818,
+            "precision": 0.750291715285881,
+            "leadDays": 3,
+            "savingsCpl": 28.17975495915986,
+            "cheaperMisses": 107,
+            "largeDrops": 4
+          },
+          "watch": {
+            "alerts": 442,
+            "hits": 47,
+            "misses": 395,
+            "rises": 47,
+            "precision": 0.10633484162895927,
+            "leadDays": 3,
+            "savingsCpl": 0.6287330316742081,
+            "cheaperMisses": 171,
+            "largeDrops": 57
+          },
+          "retention": 0.9647411852963241,
+          "policies": [
+            {
+              "days": 3,
+              "n": 61798,
+              "meanPaid": 180.9743939933331,
+              "meanRegret": 1.4650749215184957,
+              "expensiveMistake10": 0.03393313699472475,
+              "within2OfBest": 0.9465516683387812
+            },
+            {
+              "days": 7,
+              "n": 61798,
+              "meanPaid": 178.71710249522638,
+              "meanRegret": 2.559733324703065,
+              "expensiveMistake10": 0.05886921906857827,
+              "within2OfBest": 0.9038480209715525
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 804,
+              "fillHits": 778
+            },
+            {
+              "days": 5,
+              "originalHits": 1107,
+              "fillHits": 1070
+            },
+            {
+              "days": 7,
+              "originalHits": 1333,
+              "fillHits": 1286
+            }
+          ]
+        },
+        {
+          "label": "2026",
+          "from": "2026-01-01",
+          "through": "2026-11-30",
+          "original": {
+            "alerts": 1267,
+            "hits": 806,
+            "misses": 461,
+            "rises": 607,
+            "precision": 0.6361483820047356,
+            "leadDays": 3,
+            "savingsCpl": 17.280268350434095,
+            "cheaperMisses": 105,
+            "largeDrops": 41
+          },
+          "fill": {
+            "alerts": 1009,
+            "hits": 770,
+            "misses": 239,
+            "rises": 593,
+            "precision": 0.7631318136769079,
+            "leadDays": 3,
+            "savingsCpl": 21.549950445986124,
+            "cheaperMisses": 25,
+            "largeDrops": 1
+          },
+          "watch": {
+            "alerts": 258,
+            "hits": 36,
+            "misses": 222,
+            "rises": 35,
+            "precision": 0.13953488372093023,
+            "leadDays": 4,
+            "savingsCpl": 0.5821705426356589,
+            "cheaperMisses": 80,
+            "largeDrops": 40
+          },
+          "retention": 0.9553349875930521,
+          "policies": [
+            {
+              "days": 3,
+              "n": 56572,
+              "meanPaid": 196.7101958566075,
+              "meanRegret": 2.0710634236017817,
+              "expensiveMistake10": 0.06805486813264512,
+              "within2OfBest": 0.7864844799547479
+            },
+            {
+              "days": 7,
+              "n": 56572,
+              "meanPaid": 195.86936823870465,
+              "meanRegret": 3.9969331117867495,
+              "expensiveMistake10": 0.1617761436753164,
+              "within2OfBest": 0.6854450965141766
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 433,
+              "fillHits": 418
+            },
+            {
+              "days": 5,
+              "originalHits": 662,
+              "fillHits": 637
+            },
+            {
+              "days": 7,
+              "originalHits": 806,
+              "fillHits": 770
+            }
+          ]
+        },
+        {
+          "label": "2025–26",
+          "from": "2025-01-01",
+          "through": "2026-11-30",
+          "original": {
+            "alerts": 3443,
+            "hits": 2158,
+            "misses": 1285,
+            "rises": 1460,
+            "precision": 0.6267789718268951,
+            "leadDays": 3,
+            "savingsCpl": 20.747923322683707,
+            "cheaperMisses": 383,
+            "largeDrops": 102
+          },
+          "fill": {
+            "alerts": 2743,
+            "hits": 2075,
+            "misses": 668,
+            "rises": 1418,
+            "precision": 0.7564710171345242,
+            "leadDays": 3,
+            "savingsCpl": 25.886620488516222,
+            "cheaperMisses": 132,
+            "largeDrops": 5
+          },
+          "watch": {
+            "alerts": 700,
+            "hits": 83,
+            "misses": 617,
+            "rises": 82,
+            "precision": 0.11857142857142858,
+            "leadDays": 4,
+            "savingsCpl": 0.6115714285714285,
+            "cheaperMisses": 251,
+            "largeDrops": 97
+          },
+          "retention": 0.9615384615384616,
+          "policies": [
+            {
+              "days": 3,
+              "n": 119597,
+              "meanPaid": 188.3013261202204,
+              "meanRegret": 1.7763932205657333,
+              "expensiveMistake10": 0.05049457762318453,
+              "within2OfBest": 0.8703813640810388
+            },
+            {
+              "days": 7,
+              "n": 119597,
+              "meanPaid": 186.76520815739525,
+              "meanRegret": 3.293600173917406,
+              "expensiveMistake10": 0.10847262055068271,
+              "within2OfBest": 0.7996438037743422
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 1244,
+              "fillHits": 1203
+            },
+            {
+              "days": 5,
+              "originalHits": 1785,
+              "fillHits": 1723
+            },
+            {
+              "days": 7,
+              "originalHits": 2158,
+              "fillHits": 2075
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": "U91",
+      "prefixAudit": {
+        "through": "2026-03-30",
+        "matchedAlerts": 3684,
+        "passed": true
+      },
+      "periods": [
+        {
+          "label": "All",
+          "from": "2025-01-01",
+          "through": "2026-11-30",
+          "original": {
+            "alerts": 4227,
+            "hits": 2592,
+            "misses": 1635,
+            "rises": 1725,
+            "precision": 0.6132008516678495,
+            "leadDays": 3,
+            "savingsCpl": 20.574852140998345,
+            "cheaperMisses": 490,
+            "largeDrops": 136
+          },
+          "fill": {
+            "alerts": 3405,
+            "hits": 2503,
+            "misses": 902,
+            "rises": 1681,
+            "precision": 0.7350954478707783,
+            "leadDays": 3,
+            "savingsCpl": 25.58249632892805,
+            "cheaperMisses": 184,
+            "largeDrops": 9
+          },
+          "watch": {
+            "alerts": 822,
+            "hits": 89,
+            "misses": 733,
+            "rises": 80,
+            "precision": 0.10827250608272507,
+            "leadDays": 3,
+            "savingsCpl": -0.16849148418491483,
+            "cheaperMisses": 306,
+            "largeDrops": 127
+          },
+          "retention": 0.9656635802469136,
+          "policies": [
+            {
+              "days": 3,
+              "n": 144335,
+              "meanPaid": 190.76690407732013,
+              "meanRegret": 1.7596154778813178,
+              "expensiveMistake10": 0.050452073301693975,
+              "within2OfBest": 0.8696573942564174
+            },
+            {
+              "days": 7,
+              "n": 144335,
+              "meanPaid": 189.22794679045276,
+              "meanRegret": 3.2575210447916305,
+              "expensiveMistake10": 0.10970312121107147,
+              "within2OfBest": 0.7986905462985416
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 1481,
+              "fillHits": 1431
+            },
+            {
+              "days": 5,
+              "originalHits": 2140,
+              "fillHits": 2068
+            },
+            {
+              "days": 7,
+              "originalHits": 2592,
+              "fillHits": 2503
+            }
+          ]
+        },
+        {
+          "label": "2025",
+          "from": "2025-01-01",
+          "through": "2025-12-31",
+          "original": {
+            "alerts": 2720,
+            "hits": 1638,
+            "misses": 1082,
+            "rises": 1040,
+            "precision": 0.6022058823529411,
+            "leadDays": 3,
+            "savingsCpl": 21.924926470588236,
+            "cheaperMisses": 369,
+            "largeDrops": 94
+          },
+          "fill": {
+            "alerts": 2180,
+            "hits": 1589,
+            "misses": 591,
+            "rises": 1017,
+            "precision": 0.7288990825688073,
+            "leadDays": 3,
+            "savingsCpl": 27.524495412844036,
+            "cheaperMisses": 148,
+            "largeDrops": 8
+          },
+          "watch": {
+            "alerts": 540,
+            "hits": 49,
+            "misses": 491,
+            "rises": 45,
+            "precision": 0.09074074074074075,
+            "leadDays": 3,
+            "savingsCpl": -0.6807407407407408,
+            "cheaperMisses": 221,
+            "largeDrops": 86
+          },
+          "retention": 0.9700854700854701,
+          "policies": [
+            {
+              "days": 3,
+              "n": 74513,
+              "meanPaid": 183.38113751962746,
+              "meanRegret": 1.4252264705487634,
+              "expensiveMistake10": 0.03353777193241448,
+              "within2OfBest": 0.9470293774240737
+            },
+            {
+              "days": 7,
+              "n": 74513,
+              "meanPaid": 181.07836216499135,
+              "meanRegret": 2.4591896716009285,
+              "expensiveMistake10": 0.05735911854307302,
+              "within2OfBest": 0.9046340906955833
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 967,
+              "fillHits": 939
+            },
+            {
+              "days": 5,
+              "originalHits": 1376,
+              "fillHits": 1336
+            },
+            {
+              "days": 7,
+              "originalHits": 1638,
+              "fillHits": 1589
+            }
+          ]
+        },
+        {
+          "label": "2026",
+          "from": "2026-01-01",
+          "through": "2026-11-30",
+          "original": {
+            "alerts": 1475,
+            "hits": 927,
+            "misses": 548,
+            "rises": 673,
+            "precision": 0.6284745762711864,
+            "leadDays": 3,
+            "savingsCpl": 17.651322033898307,
+            "cheaperMisses": 118,
+            "largeDrops": 42
+          },
+          "fill": {
+            "alerts": 1194,
+            "hits": 887,
+            "misses": 307,
+            "rises": 652,
+            "precision": 0.7428810720268006,
+            "leadDays": 3,
+            "savingsCpl": 21.61356783919598,
+            "cheaperMisses": 33,
+            "largeDrops": 1
+          },
+          "watch": {
+            "alerts": 281,
+            "hits": 40,
+            "misses": 241,
+            "rises": 35,
+            "precision": 0.1423487544483986,
+            "leadDays": 3,
+            "savingsCpl": 0.8153024911032029,
+            "cheaperMisses": 85,
+            "largeDrops": 41
+          },
+          "retention": 0.9568500539374326,
+          "policies": [
+            {
+              "days": 3,
+              "n": 68336,
+              "meanPaid": 199.20619731912902,
+              "meanRegret": 2.0778096464528213,
+              "expensiveMistake10": 0.06830952938421915,
+              "within2OfBest": 0.7846815734020136
+            },
+            {
+              "days": 7,
+              "n": 68336,
+              "meanPaid": 198.40430666120346,
+              "meanRegret": 4.027193572933739,
+              "expensiveMistake10": 0.16576914071645985,
+              "within2OfBest": 0.6830367595410911
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 502,
+              "fillHits": 480
+            },
+            {
+              "days": 5,
+              "originalHits": 742,
+              "fillHits": 710
+            },
+            {
+              "days": 7,
+              "originalHits": 927,
+              "fillHits": 887
+            }
+          ]
+        },
+        {
+          "label": "2025–26",
+          "from": "2025-01-01",
+          "through": "2026-11-30",
+          "original": {
+            "alerts": 4227,
+            "hits": 2592,
+            "misses": 1635,
+            "rises": 1725,
+            "precision": 0.6132008516678495,
+            "leadDays": 3,
+            "savingsCpl": 20.574852140998345,
+            "cheaperMisses": 490,
+            "largeDrops": 136
+          },
+          "fill": {
+            "alerts": 3405,
+            "hits": 2503,
+            "misses": 902,
+            "rises": 1681,
+            "precision": 0.7350954478707783,
+            "leadDays": 3,
+            "savingsCpl": 25.58249632892805,
+            "cheaperMisses": 184,
+            "largeDrops": 9
+          },
+          "watch": {
+            "alerts": 822,
+            "hits": 89,
+            "misses": 733,
+            "rises": 80,
+            "precision": 0.10827250608272507,
+            "leadDays": 3,
+            "savingsCpl": -0.16849148418491483,
+            "cheaperMisses": 306,
+            "largeDrops": 127
+          },
+          "retention": 0.9656635802469136,
+          "policies": [
+            {
+              "days": 3,
+              "n": 144335,
+              "meanPaid": 190.76690407732013,
+              "meanRegret": 1.7596154778813178,
+              "expensiveMistake10": 0.050452073301693975,
+              "within2OfBest": 0.8696573942564174
+            },
+            {
+              "days": 7,
+              "n": 144335,
+              "meanPaid": 189.22794679045276,
+              "meanRegret": 3.2575210447916305,
+              "expensiveMistake10": 0.10970312121107147,
+              "within2OfBest": 0.7986905462985416
+            }
+          ],
+          "horizonBreakdown": [
+            {
+              "days": 3,
+              "originalHits": 1481,
+              "fillHits": 1431
+            },
+            {
+              "days": 5,
+              "originalHits": 2140,
+              "fillHits": 2068
+            },
+            {
+              "days": 7,
+              "originalHits": 2592,
+              "fillHits": 2503
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
