@@ -28,13 +28,13 @@
 .ft-toolbar-pref[data-grade=PremiumDiesel] .ft-toolbar-grade { max-width: 48px; white-space: normal; font-size: 12px; line-height: 1.08; }
 .ft-toolbar-empty-logo { display: grid; place-items: center; color: #176347; }
 .ft-app .ft-pref-sheet {
-  position: fixed; inset: auto 0 0; margin: 0 auto; width: min(100%, 610px); max-width: 100%;
-  max-height: calc(100dvh - 16px); border: 1px solid #dfebe2; border-bottom: 0; border-radius: 24px 24px 0 0;
+  position: fixed; inset: 0; margin: auto; width: min(440px, calc(100% - 28px)); max-width: 100%;
+  height: fit-content; max-height: calc(100dvh - 32px); border: 1px solid #dfebe2; border-radius: 24px;
   padding: 0; color: var(--ft-ink); background: #fff; overflow-y: auto;
-  overscroll-behavior: contain; box-shadow: 0 -16px 50px #092e232b;
+  overscroll-behavior: contain; box-shadow: 0 16px 50px #092e233b;
 }
 .ft-pref-sheet::backdrop { background: #102b2590; }
-.ft-pref-inner { padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); }
+.ft-pref-inner { padding: 14px 20px 18px; }
 .ft-pref-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
 .ft-pref-header h2 { font: 760 22px/1.2 var(--display); letter-spacing: -.04em; }
 .ft-pref-header button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; color: var(--ft-muted); background: var(--ft-page); }
