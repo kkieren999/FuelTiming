@@ -1,0 +1,14 @@
+export const STRATEGIES=["regular","bargain","weekday","watcher","fueltiming","hybrid"] as const;
+export type Strategy=typeof STRATEGIES[number];
+export const STRATEGY_LABEL:Record<Strategy,string>={regular:"Fill when low",bargain:"Cheapest nearby",weekday:"Monday / Tuesday",watcher:"Price watcher",fueltiming:"FuelTiming",hybrid:"Cheap station + timing"};
+export type StrategyMetric={n:number;price:number;regret:number|null;coverage:number;nearBest:number|null;costly:number;wait:number;lower:number;higher:number};
+export type AuditMetrics={fills:number;correctFills:number;waits:number;correctWaits:number;realizedWaits:number;abstained:number;deadlineViolations:number;baselineCorrect:number;retainedCorrect:number};
+export type ValidationSlice={key:string;label:string;n:number;metrics:Record<Strategy,StrategyMetric>;audit:AuditMetrics};
+export type ValidationReport={model:string;scope:{firstDay:number;lastDay:number;arrivals:number;stations:number;scenarios:number;cheapArrivals:number;excludedWindows:number;hypotheticalLitres:number};
+  slices:ValidationSlice[]};
+export type ReadinessCheck={name:string;passed:boolean;detail:string};
+export type AuditPrediction={day:number;stationId:string;stationName:string;grade:string;horizon:number;price:number;action:"FILL UP"|"WAIT"|"WATCH";model:string;
+  outcome:"pending"|"correct"|"incorrect"|"incomplete"|"abstained";bestLaterCpl:number|null};
+export type ShadowStatus={mode:"simulation";firstDay:number;lastDay:number;through:number|null;closes:number;stations:number;pairs:number;grades:number;
+  latestAt:number|null;checks:ReadinessCheck[];audit:{pending:number;correct:number;incorrect:number;incomplete:number;abstained:number};
+  predictions:AuditPrediction[];nextDay:number|null};

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, copyFileSync } from "
 import { basename } from "node:path";
 import manifest from "../app/manifest";
 import { buildTape } from "./tape";
+import { compareStrategies } from "../research/phase12/compare";
 
 // Keep the normal Next.js app intact. Package the same React screens and
 // precomputed forecasts for the serverless, owner-only phone deployment.
@@ -48,6 +49,7 @@ async function compile() {
       `node_modules/@fontsource-variable/${font}/files/${font}-latin-wght-normal.woff2`,
     );
   binary("/market.json", "application/json", "data/brisbane.json.gz");
+  assets["/api/validation/report"] = ["application/json",JSON.stringify(compareStrategies()),false];
   assets["/icon.svg"] = ["image/svg+xml", readFileSync("app/icon.svg", "utf8"), false];
   assets["/sw.js"] = ["application/javascript", readFileSync("public/sw.js", "utf8"), false];
   assets["/manifest.webmanifest"] = [

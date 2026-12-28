@@ -12,7 +12,7 @@ assert.equal(home.status, 200);
 assert.equal(home.headers.get("referrer-policy"), "strict-origin");
 assert.match(html, /client\.js/);
 assert.match(home.headers.get("set-cookie"), /fuel_demo=/);
-for (const path of ["/prices","/prices?tab=cycle","/prices?tab=stations","/replay","/client.js","/client.css","/manifest.webmanifest","/sw.js","/inter.woff2","/manrope.woff2","/icon.svg","/icon-192.png","/icon-512.png"]) {
+for (const path of ["/prices","/prices?tab=cycle","/prices?tab=stations","/replay","/validation","/client.js","/client.css","/manifest.webmanifest","/sw.js","/inter.woff2","/manrope.woff2","/icon.svg","/icon-192.png","/icon-512.png"]) {
   const r = await get(path);
   assert.equal(r.status,200,path);
   assert.ok((await r.arrayBuffer()).byteLength>100,path);
@@ -77,3 +77,15 @@ assert.deepEqual(await vehicleStatus.json(),{available:false});
 const missingVehicleKey=await worker.fetch(new Request(origin+"/api/vehicle",{method:"POST",headers:{origin,"Content-Type":"application/json"},body:JSON.stringify({plate:"TEST123",state:"QLD"})}),{},{});
 assert.equal(missingVehicleKey.status,503);
 assert.deepEqual(await missingVehicleKey.json(),{error:"not_configured"});
+
+const validation=await (await get("/api/validation/report")).json();
+assert.equal(validation.model,"phase6-short-frozen-2026-11-30");
+assert.equal(validation.scope.scenarios,105500);
+assert.equal(validation.scope.stations,228);
+const overall=validation.slices.find(s=>s.key==="all");
+assert.ok(overall.metrics.fueltiming.price<overall.metrics.regular.price);
+assert.equal(overall.metrics.weekday.n,7*overall.n);
+assert.equal(overall.audit.deadlineViolations,0);
+assert.ok(overall.metrics.hybrid.n===overall.n);
+assert.equal((await get("/api/validation")).status,503);
+console.log("Verified Phase 12 validation route, six-strategy replay and missing shadow database guard.");

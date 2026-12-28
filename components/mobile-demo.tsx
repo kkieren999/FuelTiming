@@ -285,6 +285,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             <DemoSettings board={board} prefs={active} update={update}
               changeGrade={changeGrade} viewPlace={place=>go("stations",undefined,place)}
               geoKey={geoKey} setGeoKey={setGeoKey}/>
+            {hostedDemo&&<section className="ft-card ft-validation-link"><h2>Internal testing</h2><a href="/validation">Open validation lab</a></section>}
             {footer}
           </>
         ) : emptyDashboard ? (

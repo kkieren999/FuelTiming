@@ -30,3 +30,12 @@ export const backgroundStatus = sqliteTable("background_status", {
   accepted: integer("accepted").notNull(),
   failed: integer("failed").notNull(),
 });
+
+// Isolated immutable simulated validation intake; never read by live/demo
+// customer market prices or notification preference tables.
+export const validationCloses = sqliteTable("validation_closes", {
+  day: integer("day").primaryKey(),
+  capturedAt: integer("captured_at").notNull(),
+  scheduleSlot: integer("schedule_slot").unique(),
+  payload: text("payload").notNull(),
+});

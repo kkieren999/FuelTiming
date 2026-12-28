@@ -1,6 +1,7 @@
 import { demoBoard, type Tape } from "./board";
 import { playbackAt, handleBackground } from "./smart-push";
 import { handlePush, type Context, type Environment } from "./push";
+import { handleShadow, scheduledShadow } from "./shadow";
 import { handleVehicleLookup } from "../server/vehicle-lookup";
 
 declare const BUNDLED_ASSETS: Record<string, [string, string, boolean]>;
@@ -34,7 +35,14 @@ async function serve(request: Request, env: Environment, ctx: Context): Promise<
   const now = Date.now();
   const { index, checkedAt, cookie } = clock(request, now);
   if (path === "/api/vehicle") return handleVehicleLookup(request,env.PLATEAPI_KEY);
-  if (path === "/api/push/background") return handleBackground(request,env,tape);
+  if (path === "/api/push/background") {
+    const response=await handleBackground(request,env,tape);
+    // Reuse the authenticated hourly job, independently of alert delivery.
+    // An intake problem never changes the notification response or state.
+    if(request.method==="POST"&&response.ok&&ctx?.waitUntil)ctx.waitUntil(scheduledShadow(env,tape,now).catch(()=>{}));
+    return response;
+  }
+  if(path==="/api/validation")return handleShadow(request,env,tape);
   if (path === "/api/push") return handlePush(request, env, ctx, tape, index, checkedAt);
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
   const headers = new Headers({
@@ -49,7 +57,7 @@ async function serve(request: Request, env: Environment, ctx: Context): Promise<
     if (cookie) headers.set("Set-Cookie", cookie);
     return Response.json(board ?? { state: "invalid" }, { status: board ? 200 : 400, headers });
   }
-  const home = ["/", "/prices", "/replay"].includes(path);
+  const home = ["/", "/prices", "/replay", "/validation"].includes(path);
   const asset = assets[home ? "/" : path];
   if (!asset) return new Response("Not found", { status: 404, headers });
   const [type, value, binary] = asset;
