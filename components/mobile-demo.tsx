@@ -20,6 +20,8 @@ import {
   type Preferences,
 } from "../lib/demo-preferences";
 import { fuelName, isFuel, type Fuel } from "../lib/fuels";
+import { VEHICLE_PROFILE_KEY } from "../lib/vehicle-profile";
+import { GARAGE_KEY, activeVehicle, archiveGarageVehicle, loadGarage, patchGaragePreferences, restoreGarageVehicle, saveGarageVehicle, selectGarageVehicle, type Garage, type Vehicle } from "../lib/vehicle-garage";
 import { FuelPicker } from "./fuel-picker";
 import { PushAlerts } from "./push-alerts";
 import { usePrices } from "./use-prices";
@@ -84,11 +86,13 @@ function Dashboard({
         </section>
       </>
     );
-  const personalEnabled = !!board.timing && site.tenths != null;
+  const vehicleMatch=personal.sample||personal.vehicle.grade===board.grade;
+  const personalEnabled = !!board.timing && site.tenths != null&&vehicleMatch;
   const rec = personal.result;
   const unavailable = site.reportedAt === null
     ? "No recorded price for " + fuelName[board.grade] + " at this station."
     : site.tenths == null ? "This fuel is temporarily unavailable in the simulation."
+      : !vehicleMatch ? "Select this vehicle’s fuel grade to use personal timing."
       : !personalEnabled ? "Timing forecasts currently cover Brisbane E10 and U91."
       : "No price forecast available right now.";
   return (
@@ -113,6 +117,8 @@ function Dashboard({
 
 export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const [prefs, setPrefs] = useState(initialPreferences);
+  const [garage,setGarage]=useState(()=>loadGarage(null,null,initialPreferences));
+  const [garageLoaded,setGarageLoaded]=useState(false),[garageStorageFailed,setGarageStorageFailed]=useState(false);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [filters, setFilters] = useState<Filters | null>(null);
   // A notification can open its own station even after the favourite was cleared.
@@ -136,6 +142,10 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     } catch {
       setStorageFailed(true);
     }
+    let g=loadGarage(null,null,p);
+    try{g=loadGarage(localStorage.getItem(GARAGE_KEY),localStorage.getItem(VEHICLE_PROFILE_KEY),p)}catch{setGarageStorageFailed(true)}
+    setGarage(g);setGarageLoaded(true);
+    const v=activeVehicle(g);p={...p,grade:v.grade,litres:v.usualLitres};
     const id = query.get("station") ?? "";
     const linkedStation = /^\d{1,15}$/.test(id) ? id : null;
     const grade = query.get("grade");
@@ -162,8 +172,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     window.history.replaceState(window.history.state, "", "/prices?" + params);
   }, [filters, tab, emptyDashboard]);
 
-  function update(changes: Partial<Preferences>) {
-    const next = { ...prefs, ...changes };
+  function persistPreferences(next:Preferences){
     setPrefs(next);
     try {
       localStorage.setItem(demoKey, JSON.stringify(next));
@@ -172,6 +181,26 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
       setStorageFailed(true);
     }
   }
+  function persistGarage(next:Garage){
+    setGarage(next);
+    try{localStorage.setItem(GARAGE_KEY,JSON.stringify(next));setGarageStorageFailed(false)}catch{setGarageStorageFailed(true)}
+  }
+  function update(changes: Partial<Preferences>) {
+    const next={...prefs,...changes};
+    if(garageLoaded&&(changes.grade!==undefined||changes.litres!==undefined)){
+      const g=patchGaragePreferences(garage,changes),v=activeVehicle(g);
+      next.grade=v.grade;next.litres=v.usualLitres;if(g!==garage)persistGarage(g);
+    }
+    persistPreferences(next);
+  }
+  function applyGarage(next:Garage){
+    const v=activeVehicle(next);persistGarage(next);persistPreferences({...prefs,grade:v.grade,litres:v.usualLitres});
+    setFilters(current=>current&&{...current,grade:v.grade});
+  }
+  function switchVehicle(id:string){if(id!==garage.activeId)applyGarage(selectGarageVehicle(garage,id))}
+  function saveVehicle(v:Vehicle){applyGarage(saveGarageVehicle(garage,v))}
+  function archiveVehicle(id:string){applyGarage(archiveGarageVehicle(garage,id))}
+  function restoreVehicle(id:string){applyGarage(restoreGarageVehicle(garage,id))}
   function choose(station: string) {
     setFilters((current) =>
       current && current.station !== station ? { ...current, station } : current,
@@ -228,7 +257,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         : null);
   const grade = filters?.grade ?? prefs.grade;
   const active = { ...prefs, grade };
-  const personal = usePersonalFuel(ready, grade, displayedStationId??"");
+  const personal = usePersonalFuel(ready, grade, displayedStationId??"",garage,garageLoaded,switchVehicle);
   const gradePicker = <FuelPicker compact value={grade} change={changeGrade} />;
   const day = board?.history?.day ?? board?.timing?.day;
   const date = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
@@ -274,7 +303,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             {tab !== "settings" && gradePicker}
           </div>
         )}
-        {storageFailed && (
+        {(storageFailed||garageStorageFailed) && (
           <p className="ft-note" role="status">
             Your browser blocked saving. Changes last until you close or refresh this page.
           </p>
@@ -284,7 +313,8 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           <>
             <DemoSettings board={board} prefs={active} update={update}
               changeGrade={changeGrade} viewPlace={place=>go("stations",undefined,place)}
-              geoKey={geoKey} setGeoKey={setGeoKey}/>
+              geoKey={geoKey} setGeoKey={setGeoKey} garage={garage} garageLoaded={garageLoaded} personal={personal}
+              onSelectVehicle={switchVehicle} onSaveVehicle={saveVehicle} onArchiveVehicle={archiveVehicle} onRestoreVehicle={restoreVehicle}/>
             {hostedDemo&&<section className="ft-card ft-validation-link"><h2>Internal testing</h2><a href="/validation">Open validation lab</a></section>}
             {footer}
           </>

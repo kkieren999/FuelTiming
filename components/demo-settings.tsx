@@ -18,6 +18,8 @@ import type { Board } from "../lib/board";
 import { fuelName, fuelShort, type Fuel as Grade } from "../lib/fuels";
 import { FuelPicker } from "./fuel-picker";
 import { VehicleSettings } from "./vehicle-settings";
+import { activeVehicle, type Garage, type Vehicle } from "../lib/vehicle-garage";
+import type { PersonalFuel } from "./personal-fuel";
 
 type Props = { board: Board; prefs: Preferences; update: (options: Partial<Preferences>) => void };
 
@@ -146,19 +148,21 @@ export function DemoSettings({
   changeGrade,
   viewPlace,
   geoKey,
-  setGeoKey,
+  setGeoKey,garage,garageLoaded,personal,onSelectVehicle,onSaveVehicle,onArchiveVehicle,onRestoreVehicle,
 }: Omit<Props,"board"> & {
   board: Board | null;
   changeGrade: (grade: Grade) => void;
   viewPlace: (suburb: string) => void;
   geoKey: string;
   setGeoKey: (key: string) => void;
+  garage:Garage;garageLoaded:boolean;personal:PersonalFuel;onSelectVehicle:(id:string)=>void;onSaveVehicle:(v:Vehicle)=>void;onArchiveVehicle:(id:string)=>void;onRestoreVehicle:(id:string)=>void;
 }) {
   const [key, setKey] = useState("");
+  const vehicle=activeVehicle(garage);
   const suburbs = [...new Set(board?.sites?.map((site) => site.suburb))].sort();
   return (
     <div className="ft-options">
-      <VehicleSettings/>
+      <VehicleSettings garage={garage} loaded={garageLoaded&&personal.loaded} fills={personal.actualVehicleFills} now={personal.clock} onSelect={onSelectVehicle} onSave={onSaveVehicle} onArchive={onArchiveVehicle} onRestore={onRestoreVehicle}/>
       <section className="ft-card">
         <h2>
           <Settings2 size={19} />
@@ -166,7 +170,7 @@ export function DemoSettings({
         </h2>
         <div className="ft-option-row">
           <span>Fuel grade</span>
-          <FuelPicker value={prefs.grade} change={changeGrade} />
+          <FuelPicker value={vehicle.grade} change={changeGrade} />
         </div>
         <label className="ft-option-row">
           Typical fill
@@ -175,7 +179,7 @@ export function DemoSettings({
               value={prefs.litres}
               onChange={(e) => update({ litres: Number(e.target.value) })}
             >
-              {Array.from({ length: 96 }, (_, i) => (
+              {Array.from({ length: Math.min(100,Math.floor(vehicle.tankLitres??100))-4 }, (_, i) => (
                 <option key={i} value={i + 5}>
                   {i + 5} L
                 </option>

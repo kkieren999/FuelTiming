@@ -6,7 +6,7 @@ import type { Board } from "../lib/board";
 import { fuelShort, isModelGrade } from "../lib/fuels";
 import type { Preference } from "../server/push-types";
 import type { PersonalFuel } from "./personal-fuel";
-import { DEFAULT_ALERT_HORIZON, type AlertPlan } from "../lib/smart-alert";
+import { DEFAULT_ALERT_HORIZON, anonymousAlertPlan, type AlertPlan } from "../lib/smart-alert";
 import "./push-alerts.css";
 
 type Saved = Preference & { name: string; background?:boolean;monitorUntil?:number|null;horizon?:number;
@@ -225,11 +225,7 @@ export function PushAlerts({
             applicationServerKey: device.key,
           }));
         setSub(current);
-        const plan:AlertPlan|null=usePlan&&planAvailable&&personal&&currentConfirmation?{
-          confirmation:currentConfirmation,
-          fillTimes:personal.fills.filter(f=>f.vehicleId===currentConfirmation.vehicleId&&Date.parse(f.at)<=Date.parse(currentConfirmation.confirmedAt)).slice(-9).map(f=>f.at),
-          session:personal.result.session??personal.activeSession,
-        }:null;
+        const plan:AlertPlan|null=usePlan&&planAvailable&&personal&&currentConfirmation?anonymousAlertPlan(currentConfirmation,personal.fills,personal.result.session??personal.activeSession):null;
         const pref = await api("save", current, {
           station: selected.id,
           grade: board.grade,

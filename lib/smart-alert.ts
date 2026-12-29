@@ -12,6 +12,13 @@ export type SmartResult={signal:AlertSignal;horizon:number;personalised:boolean;
 const iso=(ms:number)=>new Date(ms).toISOString();
 const time=(x:unknown):x is string=>typeof x==="string"&&Number.isFinite(Date.parse(x))&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(x);
 export const validAlertHorizon=(h:unknown):h is number=>Number.isInteger(h)&&Number(h)>=1&&Number(h)<=5;
+// Share only selected vehicle's explicit confirmation and recent timestamps.
+ // The server uses its existing anonymous alias, never real garage IDs or details.
+export function anonymousAlertPlan(confirmation:Confirmation,fills:readonly Fill[],session:Session|null):AlertPlan {
+ const alias={...confirmation,vehicleId:ALERT_VEHICLE};
+ const fillTimes=fills.filter(f=>f.vehicleId===confirmation.vehicleId&&Date.parse(f.at)<=Date.parse(confirmation.confirmedAt)).slice(-9).map(f=>f.at);
+ return {confirmation:alias,fillTimes,session:session?.vehicleId===confirmation.vehicleId?{...session,vehicleId:ALERT_VEHICLE}:null};
+}
 export function parsePlan(raw:unknown,station:string,grade:string,now:number):AlertPlan|null {
   if(!raw||typeof raw!=="object")return null;
   const p=raw as AlertPlan,c=p.confirmation,s=p.session;

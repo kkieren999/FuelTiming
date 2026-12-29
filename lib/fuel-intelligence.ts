@@ -1,6 +1,7 @@
 // Phase 11: receipt totals, learned routine and a separate simulated price comparison.
 // All dollar comparisons are signed against the same station/fuel's seven observed
 // daily closes ending on the purchase day. No future prices or receipt discounts.
+import { parseOdometer } from "./vehicle-intelligence";
 import type { FuelUpContext } from "./fuel-up-entry";
 import type { Board } from "./board";
 import { recordFill, deleteFill, estimateCadence, type Fill } from "./fuel-card";
@@ -93,7 +94,7 @@ export function learnedRoutine(fills:readonly Fill[],vehicleId:string,now:string
   return {cadence:estimateCadence(fills,vehicleId,now),volumeRecords:n,typicalLitres};
 }
 
-export function editReceipt(fills:readonly Fill[],id:string,litres:string,paid:string,now:string):Fill[] {
+export function editReceipt(fills:readonly Fill[],id:string,litres:string,paid:string,now:string,odometer?:string,tank?:"full"|"partial"|"unknown"):Fill[] {
   const old=fills.find(f=>f.id===id);
   if(!old)throw Error("Fuel-up no longer exists.");
   const parse=(v:string,label:string)=>{
@@ -102,5 +103,5 @@ export function editReceipt(fills:readonly Fill[],id:string,litres:string,paid:s
     if(!validAmount(n))throw Error("Enter a valid "+label+".");
     return n;
   };
-  return recordFill(deleteFill(fills,id),{...old,litres:parse(litres,"number of litres"),paidCpl:parse(paid,"price in cents per litre")},now);
+  return recordFill(deleteFill(fills,id),{...old,litres:parse(litres,"number of litres"),paidCpl:parse(paid,"price in cents per litre"),odometerKm:odometer===undefined?old.odometerKm:parseOdometer(odometer),fullTank:tank===undefined?old.fullTank:tank==="unknown"?undefined:tank==="full"},now);
 }
