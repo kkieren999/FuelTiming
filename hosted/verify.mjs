@@ -89,3 +89,15 @@ assert.equal(overall.audit.deadlineViolations,0);
 assert.ok(overall.metrics.hybrid.n===overall.n);
 assert.equal((await get("/api/validation")).status,503);
 console.log("Verified Phase 12 validation route, six-strategy replay and missing shadow database guard.");
+const risk=await (await get("/api/validation/risk-report")).json();
+assert.equal(risk.version,"phase13-risk-shadow-v1");
+assert.equal(risk.promoted,false);
+assert.equal(risk.protocol.stressPrefix,true);
+assert.equal(risk.datasets[0].groups.all.baseline.n,validation.scope.scenarios);
+assert.equal(risk.datasets[0].groups.all.baseline.costlyPct,overall.metrics.fueltiming.costly);
+for(const d of risk.datasets)for(const p of Object.values(d.groups.all)){
+  assert.equal(p.n,d.groups.all.baseline.n);
+  assert.equal(p.violations,0);
+  assert.equal(p.fillRetention,100);
+}
+console.log("Verified Phase 13 paired report, Phase 12 parity and no live promotion.");

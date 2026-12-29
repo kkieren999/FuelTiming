@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Activity, ArrowLeft, CheckCircle2, CircleAlert, Clock3, Database, Play, RefreshCw, ShieldCheck, FlaskConical } from "lucide-react";
 import { STRATEGIES, STRATEGY_LABEL, type ShadowStatus, type ValidationReport } from "../lib/validation-types";
+import RiskLab from "./risk-lab";
 import "./validation-lab.css";
 
 const fmt=(n:number)=>n.toLocaleString("en-AU");
@@ -98,7 +99,8 @@ export default function ValidationLab(){
   useEffect(()=>{fetch("/api/validation/report",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Report unavailable");return r.json()}).then(setReport).catch(()=>setReportError("Replay report unavailable. Refresh to retry."));void refresh()},[]);
   return <div className="vl-app"><header className="vl-header"><a href="/prices?tab=dashboard"><ArrowLeft size={19}/> Dashboard</a><strong>FuelTiming <span>Lab</span></strong></header>
     <main className="vl-main"><div className="vl-intro"><span><FlaskConical size={18}/> INTERNAL VALIDATION</span><h1>Prediction lab</h1><p>Experimental replay and API checks. Not live prices or driving advice.</p></div>
+    <RiskLab/>
     {report?<Compare report={report}/>:<section className="vl-card">{reportError||"Loading replay results…"}</section>}
     <Shadow data={shadow} loading={busy} error={error} onRun={n=>void refresh(n)} onRefresh={()=>void refresh()}/>
-    <footer className="vl-footer">FuelTiming · Phase 12 · Owner-private test environment</footer></main></div>
+    <footer className="vl-footer">FuelTiming · Phase 13 · Owner-private test environment</footer></main></div>
 }
