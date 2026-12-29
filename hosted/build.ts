@@ -51,6 +51,7 @@ async function compile() {
   binary("/market.json", "application/json", "data/brisbane.json.gz");
   assets["/api/validation/report"] = ["application/json",JSON.stringify(compareStrategies()),false];
   assets["/api/validation/risk-report"] = ["application/json",readFileSync("research/phase13/report.json","utf8"),false];
+  assets["/api/validation/adaptive-report"] = ["application/json",readFileSync("research/phase14/report.json","utf8"),false];
   assets["/icon.svg"] = ["image/svg+xml", readFileSync("app/icon.svg", "utf8"), false];
   assets["/sw.js"] = ["application/javascript", readFileSync("public/sw.js", "utf8"), false];
   assets["/manifest.webmanifest"] = [

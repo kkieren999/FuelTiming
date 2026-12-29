@@ -101,3 +101,24 @@ for(const d of risk.datasets)for(const p of Object.values(d.groups.all)){
   assert.equal(p.fillRetention,100);
 }
 console.log("Verified Phase 13 paired report, Phase 12 parity and no live promotion.");
+const adaptive=await (await get("/api/validation/adaptive-report")).json();
+assert.equal(adaptive.version,"phase14-adaptive-shadow-v1");
+assert.equal(adaptive.promoted,false);
+assert.equal(adaptive.protocol.causalPrefix,true);
+assert.equal(adaptive.datasets[0].groups.all.baseline.n,validation.scope.scenarios);
+for(const d of adaptive.datasets){
+  const base=d.groups.all.baseline;
+  for(const p of Object.values(d.groups.all)){
+    assert.equal(p.n,base.n);
+    assert.equal(p.violations,0);
+    assert.equal(p.fillRetention,100);
+    assert.ok(p.overrides>=0);
+  }
+  const prior=risk.datasets.find(v=>v.kind===d.kind);
+  if(prior){
+    assert.equal(base.waitAccuracy,prior.groups.all.baseline.waitAccuracy);
+    assert.equal(d.groups.all.risk.costlyPct,prior.groups.all.combined.costlyPct);
+    assert.equal(d.groups.all.risk.waitAccuracy,prior.groups.all.combined.waitAccuracy);
+  }
+}
+console.log("Verified Phase 14 causal adaptive-cycle replay, paired Phase 13 parity and no live promotion.");
