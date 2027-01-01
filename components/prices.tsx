@@ -452,7 +452,7 @@ function ClassicBoard({
                     <>
                       <span>
                         <BadgeInfo /> Queensland fuel reporting scheme · FuelTiming calculates
-                        distances, forecasts, comparisons and costs. No republication or direct
+                        distances, comparisons and costs. No republication or direct
                         marketing.
                       </span>
                       <p style={{whiteSpace:"pre-wrap"}}>{ready.notice}</p>
