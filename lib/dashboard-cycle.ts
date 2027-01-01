@@ -1,7 +1,7 @@
 // Descriptive gauge only. This is a range over observed station closes,
 // not a forecast of a future cycle trough or a model confidence score.
 import type { Board } from "./board";
-import { frozenForecast } from "./dashboard-personal";
+import { currentForecast } from "./dashboard-personal";
 import { isModelGrade } from "./fuels";
 
 export const DIAL_DAYS = 60;
@@ -46,9 +46,9 @@ export type PriceRadar = {
 };
 
 export function priceRadar(board: Board, now: number, decisionHorizon: number | null): PriceRadar | null {
-  const forecast = board.phase6;
+  const forecast = board.source === "qld" ? board.livePrediction : board.phase6;
   // Exactly the same identity/freshness checks as the decision policy.
-  if (!forecast || !frozenForecast(board, now)) return null;
+  if (!forecast || !currentForecast(board, now)) return null;
   // Without a confirmed positive horizon (including a fill-now deadline),
   // the next 24 hours is informational, not a recommendation to delay.
   const horizon = decisionHorizon === null || decisionHorizon === 0 ? 1 : decisionHorizon;
@@ -56,7 +56,7 @@ export function priceRadar(board: Board, now: number, decisionHorizon: number | 
   const valid = (p: readonly number[]) => Array.isArray(p) && p.length === 5 &&
     p.every((v, i) => Number.isFinite(v) && v >= 0 && v <= 1 && (i === 0 || v >= p[i - 1]));
   if (!valid(forecast.riseProbability) || !valid(forecast.savingProbability)) return null;
-  return { horizon, rise: forecast.riseProbability[horizon - 1], saving: forecast.savingProbability[horizon - 1], consistentlyCheap: forecast.consistentlyCheap };
+  return { horizon, rise: forecast.riseProbability[horizon - 1], saving: forecast.savingProbability[horizon - 1], consistentlyCheap: "consistentlyCheap" in forecast ? forecast.consistentlyCheap : false };
 }
 
 // Phase 6 event heads estimate price changes of at least 3¢/L down or

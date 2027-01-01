@@ -34,12 +34,15 @@ export type QuoteForecast={
   // NOT exact promised fuel savings. Null = unavailable.
   waitCostCpl:readonly (number|null)[]
   phase4BuyNow:readonly (boolean|null)[]
-  consistentlyCheap:boolean;modelSupported:boolean;simulationDay?:number;simulationStepMs?:number
+  consistentlyCheap:boolean;modelSupported:boolean;simulationDay?:number;simulationStepMs?:number;
+  /** Provisional historical-analogue policy, not the synthetic Phase 4/6 policy. */
+  liveDecisions?:readonly ("FILL UP"|"WAIT"|"WATCH")[];validUntilAt?:number
 }
 // The same frozen model rule is reused by market-only background alerts.
 // A market verdict is not a driver range confirmation or permission to wait.
 export function forecastVerdict(quote:QuoteForecast,horizon:number,threshold:number,guard:boolean):"FILL UP"|"WAIT"|"WATCH" {
   if(!Number.isInteger(horizon)||horizon<1||horizon>5)return "WATCH"
+  if(quote.liveDecisions){const v=quote.liveDecisions[horizon-1];return v==="WAIT"||v==="FILL UP"?v:"WATCH"}
   const v=quote.waitCostCpl[horizon-1],teacher=quote.phase4BuyNow[horizon-1]
   if(guard?typeof teacher!=="boolean":typeof v!=="number"||!Number.isFinite(v))return "WATCH"
   return (guard?!teacher:(v as number)<=threshold)?"WAIT":"FILL UP"
@@ -104,7 +107,8 @@ export function recommend(input:{
   // No extrapolation to sub-day price forecasts after a partial final slot.
   if(confirmedDays===0)return {...withLimit,action:"WATCH",message:"Less than a full forecast day remains. Check your range and fill before your limit.",horizon:0}
   if(!quote||quote.stationId!==stationId||quote.grade!==grade||!quote.modelSupported||!validTime(quote.observationAt)||
-      Date.parse(quote.observationAt)>n||n-Date.parse(quote.observationAt)>=DAY||!Number.isFinite(quote.pumpCpl)||quote.pumpCpl<=0)
+      Date.parse(quote.observationAt)>n||n-Date.parse(quote.observationAt)>=DAY||!Number.isFinite(quote.pumpCpl)||quote.pumpCpl<=0||
+      (quote.validUntilAt!==undefined&&(!Number.isFinite(quote.validUntilAt)||quote.validUntilAt<=n)))
     return {...withLimit,action:"WATCH",message:"No fresh matching price. Check the actual pump quote; no wait advice."}
   const observed=Date.parse(quote.observationAt)
   const simulated=quote.simulationDay,step=quote.simulationStepMs
@@ -146,15 +150,15 @@ export function recommend(input:{
   const guard=effectivePolicy==="phase4"||!quote.consistentlyCheap
   const verdict=forecastVerdict(quote,horizon,threshold,guard)
   if(verdict==="WATCH")
-    return {...detail,action:"WATCH",message:"The forecast is unavailable. Check the price and your range; no wait advice."}
-  if(verdict==="FILL UP")return {...detail,action:"FILL UP",message:"The estimated cost of waiting outweighs the potential benefit.",
+    return {...detail,action:"WATCH",message:quote.liveDecisions?"The historical evidence is mixed. Watch the reported price and fill sooner if needed.":"The forecast is unavailable. Check the price and your range; no wait advice."}
+  if(verdict==="FILL UP")return {...detail,action:"FILL UP",message:quote.liveDecisions?"The provisional historical outlook favours filling now. Prices can still change.":"The estimated cost of waiting outweighs the potential benefit.",
     session:activeSession?nextSession:null}
   const review=Math.min(boundedDeadline,anchor+DAY,confirmedAt+DAY,
-    step!==undefined?observed+step:Infinity,observed+DAY)
+    step!==undefined?observed+step:Infinity,observed+DAY,quote.validUntilAt??Infinity)
   if(review<=n)return {...detail,action:"WATCH",message:"A new price or range check is due. Recheck before waiting."}
   return {...detail,action:"WAIT",message:simulated!==undefined
     ?"Recheck the price and your fuel range at the next simulated update. Fill sooner if needed."
-    :"Recheck the price and your fuel range by the review time. Fill sooner if needed.",
+    :quote.liveDecisions?"The provisional historical outlook suggests lower prices may be possible. Recheck the price and your actual range by the review time. Fill sooner if needed.":"Recheck the price and your fuel range by the review time. Fill sooner if needed.",
     remainingMs:boundedDeadline-n,deadlineAt:iso(boundedDeadline),session:nextSession,nextReviewAt:iso(review)}
 }
 // Score genuine visits against matured and compatible price observation windows.

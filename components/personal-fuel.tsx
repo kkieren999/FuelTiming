@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckCircle2, ChevronDown, Circle, CarFront, Droplets, Fuel as FuelIcon, Pencil, Trash2, WalletCards, X } from "lucide-react";
 import type { Board } from "../lib/board";
-import { FUEL_CARD_KEY, SAMPLE_VEHICLE, exampleCard, loadGarageFuelCard, loadSampleCard, frozenForecast, fuelCardMonths } from "../lib/dashboard-personal";
+import { FUEL_CARD_KEY, SAMPLE_VEHICLE, exampleCard, loadGarageFuelCard, loadSampleCard, currentForecast, fuelCardMonths } from "../lib/dashboard-personal";
 import { deleteFill, recordFill, scorecard, type Confirmation, type Fill } from "../lib/fuel-card";
 import { recommend, type Session } from "../lib/personal-timing";
 import { fuelShort, type Fuel } from "../lib/fuels";
@@ -53,7 +53,7 @@ export function usePersonalFuel(board:Board|null, grade:Fuel, requestedStationId
   const activeConfirmation=confirmation?.stationId===stationId&&confirmation.grade===grade&&confirmation.value.vehicleId===vehicleId?confirmation.value:null;
   const activeSession=session?.vehicleId===vehicleId&&session.stationId===stationId&&session.grade===grade?session:null;
   // A board change or stale feed cannot reuse another station's prediction.
-  const quote=useMemo(()=>sample||grade===selectedVehicle.grade?frozenForecast(board,clock):null,[board,clock,grade,selectedVehicle.grade,sample]);
+  const quote=useMemo(()=>(board?.source==="qld"?(!sample&&grade===selectedVehicle.grade):sample||grade===selectedVehicle.grade)?currentForecast(board,clock):null,[board,clock,grade,selectedVehicle.grade,sample]);
   const result=useMemo(()=>recommend({policy:"personal_soft_zero",fills,vehicleId,stationId,grade,now,
     confirmation:activeConfirmation,quote,session:activeSession}),[fills,vehicleId,stationId,grade,now,activeConfirmation,quote,activeSession]);
   useEffect(()=>{
@@ -132,7 +132,7 @@ const routineLabel=(p:PersonalFuel)=>{
   return r<=0?"Around now":"In "+dayCount(Math.ceil(r));
 };
 
-export function RangeControl({personal}:{personal:PersonalFuel}) {
+export function RangeControl({personal,live=false}:{personal:PersonalFuel;live?:boolean}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [days,setDays]=useState("");
   const result=personal.result;
@@ -157,7 +157,7 @@ export function RangeControl({personal}:{personal:PersonalFuel}) {
           </label>
           <button type="submit" className="ft-action ft-person-primary" disabled={days===""}>Confirm range</button>
         </form>
-        <small>Test prices and frozen experimental forecasts. One simulated day passes every five minutes in the hosted demo. Never wait beyond a safe range.</small>
+        <small>{live?"Provisional estimates use historical daily closes and current reported prices. Check your gauge, recheck the price, and never wait beyond a safe range.":"Test prices and frozen experimental forecasts. One simulated day passes every five minutes in the hosted demo. Never wait beyond a safe range."}</small>
         {personal.activeConfirmation&&<button type="button" className="ft-person-text" onClick={()=>{personal.invalidate();dialog.current?.close()}}>Clear this timing check</button>}
       </div>
     </dialog>

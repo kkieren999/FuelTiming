@@ -27,6 +27,7 @@ import { GARAGE_KEY, activeVehicle, archiveGarageVehicle, loadGarage, patchGarag
 import { FuelPicker } from "./fuel-picker";
 import { PushAlerts } from "./push-alerts";
 import { usePrices } from "./use-prices";
+import { useLiveForecast } from "./use-live-forecast";
 import { Stations, type StationCamera } from "./stations";
 import { DashboardToolbar } from "./dashboard-preferences";
 import { dashboardStation, dashboardFilters, dashboardPreferencePatch, stationIdentity, type DashboardStation } from "../lib/dashboard-preferences";
@@ -89,13 +90,13 @@ function Dashboard({
       </>
     );
   const vehicleMatch=personal.sample||personal.vehicle.grade===board.grade;
-  const personalEnabled = !!board.timing && site.tenths != null&&vehicleMatch;
+  const personalEnabled = (board.source==="qld" ? !!board.livePrediction&&!personal.sample : !!board.timing) && site.tenths != null&&vehicleMatch;
   const rec = personal.result;
   const unavailable = site.reportedAt === null
     ? "No recorded price for " + fuelName[board.grade] + " at this station."
     : site.tenths == null ? (board.source === "qld" ? "This fuel is temporarily unavailable at this station." : "This fuel is temporarily unavailable in the simulation.")
       : !vehicleMatch ? "Select this vehicle’s fuel grade to use personal timing."
-      : !personalEnabled ? (publicLive ? "Live price history is being collected. Timing forecasts aren’t available yet." : "Timing forecasts currently cover Brisbane E10 and U91.")
+      : !personalEnabled ? (publicLive ? "Prediction needs a matching Brisbane E10 or U91 station and enough comparable historical prices. Select another station or check again." : "Timing forecasts currently cover Brisbane E10 and U91.")
       : "No price forecast available right now.";
   return (
     <>
@@ -104,7 +105,7 @@ function Dashboard({
       <TodayOrLater
         board={board} now={personal.clock} horizon={rec.horizon} litres={personal.sample && personal.learning.typicalLitres!==null && personal.learning.typicalLitres>=5 && personal.learning.typicalLitres<=100?Math.round(personal.learning.typicalLitres):prefs.litres}
         recommendation={personalEnabled ? rec : undefined}
-        rangeControl={personalEnabled ? <RangeControl personal={personal}/> : undefined}
+        rangeControl={personalEnabled ? <RangeControl personal={personal} live={board.source==="qld"}/> : undefined}
         sample={personalEnabled && personal.sample}
         unavailable={unavailable}
         unavailableAction={site.tenths == null ? (
@@ -236,7 +237,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     if (id) choose(id);
     update({ primary: id });
   }
-  const ready = body?.state === "ready" ? body : null;
+  const ready = useLiveForecast(body?.state === "ready" ? body : null);
   useEffect(()=>{
     if(ready?.selected)setRememberedStation(stationIdentity(ready.selected));
   },[ready?.selected]);
@@ -253,6 +254,8 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           selected: previous.sites?.find((s) => s.id === filters?.station) ?? null,
           timing: undefined,
           history: undefined,
+          livePrediction: undefined,
+          combinedHistory: undefined,
         }
       : previous && tab === "cycle"
         ? previous
@@ -341,7 +344,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 onUseLitres={litres=>update({litres})}
               />
             )}
-            {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} viewStation={id => go("stations", id)} />}
+            {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} viewStation={id => go("stations", id)} litres={active.litres} now={personal.clock} />}
             {tab === "stations" && (
               <Stations
                 footer={footer}

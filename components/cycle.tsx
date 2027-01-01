@@ -3,6 +3,7 @@ import { Activity, ChevronDown, Eye, Hourglass, MapPin, TrendingUp } from "lucid
 import { ALERT_DAYS, RISE_CPL } from "../lib/alerts";
 import type { Board, CycleHistory } from "../lib/board";
 import { TimingPanel } from "./timing";
+import { TodayOrLater } from "./cycle-dial";
 import "./cycle.css";
 
 type Series = (number | null)[];
@@ -11,6 +12,8 @@ type Props = {
   primary: string | null;
   choose: (id: string) => void;
   viewStation: (id: string) => void;
+  litres?: number;
+  now?: number;
 };
 
 const cents = (value: number | null) => (value == null ? "—" : (value / 10).toFixed(1) + "¢");
@@ -193,7 +196,8 @@ function Comparison({
     Array.from({ length: n }, (_, i) => values.at(i - n) ?? null);
   const market = windowSeries(history.market);
   const station = windowSeries(history.station);
-  const i = Math.min(index ?? n - 1, n - 1);
+  const lastObserved=Math.max(market.reduce<number>((last,v,j)=>valid(v)?j:last,-1),station.reduce<number>((last,v,j)=>valid(v)?j:last,-1));
+  const i = Math.min(index ?? (demo||lastObserved<0?n-1:lastObserved), n - 1);
   const label = (position: number) => {
     const day = history.day - (n - 1 - position);
     return demo ? "Day " + (day + 1) : date.format(day * 86_400_000);
@@ -240,7 +244,7 @@ function Comparison({
       <div className="fc-row fc-caption">
         <span>
           {label(i)}
-          {i === n - 1 ? " · Latest" : ""}
+          {i === n - 1 ? " · Latest" : !demo&&i===lastObserved ? " · Last observed" : ""}
         </span>
         <strong>{shown.market && shown.station ? gap : ""}</strong>
       </div>
@@ -319,9 +323,10 @@ function Outlook({ board }: { board: Board }) {
   );
 }
 
-export function Cycle({ board, primary, choose, viewStation }: Props) {
-  const [range, setRange] = useState(30);
-  const { history, selected } = board;
+export function Cycle({ board, primary, choose, viewStation, litres=45, now=Date.now() }: Props) {
+  const [range, setRange] = useState(board.source==="qld"?90:30);
+  const { selected } = board;
+  const history=board.combinedHistory??board.history;
   const sites = new Map(board.sites?.map((s) => [s.id, s.name]));
   if (selected) sites.set(selected.id, selected.name);
   const others = Array.from(sites)
@@ -369,6 +374,7 @@ export function Cycle({ board, primary, choose, viewStation }: Props) {
           </select>
           <ChevronDown size={16} aria-hidden />
         </label>
+        {board.combinedHistory && <p className="fc-note">Station history combines the real archive and live daily closes. Unobserved dates are gaps; the Queensland median line uses live closes only.</p>}
         {history ? (
           <Comparison
             key={[selected?.id, board.grade, range, history.day].join("/")}
@@ -380,7 +386,8 @@ export function Cycle({ board, primary, choose, viewStation }: Props) {
           <p className="fc-empty">{board.source === "qld" ? "Live daily price history is being collected." : "Price history is unavailable for this station."}</p>
         )}
       </section>
-      {board.timing ? (
+      {board.source==="qld" ? <TodayOrLater board={board} now={now} horizon={null} litres={litres}
+          unavailable="Timing predictions require a matched Brisbane E10 or U91 station with enough comparable historical data." /> : board.timing ? (
         <>
           <Outlook key={selected?.id} board={board} />
           {selected && <section className="fc-performance" aria-label="Prediction performance">
@@ -389,7 +396,7 @@ export function Cycle({ board, primary, choose, viewStation }: Props) {
           </section>}
         </>
       ) : (
-        <p className="fc-note">{board.source === "qld" ? "Live forecasts are not enabled until sufficient price history is collected and validated." : "Forecasts cover E10 and U91 in the Brisbane model area only."}</p>
+        <p className="fc-note">Forecasts cover E10 and U91 in the Brisbane model area only.</p>
       )}
     </div>
   );

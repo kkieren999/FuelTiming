@@ -3,6 +3,7 @@ import type { Board } from "./board";
 import { realVehicleId } from "./vehicle-garage";
 import { validOdometer } from "./vehicle-intelligence";
 import { PHASE6_MODEL } from "./phase6";
+import { LIVE_MODEL } from "./live-forecast";
 import { isFuel } from "./fuels";
 import { recordFill, type Fill, type TimingBenchmark } from "./fuel-card";
 import { demoWindow, loadEvidence, type DemoEvidence } from "./fuel-intelligence";
@@ -33,6 +34,27 @@ export function frozenForecast(board:Board|null,now:number):QuoteForecast|null {
   return {stationId:s.id,grade:board.grade,observationAt:new Date(board.checkedAt).toISOString(),
     pumpCpl:s.tenths/10,modelSupported:true,consistentlyCheap:f.consistentlyCheap,
     waitCostCpl:f.waitCostCpl,phase4BuyNow:f.phase4BuyNow,simulationDay:f.day,simulationStepMs:step};
+}
+
+/** Never reuse a model result for another station, fuel, or price. The live
+ * calculation has its own policy, and no simulated clock or Phase 4 teacher. */
+export function liveForecast(board:Board|null,now:number):QuoteForecast|null {
+  const s=board?.selected,f=board?.livePrediction;
+  if(!board||board.source!=="qld"||!s||!f||f.model!==LIVE_MODEL||!finite(now)||!finite(board.checkedAt)||
+    board.checkedAt>now||now-board.checkedAt>=30*60_000||!finite(board.validForMs)||board.validForMs<=0||
+    (board.grade!=="E10"&&board.grade!=="U91")||f.stationId!==s.id||f.grade!==board.grade||
+    f.checkedAt!==board.checkedAt||!finite(s.tenths)||s.tenths<=0||f.tenths!==s.tenths||
+    f.day!==Math.floor((board.checkedAt+10*3600000)/DAY)||f.samples<30||f.weeks<10||
+    !Array.isArray(f.meanDeltaCpl)||f.meanDeltaCpl.length!==5||!f.meanDeltaCpl.every(finite)||
+    !Array.isArray(f.decisions)||f.decisions.length!==5||!f.decisions.every(v=>v==="FILL UP"||v==="WAIT"||v==="WATCH"))return null;
+  const probability=(v:readonly number[])=>Array.isArray(v)&&v.length===5&&v.every((x,i)=>finite(x)&&x>=0&&x<=1&&(i===0||x>=v[i-1]));
+  if(!probability(f.riseProbability)||!probability(f.savingProbability))return null;
+  return {stationId:s.id,grade:board.grade,observationAt:new Date(board.checkedAt).toISOString(),pumpCpl:s.tenths/10,
+    modelSupported:true,consistentlyCheap:false,waitCostCpl:f.meanDeltaCpl,phase4BuyNow:[null,null,null,null,null],
+    liveDecisions:f.decisions,validUntilAt:board.checkedAt+30*60_000};
+}
+export function currentForecast(board:Board|null,now:number):QuoteForecast|null {
+  return board?.source==="qld"?liveForecast(board,now):frozenForecast(board,now);
 }
 
 // Treat local storage as untrusted; no fabricated records, future visits,
