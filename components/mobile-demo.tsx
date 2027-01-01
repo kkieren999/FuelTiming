@@ -26,6 +26,7 @@ import { VEHICLE_PROFILE_KEY } from "../lib/vehicle-profile";
 import { GARAGE_KEY, activeVehicle, archiveGarageVehicle, loadGarage, patchGaragePreferences, restoreGarageVehicle, saveGarageVehicle, selectGarageVehicle, type Garage, type Vehicle } from "../lib/vehicle-garage";
 import { FuelPicker } from "./fuel-picker";
 import { PushAlerts } from "./push-alerts";
+import { LivePushAlerts } from "./live-push-alerts";
 import { usePrices } from "./use-prices";
 import { useLiveForecast } from "./use-live-forecast";
 import { Stations, type StationCamera } from "./stations";
@@ -295,7 +296,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 applyDashboardPreferences(fuel);go("stations");
               }}/>
             :<span>{publicLive ? (ready ? "Live · QLD" : "Live feed") : "Simulated"}</span>}
-          {!publicLive && <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} personal={personal} />}
+          {publicLive ? (tab!=="settings"&&<LivePushAlerts board={emptyDashboard ? null : ready}/>) : <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} personal={personal} />}
         </div>
       </header>
       <main className="ft-content" data-tab={tab} aria-busy={busy}>
@@ -316,6 +317,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade} usualLitres={prefs.litres} onUseLitres={litres=>update({litres})}/>}
         {tab === "settings" ? (
           <>
+            {publicLive&&<LivePushAlerts board={ready} variant="settings"/>}
             <DemoSettings board={board} prefs={active} update={update}
               changeGrade={changeGrade} viewPlace={place=>go("stations",undefined,place)}
               geoKey={geoKey} setGeoKey={setGeoKey} garage={garage} garageLoaded={garageLoaded} personal={personal}
@@ -396,3 +398,4 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     </div>
   );
 }
+

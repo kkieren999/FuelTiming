@@ -13,3 +13,8 @@ export function pricesPath(query: URLSearchParams): string {
 export function performancePath(): string {
   return (publicLive ? process.env.NEXT_PUBLIC_FUELTIMING_API_BASE || "" : "") + "/api/performance";
 }
+
+
+export function livePushPath(): string {
+  return (publicLive ? process.env.NEXT_PUBLIC_FUELTIMING_API_BASE || "" : "") + "/api/push";
+}

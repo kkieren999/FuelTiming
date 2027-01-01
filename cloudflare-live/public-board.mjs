@@ -1,3 +1,4 @@
+import { pushApi } from './live-push.mjs';
 import { readPerformance } from './performance.mjs';
 import { learningCapture, readLearning } from './learning.mjs';
 // Only the projected fields needed for FuelTiming's map/comparison UI are public.
@@ -121,19 +122,22 @@ async function readHistory(db,filters,now){
 export async function servePublic(request,env,now=Date.now()){
   const origin=request.headers.get('Origin'),allowed=env.PUBLIC_ORIGIN;
   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
-  if(origin&&origin===allowed){headers['Access-Control-Allow-Origin']=allowed;headers['Access-Control-Allow-Methods']='GET, OPTIONS';headers['Access-Control-Allow-Headers']='Content-Type';}
+  if(origin&&origin===allowed){headers['Access-Control-Allow-Origin']=allowed;headers['Access-Control-Allow-Methods']='GET, POST, OPTIONS';headers['Access-Control-Allow-Headers']='Content-Type';}
   const json=(body,status=200)=>Response.json(body,{status,headers});
   const url=new URL(request.url);
-  if(url.pathname!=='/api/prices'&&url.pathname!=='/api/performance')return json({service:'FuelTiming',mode:env.PUBLIC_LIVE==='1'?'live':'staging'},200);
+  if(url.pathname!=='/api/prices'&&url.pathname!=='/api/performance'&&url.pathname!=='/api/push')return json({service:'FuelTiming',mode:env.PUBLIC_LIVE==='1'?'live':'staging'},200);
   if(!allowed||origin!==allowed)return json({state:'unavailable'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  if(request.method!=='GET')return json({state:'invalid'},405);
+  if(request.method!=='GET'&&(url.pathname!=='/api/push'||request.method!=='POST'))return json({state:'invalid'},405);
   if(env.PUBLIC_LIVE!=='1'||!env.QLD_NOTICES?.trim()||!env.PRICE_RATE_LIMIT)return json({state:'off'},503);
   const year=new Date(now+AEST).getUTCFullYear();
   if(!env.QLD_NOTICES.includes('['+year+']')&&!env.QLD_NOTICES.includes(' '+year+'.'))return json({state:'unavailable'},503);
   // Per-location rate limit supplied by Cloudflare, independent of the poller.
   const limit=await env.PRICE_RATE_LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'unknown'});
   if(!limit.success)return json({state:'unavailable'},429);
+  if(url.pathname==='/api/push'){
+    try{return await pushApi(request,env,now,json)}catch{return json({state:'unavailable'},503)}
+  }
   if(url.pathname==='/api/performance'){
     try{return json(await readPerformance(env.DB,now));}catch{return json({state:'unavailable'},503)}
   }
@@ -170,4 +174,5 @@ export function displayWrites(db,display,checkedAt,catalogueAt,previous){
   writes.push(db.prepare('DELETE FROM live_daily WHERE day<?').bind(day-100));
   return writes;
 }
+
 

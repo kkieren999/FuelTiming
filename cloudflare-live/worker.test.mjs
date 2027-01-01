@@ -239,3 +239,6 @@ test('nightly performance job stores prospective cases, exposes aggregates and s
  const res=await servePublic(req,env,clock(day+5));assert.equal(res.status,200);
  assert.equal((await res.json()).grades.E10.periods[30].adaptive.cases,report.grades.E10.periods[30].adaptive.cases);
 });
+
+
+import "./push.test.mjs";
