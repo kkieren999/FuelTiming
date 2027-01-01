@@ -1,0 +1,21 @@
+.ft-performance h2 {margin-bottom:4px}
+.ft-perf-filters{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:13px 0 11px}
+.ft-perf-segment{display:inline-flex;background:#edf2ee;border:1px solid var(--ft-border);border-radius:12px;padding:3px;gap:2px}
+.ft-perf-segment button{border:0;border-radius:9px;padding:6px 12px;background:transparent;color:var(--ft-muted);font:650 12px/1.2 var(--display);cursor:pointer}
+.ft-perf-segment button[aria-pressed=true]{background:#fff;color:#07543f;box-shadow:0 1px 3px #173d2420}
+.ft-perf-stats{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:7px;margin:8px 0 12px}
+.ft-perf-stats>div{min-width:0;border:1px solid var(--ft-border);background:#f7faf7;border-radius:12px;padding:9px 7px;text-align:center}
+.ft-perf-stats span{display:block;color:var(--ft-muted);font-size:11px;line-height:1.3}
+.ft-perf-stats strong{display:block;font:750 19px/1.2 var(--display);color:var(--ft-ink);font-variant-numeric:tabular-nums;margin-top:4px}
+.ft-perf-stats .ft-perf-date{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.ft-perf-empty{padding:13px;background:#f1f6f3;border-radius:12px}
+.ft-perf-empty strong{font-size:14px;color:var(--ft-ink)}
+.ft-perf-empty p,.ft-perf-sample,.ft-perf-details p{font-size:12px;line-height:1.5;color:var(--ft-muted);margin:5px 0 0}
+.ft-perf-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:7px;text-align:right;font-size:12px;line-height:1.35}
+.ft-perf-table th,.ft-perf-table td{border-bottom:1px solid var(--ft-border);padding:9px 3px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ft-perf-table thead th{font-size:11px;color:var(--ft-muted);text-align:right}
+.ft-perf-table tr th:first-child{width:45%;text-align:left;font-weight:550;color:var(--ft-muted)}
+.ft-perf-table td{font-weight:650;color:var(--ft-ink)}
+.ft-perf-details{margin-top:12px;border-top:1px solid var(--ft-border);padding-top:9px}
+.ft-perf-details summary{font-size:12px;color:var(--ft-ink);font-weight:650;cursor:pointer}
+@media(max-width:350px){.ft-perf-stats{grid-template-columns:1fr 1fr}.ft-perf-stats>div:last-child{grid-column:1/-1}.ft-perf-table{font-size:11px}}

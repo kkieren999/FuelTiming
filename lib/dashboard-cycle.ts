@@ -11,14 +11,32 @@ export type PriceRange = {
   high: number;
   gap: number;
   position: number | null;
-  label: "Near bottom" | "Mid-cycle" | "Near peak" | "Near recent low" | "Mid-range" | "Near recent high" | "Stable price";
+  label: "Near bottom" | "Mid-cycle" | "Near peak" | "Near recent low" | "Mid-range" | "Near recent high" | "Stable price" | "Below observed low" | "Above observed high";
   days: number;
   observed: number;
   cyclical: boolean;
+  liveWindow?: {first:number;last:number;missing:number};
 };
 
-export function recentPriceRange(board: Board): PriceRange | null {
-  const h = board.history, p = board.selected?.tenths;
+export function recentPriceRange(board: Board, now=board.checkedAt): PriceRange | null {
+  const p = board.selected?.tenths;
+  if(board.source==="qld"){
+    const h=board.combinedHistory??board.history, report=board.selected?.reportedAt;
+    const day=Math.floor((board.checkedAt+36_000_000)/86_400_000)-1;
+    if(!h||!price(p)||p<500||p>5000||!Number.isFinite(board.checkedAt)||!Number.isFinite(now)||now<board.checkedAt||now-board.checkedAt>=30*60_000||
+       !Number.isFinite(board.validForMs)||board.validForMs<=0||typeof report!=="number"||!Number.isFinite(report)||report>board.checkedAt||board.checkedAt-report>30*86_400_000||
+       h.day!==day||h.station.length!==h.market.length||!h.station.length||h.station.length>90)return null;
+    const closes=h.station.flatMap((v,i)=>price(v)&&v>=500&&v<=5000?[{price:v,day:h.day-h.station.length+1+i}]:[]).slice(-DIAL_DAYS);
+    if(closes.length<30||day-closes.at(-1)!.day>45)return null;
+    const low=Math.min(...closes.map(x=>x.price)),high=Math.max(...closes.map(x=>x.price));
+    const position=high===low?(p===low?null:p<low?0:1):Math.max(0,Math.min(1,(p-low)/(high-low)));
+    const cyclical=isModelGrade(board.grade)&&!!board.combinedHistory;
+    const label=p<low?"Below observed low":p>high?"Above observed high":position===null?"Stable price":
+      position<=.2?(cyclical?"Near bottom":"Near recent low"):position>=.8?(cyclical?"Near peak":"Near recent high"):(cyclical?"Mid-cycle":"Mid-range");
+    const first=closes[0].day,last=closes.at(-1)!.day;
+    return {low,high,gap:p-low,position,label,days:day-first+1,observed:closes.length,cyclical,liveWindow:{first,last,missing:day-first+1-closes.length}};
+  }
+  const h = board.history;
   if (board.source !== "demo" || !h || !price(p) || !Number.isInteger(h.day) ||
       h.day < 0 || h.station.length !== h.market.length || h.station.length > h.day + 1 ||
       h.station.at(-1) !== p || (board.timing && board.timing.day !== h.day)) return null;

@@ -101,7 +101,7 @@ function Dashboard({
   return (
     <>
       <FuelCard personal={personal} board={board} grade={prefs.grade} favourite={prefs.primary} usualLitres={prefs.litres} onUseLitres={onUseLitres}/>
-      <CycleDial board={board} prefs={prefs} date={date} />
+      <CycleDial board={board} prefs={prefs} date={date} now={personal.clock} />
       <TodayOrLater
         board={board} now={personal.clock} horizon={rec.horizon} litres={personal.sample && personal.learning.typicalLitres!==null && personal.learning.typicalLitres>=5 && personal.learning.typicalLitres<=100?Math.round(personal.learning.typicalLitres):prefs.litres}
         recommendation={personalEnabled ? rec : undefined}

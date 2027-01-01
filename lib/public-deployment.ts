@@ -9,3 +9,7 @@ export function uiPath(path: string): string {
 export function pricesPath(query: URLSearchParams): string {
   return (publicLive ? process.env.NEXT_PUBLIC_FUELTIMING_API_BASE || "" : "") + "/api/prices?" + query.toString();
 }
+
+export function performancePath(): string {
+  return (publicLive ? process.env.NEXT_PUBLIC_FUELTIMING_API_BASE || "" : "") + "/api/performance";
+}

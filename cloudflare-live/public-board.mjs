@@ -1,3 +1,4 @@
+import { readPerformance } from './performance.mjs';
 import { learningCapture, readLearning } from './learning.mjs';
 // Only the projected fields needed for FuelTiming's map/comparison UI are public.
 // No raw feed, subscriber token, database access or bulk export is provided.
@@ -123,7 +124,7 @@ export async function servePublic(request,env,now=Date.now()){
   if(origin&&origin===allowed){headers['Access-Control-Allow-Origin']=allowed;headers['Access-Control-Allow-Methods']='GET, OPTIONS';headers['Access-Control-Allow-Headers']='Content-Type';}
   const json=(body,status=200)=>Response.json(body,{status,headers});
   const url=new URL(request.url);
-  if(url.pathname!=='/api/prices')return json({service:'FuelTiming',mode:env.PUBLIC_LIVE==='1'?'live':'staging'},200);
+  if(url.pathname!=='/api/prices'&&url.pathname!=='/api/performance')return json({service:'FuelTiming',mode:env.PUBLIC_LIVE==='1'?'live':'staging'},200);
   if(!allowed||origin!==allowed)return json({state:'unavailable'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
   if(request.method!=='GET')return json({state:'invalid'},405);
@@ -133,6 +134,9 @@ export async function servePublic(request,env,now=Date.now()){
   // Per-location rate limit supplied by Cloudflare, independent of the poller.
   const limit=await env.PRICE_RATE_LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'unknown'});
   if(!limit.success)return json({state:'unavailable'},429);
+  if(url.pathname==='/api/performance'){
+    try{return json(await readPerformance(env.DB,now));}catch{return json({state:'unavailable'},503)}
+  }
   const filters=parseFilters(url.searchParams);if(!filters)return json({state:'invalid'},400);
   // These are curated app display rows, not the raw licensed snapshot.
   const record=await env.DB.prepare('SELECT checked_at,catalogue_at,items FROM live_display WHERE grade=?').bind(filters.grade).first();

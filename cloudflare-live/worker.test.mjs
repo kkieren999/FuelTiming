@@ -4,6 +4,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { catalogueIndex, timestamp, inspectPrices, splitPayload, sync } from './worker.mjs';
 import seed from './learning-seed.mjs';
+import { panelFor, originalForecast, originForecasts, scoreOrigin, trackPerformance, readPerformance } from './performance.mjs';
+import { marketStats, prepareArchive, predictLive } from './performance-original.mjs';
+import { gunzipSync } from 'node:zlib';
 import { learnDay, statusOf, trainGrade, readLearning } from './learning.mjs';
 import { gradeFor, displayCatalogue, displayQuotes, displayWrites, projectBoard, parseFilters, servePublic, brisbaneDay } from './public-board.mjs';
 
@@ -19,6 +22,7 @@ function makeDB() {
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('./public-schema.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('./learning-schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('./performance-schema.sql', import.meta.url), 'utf8'));
   function prepare(sql, params = []) {
     return {
       bind: (...args) => prepare(sql, args),
@@ -180,4 +184,58 @@ test('public learning projection returns only model summary and selected-station
  assert.ok(!JSON.stringify(out).includes('stations'));assert.ok(!JSON.stringify(out).includes('prices_json'));
  const late=await readLearning(db,grade,id,items,now,now+5*86400000);
  assert.equal(late.livePrediction,undefined);
+});
+
+test('performance reference reproduces the original historical analogue at daily close',async()=>{
+ const archive=JSON.parse(gunzipSync(readFileSync(new URL('../data/brisbane.json.gz',import.meta.url))).toString());
+ for(const grade of ['E10','U91']){
+  const ref=await panelFor(grade),a=prepareArchive(archive,grade),day=Math.floor(Date.parse('2027-01-01')/86400000),checkedAt=(day+1)*86400000-36000000-1;
+  const prices={},sites=[];
+  for(const s of a.stations.values()){
+   const p=s.prices[grade].at(-1);if(p==null)continue;
+   prices[s.id]=Math.round(p*10);sites.push({id:s.id,lat:s.lat,lng:s.lng,tenths:prices[s.id],reportedAt:checkedAt-1000});
+  }
+  const m=marketStats(ref.cohort.map(id=>prices[id]==null?null:prices[id]/10));let compared=0;
+  assert.equal(Object.keys(ref.panel).length,8);
+  for(const id of Object.keys(ref.panel)){
+   const old=predictLive(a,sites,id,checkedAt),test=originalForecast(ref,id,day,prices,m);
+   assert.equal(!!test,!!old);if(!old)continue;
+   compared++;
+   for(const k of ['riseProbability','savingProbability','meanDeltaCpl'])for(let i=0;i<5;i++)assert.ok(Math.abs(test[k][i]-old[k][i])<1e-8);
+   assert.deepEqual(test.decisions,old.decisions);
+  }
+  assert.ok(compared>=3);
+ }
+});
+test('performance scores only stored origins after 5 complete future closes; averages include losses',async()=>{
+ const ref=await panelFor('E10'),day=20820,prices=Object.fromEntries(ref.cohort.map(id=>[id,1800])),id=Object.keys(ref.panel)[0];
+ const forecast=action=>({rise:Array(5).fill(.5),saving:Array(5).fill(.5),delta:Array(5).fill(0),action});
+ const saved={[id]:{p:1800,original:forecast('WAIT'),adaptive:forecast('FILL UP')}};
+ const closes=new Map(Array.from({length:6},(_,i)=>[day+i,{...prices,[id]:1800+i*20}]));
+ const s=scoreOrigin(ref,day,saved,closes);assert.equal(s.pairedOriginal.n,1);assert.equal(s.pairedAdaptive.n,1);
+ assert.equal(s.original.waitWins,0);assert.equal(s.original.waitNet,-10);assert.equal(s.adaptive.fillWins,1);assert.equal(s.adaptive.fillNet,10);
+ closes.delete(day+3);const bad=scoreOrigin(ref,day,saved,closes);assert.equal(bad.original.n,0);assert.equal(bad.incomplete,1);
+});
+test('nightly performance job stores prospective cases, exposes aggregates and scores once',async()=>{
+ const db=makeDB(),grade='E10',ref=await panelFor(grade),day=Math.floor(Date.parse('2027-01-01')/86400000),prices=Object.fromEntries(ref.cohort.map(id=>[id,1800]));
+ const state={day,trainedThrough:null,days:0,examples:0,stations:{},bins:{},scores:[]};
+ await db.prepare('INSERT INTO learning_state(grade,day,status_json,model_json) VALUES(?,?,?,?)').bind(grade,day,JSON.stringify(statusOf(state)),JSON.stringify(state)).run();
+ await db.prepare('INSERT INTO training_daily(day,grade,prices_json) VALUES(?,?,?)').bind(day,grade,JSON.stringify(prices)).run();
+ const clock=(d)=>(d+1)*86400000-36000000+120000;
+ assert.equal(await trackPerformance(db,grade,clock(day)),'updated');
+ const pending=await readPerformance(db,clock(day));
+ assert.ok(pending.grades.E10.pendingCases>0);assert.equal(pending.grades.E10.periods[30].adaptive.cases,0);
+ assert.equal(await trackPerformance(db,grade,clock(day)),'waiting');
+ for(let d=day+1;d<=day+5;d++)await db.prepare('INSERT INTO training_daily(day,grade,prices_json) VALUES(?,?,?)').bind(d,grade,JSON.stringify(prices)).run();
+ assert.equal(await trackPerformance(db,grade,clock(day+5)),'updated');
+ const report=await readPerformance(db,clock(day+5));
+ assert.ok(report.grades.E10.periods[30].adaptive.cases>0);assert.equal(report.grades.E10.periods[30].adaptive.cases,report.grades.E10.periods[90].adaptive.cases);
+ assert.equal(report.grades.E10.pendingCases,0);assert.ok(!JSON.stringify(report).includes('predictions_json'));
+ assert.equal(await trackPerformance(db,grade,clock(day+5)),'waiting');
+ const origin='https://kkieren999.github.io',url='https://fuel.example/api/performance';
+ const env={DB:db,PUBLIC_ORIGIN:origin,PUBLIC_LIVE:'1',QLD_NOTICES:'Test notice [2027]',PRICE_RATE_LIMIT:{limit:async()=>({success:true})}};
+ assert.equal((await servePublic(new Request(url),env,clock(day+5))).status,403);
+ const req=new Request(url,{headers:{Origin:origin}});
+ const res=await servePublic(req,env,clock(day+5));assert.equal(res.status,200);
+ assert.equal((await res.json()).grades.E10.periods[30].adaptive.cases,report.grades.E10.periods[30].adaptive.cases);
 });

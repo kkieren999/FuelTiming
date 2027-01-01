@@ -1,5 +1,6 @@
 import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
 import { useState } from "react";
+import { PredictionPerformance } from "./prediction-performance";
 import { QldDataNotice } from "./qld-data-notice";
 import {
   BriefcaseBusiness,
@@ -286,6 +287,7 @@ export function DemoSettings({
           </details>
         )}
       </section>
+      {publicLive&&<PredictionPerformance grade={prefs.grade}/>}
       <section className="ft-card">
         <h2>Data source</h2>
         <p><strong>{publicLive ? "Live Queensland prices" : "Simulated Queensland prices"}</strong>{publicLive ? " · reported pump prices" : " · not live advice."}</p>

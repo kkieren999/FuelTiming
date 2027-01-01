@@ -12,8 +12,8 @@ const cents = (tenths: number) => (tenths / 10).toFixed(1);
 const arc = "M 23 137 A 127 127 0 0 1 277 137";
 
 /** The gauge is historical; it never determines the buy/wait verdict. */
-export function CycleDial({ board, prefs, date }: { board: Board; prefs?: Preferences; date?: string }) {
-  const site = board.selected, range = recentPriceRange(board);
+export function CycleDial({ board, prefs, date, now }: { board: Board; prefs?: Preferences; date?: string; now?: number }) {
+  const site = board.selected, range = recentPriceRange(board,now);
   const cyclical = range?.cyclical ?? (isModelGrade(board.grade) && !!board.timing);
   const current = site?.tenths;
   // Only the headline price reflects an eligible user discount. The historical
@@ -24,12 +24,16 @@ export function CycleDial({ board, prefs, date }: { board: Board; prefs?: Prefer
   const p = range?.position;
   const theta = p == null ? null : Math.PI * (1 - p);
   const label = range?.label ?? "Price history unavailable";
+  const dateLabel=(d:number)=>new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",timeZone:"UTC"}).format(d*86_400_000);
+  const outside=range?.label==="Below observed low"?"below":range?.label==="Above observed high"?"above":null;
+  const reference=range?.liveWindow?"observed":"recent";
+  const gap=range&&current!=null?(outside==="above"?current-range.high:Math.abs(range.gap)):0;
   return (
     <section className="ft-card ft-dial-card" aria-label={cyclical ? "Cycle position" : "Recent price position"}>
       <div className="ft-dial-head">
         <div>
           <h2>{cyclical ? "Cycle position" : "Price position"}</h2>
-          <p>{range ? (discount ? "Pump prices · " : "Last ") + range.days + " days" : "Recent prices"}</p>
+          <p>{range?.liveWindow ? <>{range.observed} observed closes · {dateLabel(range.liveWindow.first)}–{dateLabel(range.liveWindow.last)}</> : range ? (discount ? "Pump prices · " : "Last ") + range.days + " days" : "Recent prices"}</p>
         </div>
         <div className="ft-dial-price-block">
           <div className="ft-dial-price" aria-label={displayed != null ? displayed + " cents per litre, " + (board.source === "demo" ? "simulated " : "reported ") + (discount ? "price with " + discount.offer : "pump price") : "Pump price unavailable"}>
@@ -42,8 +46,8 @@ export function CycleDial({ board, prefs, date }: { board: Board; prefs?: Prefer
       {range ? (
         <>
           <div className="ft-dial-face" role="img" aria-label={
-            (p === null ? "Stable pump price" : label + ", " + cents(range.gap) + " cents per litre above the recent low") +
-            ". Recent pump low: " + cents(range.low) + " cents; recent pump high: " + cents(range.high) + " cents."}>
+            (p === null ? "Stable pump price" : label + ", " + cents(gap) + " cents per litre " + (outside==="below"?"below": "above") + " the " + reference + " " +(outside==="above"?"high":"low")) +
+            ". Observed pump low: " + cents(range.low) + " cents; observed pump high: " + cents(range.high) + " cents."}>
             <svg viewBox="0 0 300 152" aria-hidden="true">
               <g fill="none" strokeWidth="14" strokeLinecap="round">
                 <path d={arc} stroke="#e4ece6" />
@@ -57,13 +61,14 @@ export function CycleDial({ board, prefs, date }: { board: Board; prefs?: Prefer
             </svg>
             <div className="ft-dial-center" aria-hidden="true">
               <strong>{label}</strong>
-              <span>{p === null ? "No change in observed prices" : <><b>{cents(range.gap)}¢</b> above {discount ? "pump low" : "recent low"}</>}</span>
+              <span>{p === null ? "No change in observed prices" : <><b>{cents(gap)}¢</b> {outside==="below"?"below":"above"} {discount?"pump":reference} {outside==="above"?"high":"low"}</>}</span>
             </div>
           </div>
           <div className="ft-dial-limits">
-            <div><span>{discount ? "Pump low" : "Recent low"}</span><strong>{cents(range.low)}¢</strong></div>
-            <div><span>{discount ? "Pump high" : "Recent high"}</span><strong>{cents(range.high)}¢</strong></div>
+            <div><span>{discount ? "Pump low" : range.liveWindow?"Observed low":"Recent low"}</span><strong>{cents(range.low)}¢</strong></div>
+            <div><span>{discount ? "Pump high" : range.liveWindow?"Observed high":"Recent high"}</span><strong>{cents(range.high)}¢</strong></div>
           </div>
+          {range.liveWindow&&<p className="ft-dial-foot">{range.liveWindow.missing>0?`${range.liveWindow.missing} missing days through yesterday. `:""}Current pump quote compared with recorded closes only.</p>}
         </>
       ) : (
         <p className="ft-dial-unavailable">{current == null ? "No current price to compare." : "Not enough matching price history to locate this price in its recent range."}</p>

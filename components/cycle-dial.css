@@ -225,3 +225,5 @@
   .ft-dial-center > strong { font-size: 19px; }
   .ft-content[data-tab="dashboard"] { gap: 7px; padding-top: 7px; }
 }
+
+.ft-dial-foot {margin: 9px 0 0;text-align:center;color:var(--ft-muted);font-size:11px;line-height:1.4;}

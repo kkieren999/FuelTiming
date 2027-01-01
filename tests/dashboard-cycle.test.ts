@@ -231,3 +231,21 @@ test("dial shows only the eligible discounted headline price; cycle position sta
   assert.match(unavailable,/Pump price unavailable/);
   assert.doesNotMatch(unavailable,/With Linkt Rewards/);
 });
+
+test("live gauge compares a current quote with real observed closes across the archive gap",()=>{
+ const checkedAt=Date.parse("2027-01-01T05:00:00Z"), day=Math.floor((checkedAt+36000000)/86400000)-1;
+ const prices=[...Array(58).fill(2399),1975,...Array(31).fill(null)];
+ const base=board(Array(60).fill(1900));
+ const live:Board={...base,source:"qld",checkedAt,validForMs:1800000,timing:undefined,history:undefined,selected:{...base.selected!,tenths:1975,reportedAt:checkedAt-1000},
+  combinedHistory:{day,station:prices,market:Array(90).fill(null)}};
+ const r=recentPriceRange(live,checkedAt)!;
+ assert.equal(r.observed,59);assert.equal(r.low,1975);assert.equal(r.high,2399);assert.equal(r.position,0);assert.equal(r.liveWindow?.missing,31);
+ assert.equal(r.label,"Near bottom");assert.match(renderToStaticMarkup(createElement(CycleDial,{board:live,now:checkedAt})),/31 missing days/);
+ const low=recentPriceRange({...live,selected:{...live.selected!,tenths:1895}},checkedAt)!;
+ assert.equal(low.label,"Below observed low");assert.equal(low.position,0);assert.equal(low.gap,-80);
+ const high=recentPriceRange({...live,selected:{...live.selected!,tenths:2500}},checkedAt)!;
+ assert.equal(high.label,"Above observed high");assert.equal(high.position,1);
+ assert.equal(recentPriceRange(live,checkedAt+1800000),null);
+ assert.equal(recentPriceRange({...live,selected:{...live.selected!,reportedAt:checkedAt-31*86400000}},checkedAt),null);
+ assert.equal(recentPriceRange({...live,combinedHistory:{day,station:[...Array(29).fill(2000),...Array(61).fill(null)],market:Array(90).fill(null)}},checkedAt),null);
+});

@@ -26,9 +26,11 @@ export function useLiveForecast(board: Board|null): Board|null {
     try{
       const server=board.livePrediction;
       const forecast=server?.model===ADAPTIVE_MODEL&&server.learning?.mode==='validated'&&server.stationId===board.selected.id&&server.grade===board.grade&&server.checkedAt===board.checkedAt?server:predictLive(prepared,board.sites,board.selected.id,board.checkedAt);
+      const archived=prepared.stations.get(board.selected.id), current=board.sites.find(s=>s.id===board.selected!.id);
+      const match=archived&&current&&Math.abs(archived.lat-current.lat)<=.015&&Math.abs(archived.lng-current.lng)<=.015;
       return {...board,
         livePrediction:forecast&&forecast.tenths===board.selected.tenths?forecast:undefined,
-        combinedHistory:combinedDailyHistory(prepared,board.selected.id,board.checkedAt,board.history)};
+        combinedHistory:match?combinedDailyHistory(prepared,board.selected.id,board.checkedAt,board.history):undefined};
     }catch{return board}
   },[board,prepared]);
 }

@@ -141,3 +141,5 @@ export async function readLearning(db,grade,id,items,checkedAt,now){
  return {learning:status,livePrediction:{...f,model:MODEL,stationId:id,grade,checkedAt,tenths:prices[id],day:Math.floor((checkedAt+AEST)/DAY),
   archiveThrough:seed.through,matchedSites:m.count,samples:Math.floor(station[0]),weeks:0,learning:status}};
 }
+
+export { stats as adaptiveMarketStats, forecast as adaptiveForecast };
