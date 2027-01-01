@@ -380,7 +380,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             Checking prices…
           </div>
         )}
-        {publicLive && ready && <section className="ft-card ft-live-attribution"><h2>Queensland fuel price data</h2>{tab === "dashboard" && footer}<p>Queensland fuel price reporting scheme. Distances and estimates are calculated by FuelTiming. Further publication and direct marketing are prohibited. Check the pump price before filling.</p><p style={{whiteSpace:"pre-wrap"}}>{ready.notice}</p></section>}
+        {publicLive && tab === "dashboard" && ready && footer}
       </main>
       <nav className="ft-tabs" aria-label="FuelTiming">
         {tabs.map(([id, title, Icon]) => (

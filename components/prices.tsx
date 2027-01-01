@@ -17,6 +17,7 @@ import {
   Radio,
   RefreshCw,
   Search,
+  Settings2,
 } from "lucide-react";
 import {
   defaultStation,
@@ -291,6 +292,7 @@ function ClassicBoard({
           </a>
           <div className="board-actions">
             {demoAlerts && <PushAlerts board={ready} hostedDemo={hostedDemo} />}
+            {publicLive && <a className="outline archive-link" href={uiPath("/prices?tab=settings&grade=" + (filters?.grade ?? "E10"))} aria-label="Settings"><Settings2 size={16} /><span>Settings</span></a>}
             <a className="outline archive-link" href={uiPath("/replay")} aria-label="Replay">
               <History size={16} />
               <span>Replay</span>
@@ -448,7 +450,7 @@ function ClassicBoard({
                       State of Queensland (Queensland Treasury) data ·{" "}
                       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
                     </p>
-                  ) : (
+                  ) : !publicLive ? (
                     <>
                       <span>
                         <BadgeInfo /> Queensland fuel reporting scheme · FuelTiming calculates
@@ -457,7 +459,7 @@ function ClassicBoard({
                       </span>
                       <p style={{whiteSpace:"pre-wrap"}}>{ready.notice}</p>
                     </>
-                  )}
+                  ) : null}
                 </footer>
               )}
             </>

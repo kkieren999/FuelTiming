@@ -540,5 +540,28 @@
 
 .ft-options .ft-wallet-alternative { margin-top: 0; padding: 15px 17px; }
 
-/* Live feed attribution is intentionally visible, not hidden in a dialog. */
-.ft-live-attribution p { font-size: .78rem; line-height: 1.55; overflow-wrap: anywhere; }
+/* Settings-only data licence, using the existing mobile palette. */
+.ft-licence-trigger { border-top: 1px solid var(--ft-border); }
+.ft-app .ft-licence-dialog {
+  position: fixed; inset: 0; margin: auto;
+  width: min(510px, calc(100% - 28px)); max-width: 100%;
+  height: fit-content; max-height: calc(100dvh - 32px);
+  border: 1px solid var(--ft-border); border-radius: 22px;
+  padding: 0; color: var(--ft-ink); background: var(--ft-panel);
+  overflow-y: auto; overscroll-behavior: contain;
+  box-shadow: 0 16px 50px #092e233b;
+}
+.ft-licence-dialog::backdrop { background: #102b2590; }
+.ft-licence-header {
+  position: sticky; top: 0; z-index: 1; background: var(--ft-panel);
+  padding: 14px 18px; border-bottom: 1px solid var(--ft-border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.ft-licence-header h2 { font: 750 20px/1.25 var(--display); margin: 0; }
+.ft-licence-header button {
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; background: var(--ft-page); color: var(--ft-muted);
+}
+.ft-licence-body { padding: 16px 18px 22px; }
+.ft-licence-body p { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.ft-licence-body p + p { margin-top: 16px; }

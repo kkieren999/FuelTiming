@@ -1,5 +1,6 @@
 import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
 import { useState } from "react";
+import { QldDataNotice } from "./qld-data-notice";
 import {
   BriefcaseBusiness,
   Check,
@@ -287,9 +288,10 @@ export function DemoSettings({
       </section>
       <section className="ft-card">
         <h2>Data source</h2>
-        <p><strong>{publicLive ? "Queensland fuel price reporting scheme" : "Simulated Queensland prices"}</strong>{publicLive ? " · reported pump prices" : " · not live advice."}</p>
+        <p><strong>{publicLive ? "Live Queensland prices" : "Simulated Queensland prices"}</strong>{publicLive ? " · reported pump prices" : " · not live advice."}</p>
         <p>{publicLive ? "Live history is being collected. Live forecasts and push alerts are not available yet." : <>Brisbane timing model: E10 &amp; U91. {board?.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</>}</p>
         {!publicLive && <p>Changing your favourite leaves existing alerts in place. Use the bell to switch alerts to another station or grade.</p>}
+        {publicLive && <QldDataNotice notice={board?.source === "qld" ? board.notice : undefined} />}
         <a
           className="ft-linkrow"
           href={uiPath(
