@@ -3,7 +3,7 @@ import type { Board } from "./board";
 import { realVehicleId } from "./vehicle-garage";
 import { validOdometer } from "./vehicle-intelligence";
 import { PHASE6_MODEL } from "./phase6";
-import { LIVE_MODEL } from "./live-forecast";
+import { LIVE_MODEL, ADAPTIVE_MODEL } from "./live-forecast";
 import { isFuel } from "./fuels";
 import { recordFill, type Fill, type TimingBenchmark } from "./fuel-card";
 import { demoWindow, loadEvidence, type DemoEvidence } from "./fuel-intelligence";
@@ -40,11 +40,12 @@ export function frozenForecast(board:Board|null,now:number):QuoteForecast|null {
  * calculation has its own policy, and no simulated clock or Phase 4 teacher. */
 export function liveForecast(board:Board|null,now:number):QuoteForecast|null {
   const s=board?.selected,f=board?.livePrediction;
-  if(!board||board.source!=="qld"||!s||!f||f.model!==LIVE_MODEL||!finite(now)||!finite(board.checkedAt)||
+  if(!board||board.source!=="qld"||!s||!f||(f.model!==LIVE_MODEL&&f.model!==ADAPTIVE_MODEL)||!finite(now)||!finite(board.checkedAt)||
     board.checkedAt>now||now-board.checkedAt>=30*60_000||!finite(board.validForMs)||board.validForMs<=0||
     (board.grade!=="E10"&&board.grade!=="U91")||f.stationId!==s.id||f.grade!==board.grade||
     f.checkedAt!==board.checkedAt||!finite(s.tenths)||s.tenths<=0||f.tenths!==s.tenths||
-    f.day!==Math.floor((board.checkedAt+10*3600000)/DAY)||f.samples<30||f.weeks<10||
+    f.day!==Math.floor((board.checkedAt+10*3600000)/DAY)||
+    (f.model===LIVE_MODEL?(f.samples<30||f.weeks<10):(!f.learning||f.learning.mode!=="validated"||f.learning.validationDays<21||!f.learning.trainingThrough||!finite(Date.parse(f.learning.trainingThrough))||Date.parse(f.learning.trainingThrough)>board.checkedAt||f.samples<20||board.checkedAt-Date.parse(f.learning.trainingThrough)>4*DAY))||
     !Array.isArray(f.meanDeltaCpl)||f.meanDeltaCpl.length!==5||!f.meanDeltaCpl.every(finite)||
     !Array.isArray(f.decisions)||f.decisions.length!==5||!f.decisions.every(v=>v==="FILL UP"||v==="WAIT"||v==="WATCH"))return null;
   const probability=(v:readonly number[])=>Array.isArray(v)&&v.length===5&&v.every((x,i)=>finite(x)&&x>=0&&x<=1&&(i===0||x>=v[i-1]));

@@ -6,6 +6,8 @@ export type Archive = { start: string; end: string; stations: ArchiveStation[] }
 export type LiveSite = { id: string; lat: number; lng: number; tenths: number | null; reportedAt: number | null };
 export type LiveVerdict = "FILL UP" | "WAIT" | "WATCH";
 export const LIVE_MODEL = "brisbane-historical-analogue-v1" as const;
+export const ADAPTIVE_MODEL = "brisbane-adaptive-v1" as const;
+export type LearningStatus = {mode:"collecting"|"held"|"validated";trainingThrough:string|null;trainingDays:number;validationDays:number;benchmarkBrier:number|null;candidateBrier:number|null;archiveThrough:string};
 export const TRAINING_DAYS = 365;
 const ANALOGUE_WEIGHT = .4;
 const DAY = 86_400_000;
@@ -100,8 +102,8 @@ export function estimate(examples: readonly Example[], p:number, m:MarketStats):
   return {...match,riseProbability,savingProbability,meanDeltaCpl,
     decisions:riseProbability.map((r,i)=>verdict(r,savingProbability[i],meanDeltaCpl[i]))};
 }
-export type LivePrediction = Estimate & { model:typeof LIVE_MODEL; stationId:string; grade:ModelGrade;
-  checkedAt:number; tenths:number; archiveThrough:string; matchedSites:number; day:number };
+export type LivePrediction = Estimate & { model:typeof LIVE_MODEL|typeof ADAPTIVE_MODEL; stationId:string; grade:ModelGrade;
+  checkedAt:number; tenths:number; archiveThrough:string; matchedSites:number; day:number; learning?: LearningStatus };
 /** Today's report is provisional, but it is compared only with that site's real
  * historical closes. The historical archive's gap is never forward-filled. */
 export function predictLive(archive:GradeArchive, sites:readonly LiveSite[], id:string, checkedAt:number):LivePrediction|null {

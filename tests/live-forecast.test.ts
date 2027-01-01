@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { prepareArchive, examplesFor, estimate, predictLive, combinedDailyHistory, type Archive } from "../lib/live-forecast";
+import { ADAPTIVE_MODEL, prepareArchive, examplesFor, estimate, predictLive, combinedDailyHistory, type Archive } from "../lib/live-forecast";
 import { currentForecast } from "../lib/dashboard-personal";
 import { priceRadar } from "../lib/dashboard-cycle";
 import { recommend, forecastVerdict } from "../lib/personal-timing";
@@ -71,4 +71,14 @@ test("live decisions use their own rule and expire at the next freshness limit",
   assert.equal(Date.parse(result.nextReviewAt!),checkedAt+1800000);
   const later=recommend({...base,session:result.session,now:new Date(checkedAt+1800000).toISOString()});
   assert.equal(later.action,"WATCH");
+});
+
+test("adaptive prediction requires a validated fresh learning record",()=>{
+  const b=board(), f=b.livePrediction!, now=checkedAt+1000;
+  const info={mode:"validated" as const,trainingThrough:"2026-12-31",trainingDays:40,validationDays:21,benchmarkBrier:.12,candidateBrier:.11,archiveThrough:f.archiveThrough};
+  const learned={...f,model:ADAPTIVE_MODEL,samples:25,weeks:0,learning:info};
+  assert.ok(currentForecast({...b,livePrediction:learned},now));
+  assert.equal(currentForecast({...b,livePrediction:{...learned,learning:{...info,validationDays:20}}},now),null);
+  assert.equal(currentForecast({...b,livePrediction:{...learned,learning:{...info,trainingThrough:"2026-12-20"}}},now),null);
+  assert.equal(currentForecast({...b,livePrediction:{...learned,learning:{...info,trainingThrough:"bad"}}},now),null);
 });

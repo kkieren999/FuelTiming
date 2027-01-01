@@ -1,5 +1,6 @@
 // FuelTiming: private Cloudflare staging collector. No licensed data leaves D1.
 // Reference: Queensland Fuel Prices Direct API (OUT) v1.7.
+import { trainGrade } from './learning.mjs';
 import {displayCatalogue,displayQuotes,displayWrites,servePublic} from './public-board.mjs';
 const HOST = 'https://fppdirectapi-prod.fuelpricesqld.com.au';
 const C = '?countryId=21';
@@ -179,6 +180,10 @@ export default {
     try{return await servePublic(request,env);}
     catch{return Response.json({state:'unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
   },
-  async scheduled(event, env) { await sync(env, Date.now()); },
+  async scheduled(event, env) {
+    if(event.cron==='15,45 14 * * *'){await trainGrade(env.DB,'E10');return;}
+    if(event.cron==='20,50 14 * * *'){await trainGrade(env.DB,'U91');return;}
+    await sync(env, Date.now());
+  },
 };
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Recommendation } from "../lib/personal-timing";
+import { ADAPTIVE_MODEL } from "../lib/live-forecast";
 import type { Board } from "../lib/board";
 import { isModelGrade } from "../lib/fuels";
 import { fillQuote, type Preferences } from "../lib/demo-preferences";
@@ -80,6 +81,7 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
   const outlook = fillOutlook(board, now, horizon, litres);
   if (!outlook && !unavailable && !rangeControl && !recommendation) return null;
   const live=board.source==="qld", prediction=board.livePrediction;
+  const adaptive=prediction?.model===ADAPTIVE_MODEL, learning=board.learning;
   const time = outlook ? (live ? (outlook.horizon===1?"daily close":outlook.horizon+" daily closes") : (outlook.horizon === 1 ? "24 hours" : outlook.horizon + " days")) : null;
   const action = recommendation?.action;
   const title = action === "FILL UP" ? "Fill up" : action === "WAIT" ? "Worth waiting" : action === "WATCH" ? "Watch prices" : null;
@@ -89,7 +91,7 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
     <section className="ft-card ft-dial-outlook" aria-label="Today or later?">
       <div className="ft-outlook-head"><h2>Today or later?</h2>{outlook && <span>Next {time}</span>}</div>
       {outlook ? <>
-      <p className="ft-outlook-context">{live?"Provisional historical estimates, compared with the current reported pump price.":"Compared with today’s pump price."}</p>
+      <p className="ft-outlook-context">{live?"Provisional fuel price estimates, compared with the current reported pump price.":"Compared with today’s pump price."}</p>
       <div className="ft-outlook-panels">
         <div className="ft-outlook-panel" data-tone="saving">
           <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.saving)}</strong><TrendingDown size={19} aria-hidden="true"/></div>
@@ -128,9 +130,10 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
       {outlook && <details className="ft-dial-details">
         <summary>How it's calculated · {live?"historical estimate":"simulated estimates"} <ChevronDown size={15}/></summary>
         {live && prediction ? <>
-          <p>FuelTiming compares today’s price and Brisbane market conditions with {prediction.samples} comparable historical station-days across {prediction.weeks} weeks and blends the results with the station’s broader historical outcomes. Archive through {prediction.archiveThrough}; {prediction.matchedSites} matching live Brisbane stations.</p>
+          {adaptive?<p>The adaptive model combines the historical archive with newly matured live station outcomes and market conditions. Trained through {prediction.learning?.trainingThrough}; {prediction.learning?.validationDays} scored live validation days. {prediction.matchedSites} matching live Brisbane stations.</p>:<p>FuelTiming compares today’s price and Brisbane market conditions with {prediction.samples} comparable historical station-days across {prediction.weeks} weeks and blends the results with the station’s broader historical outcomes. Archive through {prediction.archiveThrough}; {prediction.matchedSites} matching live Brisbane stations.</p>}
+          {learning&&<p>Automatic learning: {learning.mode==='validated'?(adaptive?'Validated adaptive model active':'Validated for this grade; this station is still using the historical model.'):learning.mode==='held'?'Candidate held back by validation.':'Collecting completed live outcomes.'} {learning.trainingThrough?'Training data through '+learning.trainingThrough+'. ':''}{learning.trainingDays} completed training windows; {learning.validationDays} scored validation days (at least 21 required).</p>}
           <p>Estimates cover a drop of {SAVING_THRESHOLD_CPL}¢/L or more or rise of {RISE_THRESHOLD_CPL}¢/L or more at any of the next daily closes. Both can occur. Amounts use your displayed fill size before discounts. Live prices are intraday observations; historical estimates are based on daily closes, not precise hour-by-hour forecasts.</p>
-          <p>The gap between the archive and live observations is not filled with invented prices. These estimates have been checked against historical data, not independently validated on live outcomes. Do not rely on them to delay filling when fuel is needed.</p>
+          <p>The gap between the archive and live observations is not filled with invented prices. {adaptive?"The adaptive candidate passed a forward-looking live validation gate against a frozen historical benchmark, but future accuracy is not guaranteed.":"These estimates have been checked against historical data; this forecast is still provisional."} Do not rely on them to delay filling when fuel is needed.</p>
         </> : <>
         <p>Phase 6 estimates the chance of a drop of {SAVING_THRESHOLD_CPL}¢/L or more, or a rise of {RISE_THRESHOLD_CPL}¢/L or more, at this station within the displayed period. The amounts use the displayed fill size and compare pump prices before discounts; + means at least this amount, not a predicted or guaranteed saving. Both events could occur within the same period.</p>
         <p>{horizon===null||horizon===0?"The 24-hour outlook is informational only. ":""}The displayed period is a daily-close forecast, not a countdown of safe fuel range. Your waiting limit and next price check are enforced separately; the probabilities alone do not advise you to wait. {outlook.consistentlyCheap ? "Station meets the consistently-cheap cohort rule; continued waiting uses the Phase 4 rule." : "This station is outside the consistently-cheap cohort, so its timing decision uses the Phase 4 rule."} Prices and forecasts are simulated, not live advice.</p>

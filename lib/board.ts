@@ -1,4 +1,4 @@
-import type { LivePrediction } from "./live-forecast";
+import type { LivePrediction, LearningStatus } from "./live-forecast";
 import type { Phase6Forecast } from "./phase6";
 import type { Timing } from "./predictions";
 import type { Fuel } from "./fuels";
@@ -51,6 +51,7 @@ export type Board = {
   phase6?: Phase6Forecast;
   /** Browser-computed provisional prediction from current live quotes and real historical closes. */
   livePrediction?: LivePrediction;
+  learning?: LearningStatus;
   combinedHistory?: CycleHistory;
 };
 export type Prices =

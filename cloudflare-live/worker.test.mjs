@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { catalogueIndex, timestamp, inspectPrices, splitPayload, sync } from './worker.mjs';
+import seed from './learning-seed.mjs';
+import { learnDay, statusOf, trainGrade, readLearning } from './learning.mjs';
 import { gradeFor, displayCatalogue, displayQuotes, displayWrites, projectBoard, parseFilters, servePublic, brisbaneDay } from './public-board.mjs';
 
 const now = Date.now();
@@ -16,6 +18,7 @@ function makeDB() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('./public-schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('./learning-schema.sql', import.meta.url), 'utf8'));
   function prepare(sql, params = []) {
     return {
       bind: (...args) => prepare(sql, args),
@@ -127,3 +130,54 @@ test('daily history preserves only validated prior-day close near midnight',asyn
   assert.equal(r.market,1699);assert.equal(r.price,1699);
 });
 
+
+test('training capture is private and daily learner uses only completed consecutive windows',async()=>{
+ const db=makeDB(), day=brisbaneDay(now), midnight=day*86400000-36000000, prev=midnight-300000;
+ const cat=displayCatalogue([],[],[fuel],[site]), previousQuote={...quote,TransactionDateUtc:new Date(prev-1000).toISOString()};
+ await db.batch(displayWrites(db,displayQuotes([previousQuote],cat,prev),prev,prev,null));
+ await db.batch(displayWrites(db,displayQuotes([quote],cat,now),now,now,{last_success:prev,catalogue_at:prev}));
+ const training=await db.prepare("SELECT prices_json FROM training_daily WHERE grade='U91' AND day=?").bind(day-1).first();
+ assert.equal(JSON.parse(training.prices_json)['123'],1699);
+ assert.equal(await trainGrade(db,'U91',now),'collecting');
+ assert.equal(await trainGrade(db,'U91',now),'waiting');
+ const result=await db.prepare("SELECT status_json FROM learning_state WHERE grade='U91'").first();
+ assert.equal(JSON.parse(result.status_json).trainingDays,0);
+});
+test('nightly candidate scores stored forecasts, learns from matured windows, and does not learn across gaps',()=>{
+ const grade='E10', ids=Object.keys(seed.grades[grade].stations),prices=Object.fromEntries(ids.map(id=>[id,1800]));
+ const closes=new Map(), pending=new Map();let state=null;
+ for(let d=20820;d<20900;d++){
+  closes.set(d,prices);
+  const v=learnDay(grade,state,d,closes,pending.get(d-5));
+  assert.ok(v);state=v.state;pending.set(d,v.predictions);
+  if(d<20825)assert.equal(state.days,0);
+ }
+ assert.ok(state.days>=70);const result=statusOf(state);
+ assert.ok(result.validationDays>=21);assert.equal(result.mode,'validated');
+ assert.ok(result.candidateBrier<result.benchmarkBrier);
+ assert.equal(learnDay(grade,state,state.day,closes,{}),null);
+ const d=20902,before=state.days;closes.set(d,prices);
+ const gap=learnDay(grade,state,d,closes,{});assert.equal(gap.state.days,before);
+});
+test('validation gate cannot promote before 21 scored days or a measurable improvement',()=>{
+ const row=[20820,.1,.08,.08,.06,2,1.9];
+ assert.equal(statusOf({day:20830,days:40,scores:Array(20).fill(row)}).mode,'collecting');
+ assert.equal(statusOf({day:20830,days:40,scores:Array(21).fill([20820,.1,.11,.08,.1,2,2.1])}).mode,'held');
+ assert.equal(statusOf({day:20830,days:40,scores:Array(21).fill(row)}).mode,'validated');
+});
+test('public learning projection returns only model summary and selected-station forecast',async()=>{
+ const db=makeDB(),grade='E10', day=brisbaneDay(now)-1, g=seed.grades[grade], ids=Object.keys(g.stations), id=ids[0], prices=Object.fromEntries(ids.map(id=>[id,1800]));
+ const closes=new Map(),pending=new Map();let state=null,status;
+ for(let d=day-79;d<=day;d++){
+  closes.set(d,prices);const v=learnDay(grade,state,d,closes,pending.get(d-5));state=v.state;status=v.status;pending.set(d,v.predictions);
+ }
+ await db.prepare('INSERT INTO learning_state(grade,day,status_json,model_json) VALUES(?,?,?,?)').bind(grade,day,JSON.stringify(status),JSON.stringify(state)).run();
+ const items=ids.map(id=>({id,lat:g.stations[id][0],lng:g.stations[id][1],tenths:1800,reportedAt:now-1000}));
+ const out=await readLearning(db,grade,id,items,now,now);
+ assert.equal(out.learning.mode,'validated');assert.equal(out.livePrediction.stationId,id);
+ assert.equal(out.livePrediction.model,'brisbane-adaptive-v1');
+ assert.deepEqual(Object.keys(out).sort(),['learning','livePrediction']);
+ assert.ok(!JSON.stringify(out).includes('stations'));assert.ok(!JSON.stringify(out).includes('prices_json'));
+ const late=await readLearning(db,grade,id,items,now,now+5*86400000);
+ assert.equal(late.livePrediction,undefined);
+});

@@ -1,3 +1,4 @@
+import { learningCapture, readLearning } from './learning.mjs';
 // Only the projected fields needed for FuelTiming's map/comparison UI are public.
 // No raw feed, subscriber token, database access or bulk export is provided.
 const MINUTE = 60_000, DAY = 86_400_000, AEST = 36_000_000;
@@ -140,6 +141,9 @@ export async function servePublic(request,env,now=Date.now()){
   let items;try{items=JSON.parse(record.items);}catch{return json({state:'unavailable'},503);}
   const history=filters.dashboard?await readHistory(env.DB,filters,now):null;
   const board=projectBoard(items,filters,record.checked_at,record.catalogue_at,now,env.QLD_NOTICES,history);
+  if(filters.dashboard&&board.state==='ready'){
+    try{Object.assign(board,await readLearning(env.DB,filters.grade,filters.station,items,record.checked_at,now));}catch{/* training never blocks prices */}
+  }
   return json(board,board.state==='ready'?200:503);
 }
 
@@ -150,6 +154,7 @@ export function displayWrites(db,display,checkedAt,catalogueAt,previous){
     const prior=brisbaneDay(previous.last_success),midnight=day*DAY-AEST;
     if(prior===day-1&&midnight-previous.last_success<30*MINUTE&&midnight-previous.catalogue_at<DAY){
       writes.push(db.prepare('INSERT OR IGNORE INTO live_daily(day,grade,market,stations_json) SELECT ?,grade,median,close_json FROM live_display WHERE checked_at=?').bind(prior,previous.last_success));
+      writes.push(learningCapture(db,prior,previous.last_success));
     }
   }
   for(const row of display){

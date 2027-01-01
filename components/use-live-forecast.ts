@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Board } from "../lib/board";
 import { publicLive, uiPath } from "../lib/public-deployment";
-import { combinedDailyHistory, prepareArchive, predictLive, type Archive } from "../lib/live-forecast";
+import { ADAPTIVE_MODEL, combinedDailyHistory, prepareArchive, predictLive, type Archive } from "../lib/live-forecast";
 
 /** The archive is already published as part of Historical replay. Fetch it once;
  * calculations stay on the device and never send vehicle details to the API. */
@@ -24,7 +24,8 @@ export function useLiveForecast(board: Board|null): Board|null {
   return useMemo(()=>{
     if(!board||board.source!=="qld"||!prepared||!board.selected||!board.sites)return board;
     try{
-      const forecast=predictLive(prepared,board.sites,board.selected.id,board.checkedAt);
+      const server=board.livePrediction;
+      const forecast=server?.model===ADAPTIVE_MODEL&&server.learning?.mode==='validated'&&server.stationId===board.selected.id&&server.grade===board.grade&&server.checkedAt===board.checkedAt?server:predictLive(prepared,board.sites,board.selected.id,board.checkedAt);
       return {...board,
         livePrediction:forecast&&forecast.tenths===board.selected.tenths?forecast:undefined,
         combinedHistory:combinedDailyHistory(prepared,board.selected.id,board.checkedAt,board.history)};

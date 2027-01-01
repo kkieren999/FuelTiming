@@ -289,8 +289,9 @@ export function DemoSettings({
       <section className="ft-card">
         <h2>Data source</h2>
         <p><strong>{publicLive ? "Live Queensland prices" : "Simulated Queensland prices"}</strong>{publicLive ? " · reported pump prices" : " · not live advice."}</p>
-        <p>{publicLive ? "Provisional timing estimates use the historical Brisbane E10 and U91 archive and current reported prices. Live outcomes are not independently validated; push alerts remain disabled." : <>Brisbane timing model: E10 &amp; U91. {board?.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</>}</p>
+        <p>{publicLive ? "Provisional timing estimates use the historical Brisbane E10 and U91 archive and current reported prices. Automatic learning updates daily; push alerts remain disabled." : <>Brisbane timing model: E10 &amp; U91. {board?.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</>}</p>
         {!publicLive && <p>Changing your favourite leaves existing alerts in place. Use the bell to switch alerts to another station or grade.</p>}
+        {publicLive && board?.learning && <p><strong>Automatic learning · {board.learning.mode==="validated"?"Validated":board.learning.mode==="held"?"Validation hold":"Collecting data"}</strong><br/>{board.learning.trainingThrough?"Trained through "+board.learning.trainingThrough+" · ":""}{board.learning.trainingDays} completed training windows · {board.learning.validationDays}/21 minimum validation days. A new model is used only after it passes the live validation gate.</p>}
         {publicLive && <QldDataNotice notice={board?.source === "qld" ? board.notice : undefined} />}
         <a
           className="ft-linkrow"
