@@ -1,4 +1,6 @@
 "use client";
+import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
+
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -91,9 +93,9 @@ function Dashboard({
   const rec = personal.result;
   const unavailable = site.reportedAt === null
     ? "No recorded price for " + fuelName[board.grade] + " at this station."
-    : site.tenths == null ? "This fuel is temporarily unavailable in the simulation."
+    : site.tenths == null ? (board.source === "qld" ? "This fuel is temporarily unavailable at this station." : "This fuel is temporarily unavailable in the simulation.")
       : !vehicleMatch ? "Select this vehicle’s fuel grade to use personal timing."
-      : !personalEnabled ? "Timing forecasts currently cover Brisbane E10 and U91."
+      : !personalEnabled ? (publicLive ? "Live price history is being collected. Timing forecasts aren’t available yet." : "Timing forecasts currently cover Brisbane E10 and U91.")
       : "No price forecast available right now.";
   return (
     <>
@@ -169,7 +171,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
       grade: filters.grade,
     });
     if (emptyDashboard) params.delete("station");
-    window.history.replaceState(window.history.state, "", "/prices?" + params);
+    window.history.replaceState(window.history.state, "", uiPath("/prices?" + params));
   }, [filters, tab, emptyDashboard]);
 
   function persistPreferences(next:Preferences){
@@ -263,7 +265,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const date = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
   const footer = (
     <div className="ft-foot">
-      <span>{day != null && <>Simulated day {day + 1} · </>}Test prices only</span>
+      <span>{publicLive ? (board?.source === "qld" ? "Feed checked " + new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(board.checkedAt) + " AEST" : "Live feed · checking") : <>{day != null && <>Simulated day {day + 1} · </>}Test prices only</>}</span>
       <button onClick={reload} disabled={busy} aria-label="Refresh prices">
         <RefreshCw size={14} />
         Refresh
@@ -281,7 +283,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           <span className="ft-brand-mark">
             <TrendingUp size={21} />
           </span>
-          {tab==="dashboard"?<span className="ft-brand-wordmark">Fuel<b>Timing</b><small>Simulated</small></span>:<>Fuel<b>Timing</b></>}
+          {tab==="dashboard"?<span className="ft-brand-wordmark">Fuel<b>Timing</b><small>{publicLive ? (ready ? "Live · QLD" : "Live feed") : "Simulated"}</small></span>:<>Fuel<b>Timing</b></>}
         </button>
         <div className="ft-status">
           {tab==="dashboard"
@@ -289,8 +291,8 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
               grade={grade} loaded={!!filters} onApply={applyDashboardPreferences} onBrowse={fuel=>{
                 applyDashboardPreferences(fuel);go("stations");
               }}/>
-            :<span>Simulated</span>}
-          <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} personal={personal} />
+            :<span>{publicLive ? (ready ? "Live · QLD" : "Live feed") : "Simulated"}</span>}
+          {!publicLive && <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} personal={personal} />}
         </div>
       </header>
       <main className="ft-content" data-tab={tab} aria-busy={busy}>
@@ -371,13 +373,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             <button onClick={reload} className="ft-action">
               Try again
             </button>
-            <a href="/replay">Historical replay</a>
+            <a href={uiPath("/replay")}>Historical replay</a>
           </section>
         ) : (
           <div className="ft-notice" role="status">
             Checking prices…
           </div>
         )}
+        {publicLive && ready && <section className="ft-card ft-live-attribution"><h2>Queensland fuel price data</h2>{tab === "dashboard" && footer}<p>Prices are reported by retailers. Check the pump price before filling.</p><p style={{whiteSpace:"pre-wrap"}}>{ready.notice}</p></section>}
       </main>
       <nav className="ft-tabs" aria-label="FuelTiming">
         {tabs.map(([id, title, Icon]) => (

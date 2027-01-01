@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { catalogueIndex, timestamp, inspectPrices, splitPayload, sync } from './worker.mjs';
+import { gradeFor, displayCatalogue, displayQuotes, displayWrites, projectBoard, parseFilters, servePublic, brisbaneDay } from './public-board.mjs';
 
 const now = Date.now();
 const when = new Date(now - 5000).toISOString();
@@ -14,6 +15,7 @@ const TOKEN = '00000000-0000-4000-8000-000000000000'; // fictional test value
 function makeDB() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('./public-schema.sql', import.meta.url), 'utf8'));
   function prepare(sql, params = []) {
     return {
       bind: (...args) => prepare(sql, args),
@@ -74,6 +76,7 @@ test('successful first sync, poll lease and latest snapshot', async () => {
   const status = await db.prepare('SELECT * FROM sync_status').first();
   assert.equal(status.state, 'ready'); assert.equal(status.price_count, 1); assert.equal(status.station_count, 1);
   assert.equal(await sync({ DB: db, QLD_FUEL_TOKEN: TOKEN }, now + 100, request), 'skipped');
+  assert.equal(await sync({ DB: db, QLD_FUEL_TOKEN: TOKEN }, now + 300000, request, true), 'skipped');
   assert.equal(await sync({ DB: db, QLD_FUEL_TOKEN: TOKEN }, now + 300000, request), 'ready');
   assert.equal(paths.length, 6);
 });
@@ -86,3 +89,41 @@ test('authentication failure stops automatic upstream calls', async () => {
   assert.equal(await sync({ DB: db, QLD_FUEL_TOKEN: TOKEN }, now + 300000, request), 'skipped');
   assert.equal((await db.prepare('SELECT error_code FROM sync_status').first()).error_code, 'http_401');
 });
+
+test('only exact supported fuel grades are mapped and live board labels are factual', () => {
+  assert.equal(gradeFor('e10'),'E10');assert.equal(gradeFor('Premium Unleaded 95'),'P95');
+  assert.equal(gradeFor('Diesel/Premium Diesel'),null);assert.equal(gradeFor('ULSD'),null);
+  const cat=displayCatalogue([{BrandId:1,Name:'Test'}],[],[fuel],[site]);
+  const grade=displayQuotes([quote],cat,now).find(x=>x.grade==='U91');
+  const filters=parseFilters(new URLSearchParams({station:'123',grade:'U91',dashboard:'1'}));
+  const board=projectBoard(grade.items,filters,now,now,now+1000,'test notice',null);
+  assert.equal(board.source,'qld');assert.equal(board.selected.tenths,1699);assert.equal(board.sites.length,1);assert.equal(board.validForMs,1799000);
+  assert.equal(projectBoard(grade.items,filters,now,now,now+1_800_000,'notice').state,'stale');
+  assert.equal(projectBoard(grade.items,filters,now,now,now+1000,'').state,'unavailable');
+});
+
+test('public board is gated by publisher toggle, notice, origin, and rate limiter', async()=>{
+  const db=makeDB(),cat=displayCatalogue([],[],[fuel],[site]),display=displayQuotes([quote],cat,now);
+  await db.batch(displayWrites(db,display,now,now,null));
+  const url='https://fuel.example/api/prices?station=123&grade=U91&dashboard=1',origin='https://kkieren999.github.io';
+  const env={DB:db,PUBLIC_ORIGIN:origin,PUBLIC_LIVE:'1',QLD_NOTICES:`Test notice [${new Date(now+36_000_000).getUTCFullYear()}]`,PRICE_RATE_LIMIT:{limit:async()=>({success:true})}};
+  const req=()=>new Request(url,{headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1'}});
+  assert.equal((await servePublic(new Request(url),env,now)).status,403);
+  assert.equal((await servePublic(req(),{...env,PUBLIC_LIVE:'0'},now)).status,503);
+  assert.equal((await servePublic(req(),{...env,QLD_NOTICES:''},now)).status,503);
+  assert.equal((await servePublic(req(),{...env,PRICE_RATE_LIMIT:{limit:async()=>({success:false})}},now)).status,429);
+  const res=await servePublic(req(),env,now+1000);
+  assert.equal(res.status,200);assert.equal(res.headers.get('Access-Control-Allow-Origin'),origin);assert.equal((await res.json()).selected.tenths,1699);
+  assert.equal((await servePublic(req(),env,now+1_800_000)).status,503);
+});
+
+test('daily history preserves only validated prior-day close near midnight',async()=>{
+  const db=makeDB(),day=brisbaneDay(now),midnight=day*86_400_000-36_000_000,prev=midnight-300_000;
+  const cat=displayCatalogue([],[],[fuel],[site]);
+  const previousQuote={...quote,TransactionDateUtc:new Date(prev-1000).toISOString()};
+  await db.batch(displayWrites(db,displayQuotes([previousQuote],cat,prev),prev,prev,null));
+  await db.batch(displayWrites(db,displayQuotes([quote],cat,now),now,now,{last_success:prev,catalogue_at:prev}));
+  const r=await db.prepare('SELECT market,json_extract(stations_json,?) AS price FROM live_daily WHERE day=? AND grade=?').bind('$."123"',day-1,'U91').first();
+  assert.equal(r.market,1699);assert.equal(r.price,1699);
+});
+

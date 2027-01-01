@@ -31,10 +31,10 @@ export function CycleDial({ board, prefs, date }: { board: Board; prefs?: Prefer
           <p>{range ? (discount ? "Pump prices · " : "Last ") + range.days + " days" : "Recent prices"}</p>
         </div>
         <div className="ft-dial-price-block">
-          <div className="ft-dial-price" aria-label={displayed != null ? displayed + " cents per litre, simulated " + (discount ? "price with " + discount.offer : "pump price") : "Pump price unavailable"}>
+          <div className="ft-dial-price" aria-label={displayed != null ? displayed + " cents per litre, " + (board.source === "demo" ? "simulated " : "reported ") + (discount ? "price with " + discount.offer : "pump price") : "Pump price unavailable"}>
             {displayed == null ? "—" : <>{displayed}<span>¢</span><small>/L</small></>}
           </div>
-          {site&&<p className="ft-dial-station">{site.name}</p>}
+          {site&&<p className="ft-dial-station">{site.name}</p>}{board.source === "qld" && site?.reportedAt && <p className="ft-dial-station">Reported {new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(site.reportedAt)} AEST</p>}
           {discount && <p className="ft-dial-discount">With {discount.offer}</p>}
         </div>
       </div>

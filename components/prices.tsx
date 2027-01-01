@@ -1,4 +1,6 @@
 "use client";
+import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
+
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -192,7 +194,7 @@ function Unavailable({ body }: { body: Exclude<Prices, Board> }) {
       {body.checkedAt && (
         <p className="muted">Last successful check {stamp(body.checkedAt)} AEST</p>
       )}
-      <a href="/replay" className="primary">
+      <a href={uiPath("/replay")} className="primary">
         Open historical replay <ChevronRight size={16} />
       </a>
     </section>
@@ -269,7 +271,7 @@ function ClassicBoard({
     window.history.replaceState(
       null,
       "",
-      "/prices?" + new URLSearchParams({ station, grade, radius: String(radius), view: "board" }),
+      uiPath("/prices?" + new URLSearchParams({ station, grade, radius: String(radius), view: "board" })),
     );
   }
   function choose(station: string) {
@@ -283,13 +285,13 @@ function ClassicBoard({
     <div className="board">
       <header className="top">
         <div className="container header-inner">
-          <a className="wordmark" href="/">
+          <a className="wordmark" href={uiPath("/")}>
             <span className="mark" aria-hidden />
             Fuel<span>Timing</span>
           </a>
           <div className="board-actions">
             {demoAlerts && <PushAlerts board={ready} hostedDemo={hostedDemo} />}
-            <a className="outline archive-link" href="/replay" aria-label="Replay">
+            <a className="outline archive-link" href={uiPath("/replay")} aria-label="Replay">
               <History size={16} />
               <span>Replay</span>
             </a>
@@ -453,7 +455,7 @@ function ClassicBoard({
                         distances, forecasts, comparisons and costs. No republication or direct
                         marketing.
                       </span>
-                      <p>{ready.notice}</p>
+                      <p style={{whiteSpace:"pre-wrap"}}>{ready.notice}</p>
                     </>
                   )}
                 </footer>

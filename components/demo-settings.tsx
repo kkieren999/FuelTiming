@@ -1,3 +1,4 @@
+import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
 import { useState } from "react";
 import {
   BriefcaseBusiness,
@@ -99,7 +100,7 @@ export function DemoWallet({ board, prefs, update, date, viewStation }: Props & 
         <p>
           {supportsLock(prefs.grade)
             ? "Model a lock for seven calendar days. This won’t create or redeem a lock with 7-Eleven."
-            : "Fuel Lock is unavailable for " + fuelName[prefs.grade] + " in the demo."}
+            : "Fuel Lock is unavailable for " + fuelName[prefs.grade] + (publicLive ? "." : " in the demo.")}
         </p>
         {lock && (
           <div className="ft-lock">
@@ -286,29 +287,26 @@ export function DemoSettings({
       </section>
       <section className="ft-card">
         <h2>Data source</h2>
-        <p><strong>Simulated Queensland prices</strong> · not live advice.</p>
-        <p>Brisbane timing model: E10 &amp; U91. {board?.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</p>
-        <p>
-          Changing your favourite leaves existing alerts in place. Use the bell to switch alerts to
-          another station or grade.
-        </p>
+        <p><strong>{publicLive ? "Queensland fuel price reporting scheme" : "Simulated Queensland prices"}</strong>{publicLive ? " · reported pump prices" : " · not live advice."}</p>
+        <p>{publicLive ? "Live history is being collected. Live forecasts and push alerts are not available yet." : <>Brisbane timing model: E10 &amp; U91. {board?.timing && <>Simulated day {board.timing.day+1} · {board.timing.stepSeconds===10?"10-second":"5-minute"} replay step.</>}</>}</p>
+        {!publicLive && <p>Changing your favourite leaves existing alerts in place. Use the bell to switch alerts to another station or grade.</p>}
         <a
           className="ft-linkrow"
-          href={
+          href={uiPath(
             "/prices?view=board&grade=" +
             prefs.grade +
             (prefs.primary ? "&station=" + prefs.primary : "")
-          }
+          )}
         >
           Price comparison board
           <ChevronRight size={16} />
         </a>
-        <a className="ft-linkrow" href="/replay">
+        <a className="ft-linkrow" href={uiPath("/replay")}>
           Historical replay · Brisbane E10 &amp; U91
           <ChevronRight size={16} />
         </a>
         <p>
-          Simulated prices. Locations adapted from State of Queensland (Queensland Treasury) fuel
+          {publicLive ? "Historical replay only. " : "Simulated prices. "}Locations adapted from State of Queensland (Queensland Treasury) fuel
           reporting data for{" "}
           <a href="https://www.data.qld.gov.au/dataset/fuel-price-reporting-2025">2025</a> and{" "}
           <a href="https://www.data.qld.gov.au/dataset/fuel-price-reporting-2026">2026</a> under{" "}

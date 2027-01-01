@@ -539,3 +539,6 @@
 }
 
 .ft-options .ft-wallet-alternative { margin-top: 0; padding: 15px 17px; }
+
+/* Live feed attribution is intentionally visible, not hidden in a dialog. */
+.ft-live-attribution p { font-size: .78rem; line-height: 1.55; overflow-wrap: anywhere; }

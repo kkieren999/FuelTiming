@@ -1,3 +1,4 @@
+import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
 import { useEffect, useRef, useState } from "react";
 import type { Filters, Prices } from "../lib/board";
 
@@ -6,12 +7,11 @@ export function usePrices(filters: Filters | null, dashboard = false) {
   const [busy, setBusy] = useState(false);
   const refresh = useRef<() => void>(() => {});
   const url = filters
-    ? "/api/prices?" +
-      new URLSearchParams({
+    ? pricesPath(new URLSearchParams({
         ...filters,
         ...(dashboard ? { dashboard: "1" } : {}),
         radius: String(filters.radius),
-      })
+      }))
     : "";
   useEffect(() => {
     if (!url) return;
@@ -82,7 +82,7 @@ export function usePrices(filters: Filters | null, dashboard = false) {
     dashboard &&
     result?.url !== url &&
     last?.state === "ready" &&
-    last.source === "demo" &&
+    (last.source === "demo" || (publicLive && last.source === "qld")) &&
     last.grade === filters?.grade &&
     (result?.expires ?? 0) > Date.now();
   const previous = changing ? last : undefined;

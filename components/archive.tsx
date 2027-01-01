@@ -1,4 +1,6 @@
 "use client";
+import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
+
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -59,7 +61,7 @@ export default function Home() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
-    fetch("/market.json", { signal: abort.signal })
+    fetch(uiPath("/market.json"), { signal: abort.signal })
       .then((res) => {
         if (!res.ok) throw Error();
         return res.json();
@@ -178,7 +180,7 @@ function Dashboard({ data }: { data: Market }) {
             <Logo />
           </button>
           <nav aria-label="Primary">
-            <a href={`/prices?station=${station.id}&grade=${grade}`}>
+            <a href={uiPath(`/prices?station=${station.id}&grade=${grade}`)}>
               <Radio />
               Prices
             </a>

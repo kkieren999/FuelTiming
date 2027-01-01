@@ -1,3 +1,4 @@
+import { publicLive, uiPath, pricesPath } from "./public-deployment";
 import type { MapSite } from "./board";
 import { fillQuote, type Preferences } from "./demo-preferences";
 import { distance } from "./replay";
@@ -80,7 +81,7 @@ export function brandLogo(site: Pick<MapSite, "brand" | "name">) {
     else if (/^Ampol Foodary\b/i.test(site.name)) brand = "Ampol";
   }
   const filename = brands.get(brand);
-  return filename ? "/brands/" + filename : null;
+  return filename ? uiPath("/brands/" + filename) : null;
 }
 
 // Use a text fallback for independent stations without a verified brand mark.

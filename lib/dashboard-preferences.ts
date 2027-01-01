@@ -1,3 +1,4 @@
+import { publicLive, uiPath, pricesPath } from "./public-deployment";
 import { defaultStation, type Board, type Filters, type PriceRow } from "./board";
 import type { Preferences } from "./demo-preferences";
 import type { Fuel } from "./fuels";
@@ -31,5 +32,5 @@ export function dashboardFilters(current:Filters|null,grade:Fuel,chosen?:Dashboa
 export function dashboardStationSearchUrl(query:string,grade:Fuel,stationId?:string|null):string|null {
   const q=query.trim();
   if(q.length<2||q.length>80)return null;
-  return "/api/prices?"+new URLSearchParams({q,grade,station:stationId??defaultStation,sort:"distance",radius:"5"});
+  return pricesPath(new URLSearchParams({q,grade,station:stationId??defaultStation,sort:"distance",radius:"5"}));
 }

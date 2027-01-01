@@ -42,7 +42,7 @@ function Phase({ board }: { board: Board }) {
       {range ? (
         <>
           <p>
-            The simulated median is{" "}
+            {board.source === "demo" ? "The simulated median is" : "The last recorded daily median is"}{" "}
             {range.gap === 0 ? <strong>at</strong> : <strong>{cents(range.gap)}/L above</strong>}{" "}
             its <span className="fc-low">{range.days}-day low.</span>
           </p>
@@ -59,7 +59,7 @@ function Phase({ board }: { board: Board }) {
           )}
         </>
       ) : (
-        <p>Waiting for enough Queensland prices to compare.</p>
+        <p>{board.source === "qld" ? "Collecting daily closing prices for the Queensland market." : "Waiting for enough Queensland prices to compare."}</p>
       )}
     </section>
   );
@@ -377,7 +377,7 @@ export function Cycle({ board, primary, choose, viewStation }: Props) {
             range={range}
           />
         ) : (
-          <p className="fc-empty">Price history is unavailable for this station.</p>
+          <p className="fc-empty">{board.source === "qld" ? "Live daily price history is being collected." : "Price history is unavailable for this station."}</p>
         )}
       </section>
       {board.timing ? (
@@ -389,7 +389,7 @@ export function Cycle({ board, primary, choose, viewStation }: Props) {
           </section>}
         </>
       ) : (
-        <p className="fc-note">Forecasts cover E10 and U91 in the Brisbane model area only.</p>
+        <p className="fc-note">{board.source === "qld" ? "Live forecasts are not enabled until sufficient price history is collected and validated." : "Forecasts cover E10 and U91 in the Brisbane model area only."}</p>
       )}
     </div>
   );

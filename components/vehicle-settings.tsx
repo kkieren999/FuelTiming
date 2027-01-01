@@ -1,4 +1,6 @@
 "use client";
+import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
+
 import {useEffect,useRef,useState} from "react";
 import {CarFront,ChevronDown,Plus,Search,X} from "lucide-react";
 import {registrationStates,normalisePlate,validPlate,emptyVehicleDetails,cleanVehicleDetails,type RegoState} from "../lib/vehicle-profile";
@@ -20,6 +22,7 @@ export function VehicleSettings({garage,loaded,fills,now,onSelect,onSave,onArchi
  const dialog=useRef<HTMLDialogElement>(null),pending=useRef<AbortController|null>(null);
  const efficiency=vehicleConsumption(fills,selected,now),routine=learnedRoutine(fills,selected.id,new Date(now).toISOString()),spend=vehicleSpend(fills,selected.id,now);
  useEffect(()=>{
+  if (publicLive) return;
   const controller=new AbortController();fetch("/api/vehicle",{signal:controller.signal,cache:"no-store"}).then(r=>r.ok?r.json():null).then(r=>setAvailable(r?.available===true)).catch(()=>{});
   return()=>{controller.abort();pending.current?.abort()};
  },[]);

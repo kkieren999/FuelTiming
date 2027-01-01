@@ -1,5 +1,6 @@
 // FuelTiming: private Cloudflare staging collector. No licensed data leaves D1.
 // Reference: Queensland Fuel Prices Direct API (OUT) v1.7.
+import {displayCatalogue,displayQuotes,displayWrites,servePublic} from './public-board.mjs';
 const HOST = 'https://fppdirectapi-prod.fuelpricesqld.com.au';
 const C = '?countryId=21';
 const Q = C + '&geoRegionLevel=3&geoRegionId=1';
@@ -125,30 +126,43 @@ async function readSnapshot(db, kind) {
   try { return JSON.parse(result.results.map(r => r.payload).join('')); } catch { fail('snapshot_corrupt'); }
 }
 
-export async function sync(env, at = Date.now(), request = fetch) {
+export async function sync(env, at = Date.now(), request = fetch, initialOnly = false) {
   const db = env.DB;
-  const lease = await db.prepare("UPDATE sync_status SET state='syncing',last_attempt=?,lease_until=?,error_code=NULL WHERE id=1 AND lease_until<=? AND last_attempt<=? AND state NOT IN ('auth_error','config_error')").bind(at, at + 240_000, at, at - 60_000).run();
+  const initial = initialOnly ? ' AND last_attempt=0' : '';
+  const lease = await db.prepare("UPDATE sync_status SET state='syncing',last_attempt=?,lease_until=?,error_code=NULL WHERE id=1 AND lease_until<=? AND last_attempt<=? AND state NOT IN ('auth_error','config_error')" + initial).bind(at, at + 240_000, at, at - 60_000).run();
   if (!lease.meta.changes) return 'skipped';
   try {
     const token = env.QLD_FUEL_TOKEN?.trim();
     if (!token || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) fail('invalid_token_format');
-    const state = await db.prepare('SELECT catalogue_at,catalogue_attempt,price_count FROM sync_status WHERE id=1').first();
-    let catalogue;
+    const state = await db.prepare('SELECT catalogue_at,catalogue_attempt,price_count,last_success FROM sync_status WHERE id=1').first();
+    let catalogue, displayCat, catalogueAt=state.catalogue_at;
     if (at - state.catalogue_at >= DAY) {
       if (at - state.catalogue_attempt < DAY) fail('catalogue_retry_wait');
       await db.prepare('UPDATE sync_status SET catalogue_attempt=? WHERE id=1').bind(at).run();
       const responses = await Promise.all(CATALOG.map(([, path, key]) => getFeed(token, path, key, request)));
       catalogue = catalogueIndex(responses[3].rows, responses[2].rows);
+      displayCat=displayCatalogue(responses[0].rows,responses[1].rows,responses[2].rows,responses[3].rows);
       const checked = Date.now();
+      catalogueAt=checked;
       const statements = CATALOG.flatMap(([kind], i) => snapshotWrites(db, kind, responses[i].raw, responses[i].rows.length, checked));
       statements.push(...snapshotWrites(db, 'catalogue-index', JSON.stringify(catalogue), catalogue.sites.length, checked));
+      statements.push(...snapshotWrites(db, 'display-catalogue', JSON.stringify(displayCat), displayCat.sites.length, checked));
       statements.push(db.prepare('UPDATE sync_status SET catalogue_at=?,station_count=?,grade_count=? WHERE id=1').bind(checked, catalogue.sites.length, catalogue.fuels.length));
       await db.batch(statements);
-    } else catalogue = await readSnapshot(db, 'catalogue-index');
+    } else {
+      catalogue = await readSnapshot(db, 'catalogue-index');
+      try{displayCat=await readSnapshot(db,'display-catalogue');}
+      catch{
+        const raw=await Promise.all(CATALOG.map(([kind])=>readSnapshot(db,kind)));
+        displayCat=displayCatalogue(...raw.map((x,i)=>extractRows(x,CATALOG[i][2])));
+        await db.batch(snapshotWrites(db,'display-catalogue',JSON.stringify(displayCat),displayCat.sites.length,catalogueAt));
+      }
+    }
     const response = await getFeed(token, '/Price/GetSitesPrices' + Q, 'SitePrices', request);
     const checked = Date.now();
     const stats = inspectPrices(response.rows, catalogue, checked, state.price_count);
     const writes = snapshotWrites(db, 'prices', response.raw, stats.count, checked);
+    writes.push(...displayWrites(db,displayQuotes(response.rows,displayCat,checked),checked,catalogueAt,state));
     writes.push(db.prepare("UPDATE sync_status SET state='ready',last_success=?,lease_until=0,error_code=NULL,price_count=?,reporting_sites=?,stockouts=?,invalid_count=?,newest_report_at=? WHERE id=1").bind(checked, stats.count, stats.reportingSites, stats.stockouts, stats.invalid, stats.newest));
     await db.batch(writes);
     return 'ready';
@@ -161,9 +175,10 @@ export async function sync(env, at = Date.now(), request = fetch) {
 }
 
 export default {
-  fetch() {
-    // Do not return snapshots, credentials, or any licensed data publicly.
-    return Response.json({service:'FuelTiming',mode:'staging',liveDisplay:false}, {headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  async fetch(request, env) {
+    try{return await servePublic(request,env);}
+    catch{return Response.json({state:'unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
   },
   async scheduled(event, env) { await sync(env, Date.now()); },
 };
+
