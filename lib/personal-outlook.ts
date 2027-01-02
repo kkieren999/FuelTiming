@@ -31,7 +31,7 @@ export function personalOutlook(cadence:Cadence|null|undefined,now:number,select
   const days=Math.max(0,Math.ceil(remaining-1e-9));
   const refillLabel=days===0?"Around now":days===1?"Within 1 day":"In about "+days+" days";
   const source=cadence.source??"recorded";
-  const base={refillLabel,source};
+  const base:Pick<PersonalOutlook,"refillLabel"|"source">={refillLabel,source};
   if(days===0)return {...base,verdict:"FILL UP",title:"Your usual refill time is here",
     message:"Check your fuel gauge and consider filling up if you need fuel.",evaluationDays:null};
   if(days>5){
