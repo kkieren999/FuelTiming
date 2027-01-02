@@ -309,7 +309,6 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             {tab !== "settings" && gradePicker}
           </div>
         )}
-        {publicLive&&ready?.catalogueDelayed&&<p className="ft-note" role="status">Prices are up to date. The station directory refresh is delayed; station details may be older than usual.</p>}
         {(storageFailed||garageStorageFailed) && (
           <p className="ft-note" role="status">
             Your browser blocked saving. Changes last until you close or refresh this page.

@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS sync_status (
   catalogue_attempt INTEGER NOT NULL DEFAULT 0,
   catalogue_error_code TEXT,
   catalogue_failure_at INTEGER NOT NULL DEFAULT 0,
+  catalogue_retry_at INTEGER NOT NULL DEFAULT 0,
   station_count INTEGER NOT NULL DEFAULT 0,
   grade_count INTEGER NOT NULL DEFAULT 0,
   price_count INTEGER NOT NULL DEFAULT 0,

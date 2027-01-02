@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { CATALOGUE_MAX_AGE, CATALOGUE_REFRESH_INTERVAL, feedValidity } from './feed-policy.mjs';
+import { CATALOGUE_MAX_AGE, CATALOGUE_REFRESH_INTERVAL, CATALOGUE_RETRY_DELAY, feedValidity } from './feed-policy.mjs';
 import { readFileSync } from 'node:fs';
 import { catalogueIndex, timestamp, inspectPrices, splitPayload, sync } from './worker.mjs';
 import seed from './learning-seed.mjs';
@@ -168,6 +168,56 @@ test('auth denial takes precedence over simultaneous catalogue timeout; do not c
  assert(!f.paths.includes(PRICE_PATH));
  const status=await db.prepare('SELECT * FROM sync_status').first();assert.equal(status.error_code,'http_401');assert.equal(status.catalogue_error_code,'http_401');
  assert.equal(await sync(env,now+300000,request),'skipped');
+});
+
+test('a partial catalogue failure gets one delayed retry of only the failed endpoint',async()=>{
+ const {db,env}=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000);
+ const missing='/Subscriber/GetFullSiteDetails',partial=testFeed(p=>p===missing?TIMEOUT():null);
+ assert.equal(await sync(env,now,partial.request),'ready');
+ assert.equal(partial.paths.length,5);
+ const failed=await db.prepare('SELECT * FROM sync_status').first();
+ assert(failed.catalogue_retry_at>=now+CATALOGUE_RETRY_DELAY);
+ assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM snapshots WHERE kind LIKE 'catalogue-pending-%'").first()).n,3);
+ const before=testFeed();assert.equal(await sync(env,now+5*60000,before.request),'ready');assert.deepEqual(before.paths,[PRICE_PATH]);
+ const recovery=testFeed();assert.equal(await sync(env,failed.catalogue_retry_at,recovery.request),'ready');assert.deepEqual(recovery.paths,[missing,PRICE_PATH]);
+ const recovered=await db.prepare('SELECT * FROM sync_status').first();
+ assert.equal(recovered.catalogue_error_code,null);assert.equal(recovered.catalogue_retry_at,0);
+ assert.equal(recovered.catalogue_at,Math.min(Date.now(),failed.catalogue_attempt));
+ assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM snapshots WHERE kind LIKE 'catalogue-pending-%'").first()).n,0);
+ assert.equal((await db.prepare("SELECT checked_at FROM snapshots WHERE kind='brands'").first()).checked_at,recovered.catalogue_at);
+ const routine=testFeed();assert.equal(await sync(env,failed.catalogue_retry_at+300000,routine.request),'ready');assert.deepEqual(routine.paths,[PRICE_PATH]);
+});
+test('a failed recovery is consumed, with no extra early retry',async()=>{
+ const {db,env}=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000);
+ const first=testFeed(TIMEOUT);assert.equal(await sync(env,now,first.request),'ready');
+ const failed=await db.prepare('SELECT * FROM sync_status').first();
+ assert(failed.catalogue_retry_at>=now+CATALOGUE_RETRY_DELAY);
+ const again=testFeed(TIMEOUT);assert.equal(await sync(env,failed.catalogue_retry_at,again.request),'ready');assert.equal(again.paths.length,5);
+ const exhausted=await db.prepare('SELECT * FROM sync_status').first();assert.equal(exhausted.catalogue_retry_at,0);
+ const later=testFeed();assert.equal(await sync(env,failed.catalogue_retry_at+3600000,later.request),'ready');assert.deepEqual(later.paths,[PRICE_PATH]);
+ assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM snapshots WHERE kind LIKE 'catalogue-pending-%'").first()).n,0);
+});
+test('provider Retry-After delays recovery and rate limiting does not trigger recovery',async()=>{
+ const {db,env}=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000);
+ const all=testFeed(),blocked=async(url,options)=>new URL(url).pathname==='/Subscriber/GetCountryBrands'?new Response('',{status:503,headers:{'Retry-After':'7200'}}):all.request(url,options);
+ assert.equal(await sync(env,now,blocked),'ready');
+ const failed=await db.prepare('SELECT * FROM sync_status').first();
+ assert(failed.catalogue_retry_at>=now+7200000);
+ const early=testFeed();assert.equal(await sync(env,now+CATALOGUE_RETRY_DELAY,early.request),'ready');assert.deepEqual(early.paths,[PRICE_PATH]);
+ const other=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000),normal=testFeed();
+ const limited=async(url,options)=>new URL(url).pathname==='/Subscriber/GetCountryBrands'?new Response('',{status:429}):normal.request(url,options);
+ assert.equal(await sync(other.env,now,limited),'feed_error');
+ const status=await other.db.prepare('SELECT * FROM sync_status').first();
+ assert.equal(status.catalogue_retry_at,0);assert.equal(status.catalogue_error_code,'http_429');assert(!normal.paths.includes(PRICE_PATH));
+});
+test('initial outage schedules recovery without serving an unvalidated directory',async()=>{
+ const db=makeDB(),env={DB:db,QLD_FUEL_TOKEN:TOKEN},first=testFeed(TIMEOUT);
+ assert.equal(await sync(env,now,first.request),'feed_error');assert.equal(first.paths.length,4);
+ const failed=await db.prepare('SELECT * FROM sync_status').first();
+ assert.equal(failed.catalogue_at,0);assert(failed.catalogue_retry_at>=now+CATALOGUE_RETRY_DELAY);
+ const recovery=testFeed();assert.equal(await sync(env,failed.catalogue_retry_at,recovery.request),'ready');
+ assert.equal(recovery.paths.length,5);
+ assert.equal((await db.prepare('SELECT catalogue_retry_at FROM sync_status').first()).catalogue_retry_at,0);
 });
 
 test('only exact supported fuel grades are mapped and live board labels are factual', () => {

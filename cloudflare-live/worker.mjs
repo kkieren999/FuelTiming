@@ -1,6 +1,6 @@
 // FuelTiming: private Cloudflare staging collector. No licensed data leaves D1.
 // Reference: Queensland Fuel Prices Direct API (OUT) v1.7.
-import { CATALOGUE_REFRESH_INTERVAL, catalogueUsable } from './feed-policy.mjs';
+import { CATALOGUE_REFRESH_INTERVAL, CATALOGUE_RETRY_DELAY, catalogueUsable } from './feed-policy.mjs';
 import { scanAlerts } from './live-push.mjs';
 import { trackPerformance } from './performance.mjs';
 import { trainGrade } from './learning.mjs';
@@ -17,7 +17,7 @@ const CATALOG = [
 ];
 
 class FeedError extends Error {
-  constructor(code) { super(code); this.code = code; }
+  constructor(code, retryNotBefore=0) { super(code); this.code = code; this.retryNotBefore=retryNotBefore; }
 }
 const fail = code => { throw new FeedError(code); };
 
@@ -82,7 +82,11 @@ async function getFeed(token, path, key, request = fetch) {
   try {
     response = await request(HOST + path, { headers: { Accept: 'application/json', Authorization: 'FPDAPI SubscriberToken=' + token }, redirect: 'error', signal: AbortSignal.timeout(20_000) });
   } catch (e) { fail(e?.name==='TimeoutError'||e?.name==='AbortError'?'upstream_timeout':'upstream_network'); }
-  if (response.status !== 200) fail('http_' + response.status);
+  if (response.status !== 200) {
+    const header=response.headers.get('Retry-After');
+    const retryNotBefore=header&&/^\d+$/.test(header.trim())?Date.now()+Number(header)*1000:header?Date.parse(header):0;
+    throw new FeedError('http_'+response.status,Number.isFinite(retryNotBefore)?retryNotBefore:0);
+  }
   const reader = response.body?.getReader();
   if (!reader) fail('empty_response');
   let total = 0, raw = '';
@@ -122,11 +126,33 @@ function snapshotWrites(db, kind, raw, count, checkedAt) {
   ];
 }
 
-async function readSnapshot(db, kind) {
-  const meta = await db.prepare('SELECT chunk_count FROM snapshots WHERE kind=?').bind(kind).first();
+async function readSnapshotRaw(db, kind, expectedAt=null) {
+  const meta = await db.prepare('SELECT chunk_count,checked_at FROM snapshots WHERE kind=?').bind(kind).first();
   const result = await db.prepare('SELECT part,payload FROM snapshot_chunks WHERE kind=? ORDER BY part').bind(kind).all();
-  if (!meta || result.results.length !== meta.chunk_count || result.results.some((r, i) => r.part !== i)) fail('snapshot_missing');
-  try { return JSON.parse(result.results.map(r => r.payload).join('')); } catch { fail('snapshot_corrupt'); }
+  if (!meta || (expectedAt!==null&&meta.checked_at!==expectedAt) || result.results.length !== meta.chunk_count || result.results.some((r, i) => r.part !== i)) fail('snapshot_missing');
+  return result.results.map(r => r.payload).join('');
+}
+function parseSnapshot(raw) {
+  try { return JSON.parse(raw); } catch { fail('snapshot_corrupt'); }
+}
+async function readSnapshot(db,kind){return parseSnapshot(await readSnapshotRaw(db,kind));}
+const PENDING_PREFIX='catalogue-pending-';
+const cleanupPending=db=>[
+  db.prepare("DELETE FROM snapshot_chunks WHERE kind LIKE 'catalogue-pending-%'"),
+  db.prepare("DELETE FROM snapshots WHERE kind LIKE 'catalogue-pending-%'"),
+];
+const transientCatalogueError=e=>e instanceof FeedError&&['upstream_timeout','upstream_network','response_unreadable','http_500','http_502','http_503','http_504'].includes(e.code);
+async function stagedCatalogue(db,attempt){
+  const pending=await db.prepare("SELECT kind,checked_at FROM snapshots WHERE kind LIKE 'catalogue-pending-%'").all();
+  const result=new Map();
+  for(const [kind,,key]of CATALOG){
+    const saved=pending.results.find(x=>x.kind===PENDING_PREFIX+kind);
+    if(!saved)continue;
+    if(saved.checked_at!==attempt)fail('staged_catalogue_invalid');
+    const raw=await readSnapshotRaw(db,saved.kind,attempt);
+    result.set(kind,{raw,rows:extractRows(parseSnapshot(raw),key)});
+  }
+  return result;
 }
 
 export async function sync(env, at = Date.now(), request = fetch, initialOnly = false) {
@@ -137,34 +163,54 @@ export async function sync(env, at = Date.now(), request = fetch, initialOnly = 
   try {
     const token = env.QLD_FUEL_TOKEN?.trim();
     if (!token || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) fail('invalid_token_format');
-    const state = await db.prepare('SELECT catalogue_at,catalogue_attempt,catalogue_error_code,station_count,grade_count,price_count,last_success FROM sync_status WHERE id=1').first();
+    const state = await db.prepare('SELECT catalogue_at,catalogue_attempt,catalogue_error_code,catalogue_retry_at,station_count,grade_count,price_count,last_success FROM sync_status WHERE id=1').first();
     let catalogue, displayCat, catalogueAt=state.catalogue_at;
     const refreshDue=at-state.catalogue_at>=CATALOGUE_REFRESH_INTERVAL;
     const attemptDue=at-state.catalogue_attempt>=CATALOGUE_REFRESH_INTERVAL;
-    // Never make extra catalogue requests after a failure: the daily request
-    // budget remains separate from rapid price polls.
-    if(refreshDue&&attemptDue){
-      await db.prepare('UPDATE sync_status SET catalogue_attempt=? WHERE id=1').bind(at).run();
+    // A normal catalogue refresh is daily. One delayed, failure-only recovery
+    // attempt is consumed before fetching; successful parts are staged privately
+    // so a partial failure cannot cause the good endpoints to be called twice.
+    const retryDue=state.catalogue_retry_at>0&&at>=state.catalogue_retry_at;
+    const recovery=refreshDue&&!attemptDue&&retryDue;
+    const primary=refreshDue&&attemptDue&&(!state.catalogue_retry_at||retryDue);
+    if(primary||recovery){
+      await db.batch([...(primary?cleanupPending(db):[]),db.prepare('UPDATE sync_status SET catalogue_attempt=?,catalogue_retry_at=0 WHERE id=1').bind(at)]);
+      let retryAt=0,stageWrites=[];
       try {
-        // Inspect all four outcomes; an auth denial must not be hidden by a
-        // faster network error from a different catalogue request.
-        const outcomes=await Promise.allSettled(CATALOG.map(([,path,key])=>getFeed(token,path,key,request)));
+        const staged=recovery?await stagedCatalogue(db,state.catalogue_attempt):new Map();
+        const outcomes=await Promise.allSettled(CATALOG.map(([kind,path,key])=>staged.has(kind)?staged.get(kind):getFeed(token,path,key,request)));
         const failures=outcomes.filter(x=>x.status==='rejected').map(x=>x.reason);
-        if(failures.length)throw failures.find(x=>x instanceof FeedError&&['http_401','http_403'].includes(x.code))||failures.find(x=>x instanceof FeedError&&x.code==='http_429')||failures[0];
+        if(failures.length){
+          const auth=failures.find(x=>x instanceof FeedError&&['http_401','http_403'].includes(x.code));
+          const rateLimit=failures.find(x=>x instanceof FeedError&&x.code==='http_429');
+          const nonTransient=failures.find(x=>!transientCatalogueError(x));
+          if(primary&&failures.every(transientCatalogueError)){
+            retryAt=Math.max(Math.max(at,Date.now())+CATALOGUE_RETRY_DELAY,...failures.map(x=>x.retryNotBefore||0));
+            // Retry-After may defer the next call further. If it exceeds a day,
+            // a clean daily attempt will replace these temporary parts instead.
+            stageWrites=CATALOG.flatMap(([kind],i)=>outcomes[i].status==='fulfilled'?snapshotWrites(db,PENDING_PREFIX+kind,outcomes[i].value.raw,outcomes[i].value.rows.length,at):[]);
+          }
+          throw auth||rateLimit||nonTransient||failures[0];
+        }
         const responses=outcomes.map(x=>x.value);
         const nextIndex=catalogueIndex(responses[3].rows,responses[2].rows);
         const nextDisplay=displayCatalogue(responses[0].rows,responses[1].rows,responses[2].rows,responses[3].rows);
         if(nextIndex.sites.length<Math.ceil(state.station_count*.9)||nextIndex.fuels.length<Math.ceil(state.grade_count*.9))fail('insufficient_catalogue_coverage');
         const checked=Date.now();
-        const statements=CATALOG.flatMap(([kind],i)=>snapshotWrites(db,kind,responses[i].raw,responses[i].rows.length,checked));
-        statements.push(...snapshotWrites(db,'catalogue-index',JSON.stringify(nextIndex),nextIndex.sites.length,checked));
-        statements.push(...snapshotWrites(db,'display-catalogue',JSON.stringify(nextDisplay),nextDisplay.sites.length,checked));
-        statements.push(db.prepare('UPDATE sync_status SET catalogue_at=?,station_count=?,grade_count=?,catalogue_error_code=NULL,catalogue_failure_at=0 WHERE id=1').bind(checked,nextIndex.sites.length,nextIndex.fuels.length));
+        // A recovered directory is as old as its earliest component, not the
+        // instant at which the last failed request finally succeeded.
+        const directoryChecked=staged.size?Math.min(checked,state.catalogue_attempt):checked;
+        const statements=CATALOG.flatMap(([kind],i)=>snapshotWrites(db,kind,responses[i].raw,responses[i].rows.length,staged.has(kind)?directoryChecked:checked));
+        statements.push(...snapshotWrites(db,'catalogue-index',JSON.stringify(nextIndex),nextIndex.sites.length,directoryChecked));
+        statements.push(...snapshotWrites(db,'display-catalogue',JSON.stringify(nextDisplay),nextDisplay.sites.length,directoryChecked));
+        statements.push(...cleanupPending(db));
+        statements.push(db.prepare('UPDATE sync_status SET catalogue_at=?,station_count=?,grade_count=?,catalogue_error_code=NULL,catalogue_failure_at=0,catalogue_retry_at=0 WHERE id=1').bind(directoryChecked,nextIndex.sites.length,nextIndex.fuels.length));
         await db.batch(statements);
-        catalogue=nextIndex;displayCat=nextDisplay;catalogueAt=checked;
+        catalogue=nextIndex;displayCat=nextDisplay;catalogueAt=directoryChecked;
       } catch(e) {
         const code=e instanceof FeedError?e.code:'storage_or_runtime_error';
-        await db.prepare('UPDATE sync_status SET catalogue_error_code=?,catalogue_failure_at=? WHERE id=1').bind(code,Date.now()).run();
+        await db.batch([...cleanupPending(db),...stageWrites,db.prepare('UPDATE sync_status SET catalogue_error_code=?,catalogue_failure_at=?,catalogue_retry_at=? WHERE id=1').bind(code,Date.now(),retryAt)]);
+        // Retry timestamps are stored privately; no raw responses or tokens logged.
         // Respect an explicit auth denial/rate limit. No cached data bypass.
         if(['http_401','http_403','http_429'].includes(code))throw e;
         if(!catalogueUsable(catalogueAt,at))throw e;
@@ -173,7 +219,7 @@ export async function sync(env, at = Date.now(), request = fetch, initialOnly = 
       }
     }
     if(!catalogue){
-      if(!catalogueUsable(catalogueAt,at))fail(refreshDue&&!attemptDue?'catalogue_expired':'catalogue_missing');
+      if(!catalogueUsable(catalogueAt,at))fail(catalogueAt>0?'catalogue_expired':'catalogue_missing');
       if(refreshDue&&!attemptDue&&!state.catalogue_error_code){
         await db.prepare("UPDATE sync_status SET catalogue_error_code=COALESCE(catalogue_error_code,'previous_refresh_failed'),catalogue_failure_at=CASE WHEN catalogue_failure_at=0 THEN catalogue_attempt ELSE catalogue_failure_at END WHERE id=1").run();
       }
