@@ -133,18 +133,18 @@ const routineLabel=(p:PersonalFuel)=>{
   return r<=0?"Around now":"In "+dayCount(Math.ceil(r));
 };
 
-export function RangeControl({personal,live=false,compact=false}:{personal:PersonalFuel;live?:boolean;compact?:boolean}) {
+export function RangeControl({personal,live=false}:{personal:PersonalFuel;live?:boolean}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [days,setDays]=useState("");
   const result=personal.result;
-  const label=compact?personal.activeConfirmation?"Manage refill plan":"Plan a refill":result.action==="CHECK RANGE"?"Set waiting limit":personal.activeConfirmation?"Update waiting limit":"Confirm waiting limit";
+  const label=result.action==="CHECK RANGE"?"Set waiting limit":personal.activeConfirmation?"Update waiting limit":"Confirm waiting limit";
   const chosen=personal.activeConfirmation?.maxSafeWaitDays;
   const value=result.action==="CHECK RANGE"?(chosen===undefined?"Set time":"Reconfirm"):chosen===0?"Today":chosen===undefined?"Set time":dayCount(chosen);
   return <>
-    <button className={compact?"ft-fuel-plan":"ft-dial-range"} aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
-      <span><Gauge size={18} aria-hidden="true"/>{compact?label:result.action==="CHECK RANGE"?"When do you need fuel?":"Confirmed waiting limit"}</span><span>{compact&&!personal.activeConfirmation?null:value}<ChevronDown size={16} aria-hidden="true"/></span>
+    <button className="ft-dial-range" aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
+      <span><Gauge size={18} aria-hidden="true"/>{result.action==="CHECK RANGE"?"When do you need fuel?":"Confirmed waiting limit"}</span><span>{value}<ChevronDown size={16} aria-hidden="true"/></span>
     </button>
-    {!compact && chosen!==undefined && chosen>0 && result.action!=="CHECK RANGE" && result.deadlineAt &&
+    {chosen!==undefined && chosen>0 && result.action!=="CHECK RANGE" && result.deadlineAt &&
       <small className="ft-range-note">{result.remainingMs===0?"Your waiting limit has arrived.":"Waiting limit: "+new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Australia/Brisbane"}).format(new Date(result.deadlineAt))}</small>}
     <dialog ref={dialog} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
       <div className="ft-person-inner">
@@ -229,7 +229,6 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
         <small>{c.medianDays===null?"Learning your routine":c.source?(c.lastFillAt?"Estimated next refill: "+routineLabel(personal).toLowerCase():"Starting routine: every "+Number(c.medianDays.toFixed(1))+" days"):c.consistency==="regular"?"Usual refill every "+Number(c.medianDays.toFixed(1))+" days":"Your refill intervals vary"}</small>
         <button type="button" onClick={()=>{setPeriod("all");hist.current?.showModal()}}>View history</button>
       </div>
-      {board?.source==="qld"&&!personal.sample&&(personal.quote||personal.activeConfirmation)&&<RangeControl personal={personal} live compact/>}
       {personal.sample&&<button type="button" className="ft-sample-exit" onClick={()=>{personal.endSample();setNotice("")}}>Exit simulated history</button>}
       {personal.storageFailed&&<p className="ft-fuel-notice" role="status">Your browser blocked saving; entries are only in this session.</p>}
       {notice&&<p className="ft-fuel-notice" role="status">{notice}</p>}

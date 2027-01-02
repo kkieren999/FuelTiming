@@ -111,7 +111,8 @@ function Dashboard({
       <TodayOrLater
         board={board} now={personal.clock} horizon={rec.horizon} litres={personal.sample && personal.learning.typicalLitres!==null && personal.learning.typicalLitres>=5 && personal.learning.typicalLitres<=100?Math.round(personal.learning.typicalLitres):prefs.litres}
         forecastDays={prefs.forecastDays} onForecastDays={onForecastDays}
-        recommendation={board.source==="qld" ? (personal.activeConfirmation||personal.activeSession?rec:undefined) : personalEnabled ? rec : undefined}
+        cadence={board.source==="qld" && personalEnabled && personal.loaded ? personal.card.cadence : undefined}
+        recommendation={board.source==="demo" && personalEnabled ? rec : undefined}
         rangeControl={personalEnabled && board.source==="demo" ? <RangeControl personal={personal}/> : undefined}
         sample={personalEnabled && personal.sample}
         unavailable={unavailable}

@@ -12,6 +12,7 @@ import { LIVE_MODEL } from "../lib/live-forecast";
 import { frozenForecast, liveForecast } from "../lib/dashboard-personal";
 import { recommend } from "../lib/personal-timing";
 import { initialPreferences } from "../lib/demo-preferences";
+import { estimateCadence } from "../lib/fuel-card";
 
 const now = Date.parse("2026-12-24T13:00:00+10:00");
 const stationId = "61477691";
@@ -313,4 +314,32 @@ test("the live forecast selector never extends a personal fill-now deadline",()=
   assert.match(html,/ft-outlook-recommendation" data-action="FILL UP"/);
   assert.ok(html.indexOf('ft-outlook-recommendation" data-action="FILL UP"')<html.indexOf('ft-forecast-signals'));
   assert.match(html,/Only wait if you have enough fuel/);
+});
+
+test("live card automatically uses logged routine and keeps the selected forecast figures independent",()=>{
+  const b=liveOutlookBoard();
+  const cadence=estimateCadence([{id:"f",vehicleId:"car",at:new Date(now-5*86_400_000).toISOString()}],"car",new Date(now).toISOString(),7);
+  const html=renderToStaticMarkup(createElement(TodayOrLater,{
+    board:b,now,horizon:null,litres:45,forecastDays:5,onForecastDays:()=>{},cadence,
+  }));
+  assert.match(html,/aria-pressed="true">5 days/);
+  // Personal outlook ends on day 2 while the five-day rise probability remains in details.
+  assert.match(html,/data-action="WATCH" data-active="true"/);
+  assert.match(html,/Estimated next refill/);
+  assert.match(html,/In about 2 days/);
+  assert.match(html,/next 2 daily closes/);
+  assert.ok(html.includes(htmlProbability(.70)));
+  assert.doesNotMatch(html,/Personal timing|Set waiting limit|Plan a refill/);
+  const due=estimateCadence([{id:"f",vehicleId:"car",at:new Date(now-7*86_400_000).toISOString()}],"car",new Date(now).toISOString(),7);
+  const dueHTML=renderToStaticMarkup(createElement(TodayOrLater,{
+    board:b,now,horizon:null,litres:45,forecastDays:1,onForecastDays:()=>{},cadence:due,
+  }));
+  assert.match(dueHTML,/data-action="FILL UP" data-active="true"/);
+  assert.match(dueHTML,/Your usual refill time is here/);
+  assert.match(dueHTML,/Check your fuel gauge/);
+  const staleHTML=renderToStaticMarkup(createElement(TodayOrLater,{
+    board:b,now:now+30*60_000,horizon:null,litres:45,cadence:due,unavailable:"No forecast",
+  }));
+  assert.match(staleHTML,/No forecast/);
+  assert.doesNotMatch(staleHTML,/ft-forecast-signal|Estimated next refill/);
 });

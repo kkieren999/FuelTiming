@@ -360,3 +360,8 @@
   .ft-forecast-period { gap: 4px; }
   .ft-forecast-signals { gap: 6px; }
 }
+
+.ft-forecast-refill {display:flex;align-items:center;gap:7px;margin:10px 0 6px;padding:9px 0;border-top:1px solid var(--ft-border);border-bottom:1px solid var(--ft-border);font-size:13px;color:var(--ft-muted)}
+.ft-forecast-refill svg{flex:none;color:var(--ft-accent)}
+.ft-forecast-refill span{flex:1;min-width:0;line-height:1.3}
+.ft-forecast-refill strong{color:var(--ft-ink);font-weight:680;text-align:right;line-height:1.3}
