@@ -164,7 +164,7 @@ export function DemoSettings({
   const vehicle=activeVehicle(garage);
   const suburbs = [...new Set(board?.sites?.map((site) => site.suburb))].sort();
   return (
-    <div className="ft-options">
+    <>
       <VehicleSettings garage={garage} loaded={garageLoaded&&personal.loaded} fills={personal.actualVehicleFills} now={personal.clock} onSelect={onSelectVehicle} onSave={onSaveVehicle} onArchive={onArchiveVehicle} onRestore={onRestoreVehicle}/>
       <section className="ft-card">
         <h2>
@@ -319,7 +319,6 @@ export function DemoSettings({
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
         </p>
       </section>
-    </div>
+    </>
   );
 }
-

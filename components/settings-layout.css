@@ -1,0 +1,202 @@
+/* All Settings cards share one inset and one gap, independently of other tabs. */
+.ft-content[data-tab="settings"] .ft-settings-stack {
+  --ft-settings-pad: 18px;
+  --ft-settings-gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ft-settings-gap);
+}
+.ft-content[data-tab="settings"] .ft-settings-stack > .ft-card {
+  min-width: 0;
+  padding: var(--ft-settings-pad);
+  overflow-wrap: anywhere;
+}
+
+.ft-settings-stack > .ft-card > h2,
+.ft-settings-stack .ft-garage-heading h2,
+.ft-settings-stack .ft-live-push-settings h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.ft-settings-stack > .ft-card > h2 {
+  margin-bottom: 10px;
+}
+.ft-settings-stack > .ft-card > p {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+
+/* Notification card previously had no inset or gap below it. */
+.ft-settings-stack > .ft-live-push-settings {
+  gap: 12px;
+}
+.ft-settings-stack .ft-live-push-settings > div {
+  flex: 1 1 235px;
+  min-width: 0;
+}
+.ft-settings-stack .ft-live-push-settings p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.ft-settings-stack .ft-live-push-settings button {
+  min-height: 44px;
+  max-width: 100%;
+  justify-content: center;
+}
+
+/* Keep rows aligned even with long fuel names and small screens. */
+.ft-settings-stack .ft-option-row {
+  gap: 10px;
+  padding: 10px 0;
+  min-width: 0;
+}
+.ft-settings-stack .ft-option-row > .ft-fuel-trigger {
+  max-width: 66%;
+  min-width: 0;
+  height: auto;
+  padding-block: 8px;
+  white-space: normal;
+  text-align: right;
+}
+.ft-settings-stack .ft-option-row .ft-select {
+  max-width: 66%;
+}
+.ft-settings-stack .ft-option-row .ft-select select {
+  width: 100%;
+  height: 44px;
+}
+.ft-settings-stack .ft-place,
+.ft-settings-stack .ft-inline {
+  gap: 10px;
+  min-width: 0;
+}
+.ft-settings-stack .ft-place input,
+.ft-settings-stack .ft-inline input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ft-settings-stack .ft-place button {
+  width: 45px;
+  flex: 0 0 45px;
+  padding: 0;
+}
+
+/* Match the spacing of vehicle and performance metric tiles. */
+.ft-settings-stack .ft-garage-grid,
+.ft-settings-stack .ft-perf-stats {
+  gap: 10px;
+  margin: 12px 0;
+}
+.ft-settings-stack .ft-garage-grid > div,
+.ft-settings-stack .ft-perf-stats > div {
+  padding: 12px 10px;
+}
+.ft-settings-stack .ft-perf-filters {
+  margin: 14px 0 12px;
+  gap: 10px;
+}
+.ft-settings-stack .ft-perf-segment button {
+  min-height: 38px;
+  min-width: 44px;
+}
+.ft-settings-stack .ft-perf-empty {
+  padding: 14px;
+}
+.ft-settings-stack .ft-perf-empty .ft-action {
+  margin-top: 10px;
+}
+
+/* Consistent link and disclosure rows with right-aligned chevrons. */
+.ft-settings-stack > .ft-card > details {
+  margin-top: 12px;
+}
+.ft-settings-stack > .ft-card > details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+.ft-settings-stack > .ft-card > details > summary::-webkit-details-marker {
+  display: none;
+}
+.ft-settings-stack > .ft-card > details[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.ft-settings-stack .ft-linkrow {
+  padding: 11px 0;
+  min-height: 48px;
+  line-height: 1.45;
+}
+.ft-settings-stack > .ft-card > p + .ft-linkrow {
+  margin-top: 12px;
+}
+.ft-settings-stack .ft-licence-trigger + dialog + .ft-linkrow {
+  border-top: 1px solid var(--ft-border);
+}
+.ft-settings-stack .ft-live-push-head h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.ft-settings-stack .ft-live-push-dialog p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.ft-settings-stack .ft-live-push-head p {
+  margin: 6px 0;
+}
+.ft-settings-stack .ft-live-push-status p {
+  margin: 3px 0;
+}
+.ft-settings-stack .ft-licence-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.ft-settings-stack .ft-licence-body p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ft-settings-stack .ft-licence-body p + p {
+  margin-top: 16px;
+}
+
+@media (min-width: 480px) {
+  .ft-content[data-tab="settings"] .ft-settings-stack {
+    --ft-settings-pad: 20px;
+  }
+}
+@media (max-width: 430px) {
+  .ft-settings-stack .ft-live-push-settings button {
+    width: 100%;
+  }
+  .ft-settings-stack .ft-perf-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ft-settings-stack .ft-perf-stats > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 370px) {
+  .ft-content[data-tab="settings"] .ft-settings-stack {
+    --ft-settings-pad: 15px;
+    --ft-settings-gap: 12px;
+  }
+  .ft-settings-stack .ft-garage-grid,
+  .ft-settings-stack .ft-perf-stats {
+    gap: 8px;
+  }
+  .ft-settings-stack .ft-garage-grid > div,
+  .ft-settings-stack .ft-perf-stats > div {
+    padding: 10px 9px;
+  }
+  .ft-settings-stack .ft-perf-filters {
+    gap: 8px;
+  }
+  .ft-settings-stack .ft-perf-segment button {
+    padding-inline: 9px;
+  }
+}

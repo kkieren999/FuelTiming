@@ -39,6 +39,7 @@ import { FuelCard, RangeControl, usePersonalFuel, type PersonalFuel } from "./pe
 import "./mobile-demo.css";
 import "./cycle-dial.css";
 import "./dashboard-preferences.css";
+import "./settings-layout.css";
 
 const tabs = [
   ["dashboard", "Dashboard", LayoutDashboard],
@@ -317,12 +318,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade} usualLitres={prefs.litres} onUseLitres={litres=>update({litres})}/>}
         {tab === "settings" ? (
           <>
-            {publicLive&&<LivePushAlerts board={ready} variant="settings"/>}
-            <DemoSettings board={board} prefs={active} update={update}
-              changeGrade={changeGrade} viewPlace={place=>go("stations",undefined,place)}
-              geoKey={geoKey} setGeoKey={setGeoKey} garage={garage} garageLoaded={garageLoaded} personal={personal}
-              onSelectVehicle={switchVehicle} onSaveVehicle={saveVehicle} onArchiveVehicle={archiveVehicle} onRestoreVehicle={restoreVehicle}/>
-            {hostedDemo&&<section className="ft-card ft-validation-link"><h2>Internal testing</h2><a href="/validation">Open validation lab</a></section>}
+            <div className="ft-options ft-settings-stack">
+              {publicLive&&<LivePushAlerts board={ready} variant="settings"/>}
+              <DemoSettings board={board} prefs={active} update={update}
+                changeGrade={changeGrade} viewPlace={place=>go("stations",undefined,place)}
+                geoKey={geoKey} setGeoKey={setGeoKey} garage={garage} garageLoaded={garageLoaded} personal={personal}
+                onSelectVehicle={switchVehicle} onSaveVehicle={saveVehicle} onArchiveVehicle={archiveVehicle} onRestoreVehicle={restoreVehicle}/>
+              {hostedDemo&&<section className="ft-card ft-validation-link"><h2>Internal testing</h2><a href="/validation">Open validation lab</a></section>}
+            </div>
             {footer}
           </>
         ) : emptyDashboard ? (
