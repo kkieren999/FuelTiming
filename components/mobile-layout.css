@@ -1,0 +1,346 @@
+/* Mobile app layout: consistent card rhythm without changing the compact dashboard
+   or the working station-map/preview geometry. */
+.ft-app {
+  --ft-panel-inset: 18px;
+  --ft-panel-gap: 14px;
+  --ft-dashboard-inset: 16px;
+}
+.ft-app .ft-top .ft-live-bell {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+}
+.ft-app .ft-heading > div,
+.ft-app .ft-foot > span {
+  min-width: 0;
+}
+.ft-app .ft-foot > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.ft-app .ft-foot > button {
+  flex: none;
+}
+
+/* Wallet — use the same spacing scale as Settings. */
+.ft-content[data-tab="wallet"] .ft-options {
+  gap: var(--ft-panel-gap);
+}
+.ft-content[data-tab="wallet"] .ft-options > .ft-card {
+  min-width: 0;
+  padding: var(--ft-panel-inset);
+  overflow-wrap: anywhere;
+}
+.ft-content[data-tab="wallet"] .ft-options > .ft-card > h2 {
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+.ft-content[data-tab="wallet"] .ft-large {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ft-content[data-tab="wallet"] .ft-large small {
+  font: 550 13px/1.4 var(--display);
+  letter-spacing: 0;
+  color: var(--ft-muted);
+}
+.ft-content[data-tab="wallet"] .ft-offer {
+  min-height: 52px;
+  grid-template-columns: 20px minmax(0, 1fr) max-content;
+  gap: 10px;
+}
+.ft-content[data-tab="wallet"] .ft-offer > span {
+  min-width: 0;
+}
+.ft-content[data-tab="wallet"] .ft-offer small {
+  line-height: 1.45;
+}
+.ft-content[data-tab="wallet"] .ft-offer > strong {
+  white-space: nowrap;
+  text-align: right;
+}
+.ft-content[data-tab="wallet"] .ft-lock {
+  flex-wrap: wrap;
+}
+.ft-content[data-tab="wallet"] .ft-inline {
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.ft-content[data-tab="wallet"] .ft-inline input {
+  flex: 1 1 145px;
+  width: auto;
+  min-width: 0;
+}
+.ft-content[data-tab="wallet"] .ft-inline .ft-action {
+  flex: 0 0 auto;
+}
+
+/* Cycle — equal outer insets for market, history and outlook cards.
+   Leave the chart responsive; allow the period switch to wrap on narrow screens. */
+.ft-content[data-tab="cycle"] .ft-cycle {
+  gap: var(--ft-panel-gap);
+}
+.ft-content[data-tab="cycle"] .ft-cycle > section {
+  min-width: 0;
+  padding: var(--ft-panel-inset);
+}
+.ft-content[data-tab="cycle"] .fc-history > .fc-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ft-content[data-tab="cycle"] .fc-period {
+  flex: none;
+  max-width: 100%;
+}
+.ft-content[data-tab="cycle"] .fc-period button {
+  min-width: 0;
+  min-height: 40px;
+}
+.ft-content[data-tab="cycle"] .fc-legend {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ft-content[data-tab="cycle"] .fc-legend button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ft-content[data-tab="cycle"] .fc-caption {
+  flex-wrap: wrap;
+}
+.ft-content[data-tab="cycle"] .fc-caption > strong {
+  margin-left: auto;
+}
+.ft-content[data-tab="cycle"] .fc-note {
+  line-height: 1.5;
+}
+
+/* Dashboard — preserve the tighter card scale while aligning its inner edges. */
+.ft-content[data-tab="dashboard"] > .ft-card {
+  min-width: 0;
+}
+.ft-content[data-tab="dashboard"] .ft-fuel-wallet {
+  padding: 13px var(--ft-dashboard-inset) 8px;
+}
+.ft-content[data-tab="dashboard"] .ft-dial-card {
+  padding: 13px var(--ft-dashboard-inset) 12px;
+}
+.ft-content[data-tab="dashboard"] .ft-dial-outlook {
+  padding: 14px var(--ft-dashboard-inset) 10px;
+}
+.ft-dial-head {
+  align-items: flex-start;
+}
+.ft-dial-head > div:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ft-dial-head p {
+  line-height: 1.4;
+}
+.ft-dial-outlook .ft-outlook-panel {
+  overflow-wrap: anywhere;
+}
+.ft-dial-outlook .ft-dial-details summary > span {
+  min-width: 0;
+}
+.ft-fuel-wallet .ft-fuel-top,
+.ft-fuel-wallet .ft-fuel-compact-footer {
+  flex-wrap: wrap;
+}
+.ft-fuel-wallet .ft-fuel-top > span:first-child {
+  min-width: 0;
+}
+.ft-fuel-wallet .ft-fuel-compact-footer > small {
+  flex: 1 1 120px;
+}
+.ft-fuel-wallet .ft-fuel-compact-footer button {
+  flex: none;
+}
+
+/* Settings — the whole disclosure row is now a tap target. */
+.ft-settings-stack .ft-garage-add,
+.ft-settings-stack .ft-garage-edit {
+  min-height: 44px;
+}
+
+/* A failed street-map request should not occupy the usable map viewport. */
+.st-stage[data-map-failed="true"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  container-type: normal;
+}
+.st-stage[data-map-failed="true"] > .st-map-failure {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  width: auto;
+  height: auto;
+  margin: 0 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+.st-stage[data-map-failed="true"] > .st-map-failure p {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.45;
+}
+.st-stage[data-map-failed="true"] > .st-map-failure button {
+  flex: none;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+.st-fallback-results {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  margin-inline: 12px;
+}
+.st-fallback-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 2px 10px;
+  flex: none;
+}
+.st-fallback-heading h1 {
+  font-size: 18px;
+  letter-spacing: -.035em;
+}
+.st-fallback-heading p {
+  margin-top: 3px;
+  color: var(--ft-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.st-fallback-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--ft-accent);
+  font-size: 12px;
+}
+.st-fallback-feedback button {
+  min-height: 44px;
+  font-weight: 700;
+  padding-inline: 5px;
+}
+.st-fallback-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 2px 12px;
+}
+.st-fallback-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.st-fallback-list .st-card {
+  min-height: 64px;
+  border: 1px solid var(--ft-border);
+}
+.st-fallback-list .st-row {
+  min-height: 64px;
+  padding: 8px 0 8px 10px;
+}
+.st-fallback-list .st-row .st-logo {
+  width: 38px;
+  height: 38px;
+}
+.st-fallback-list .st-quote {
+  min-width: 0;
+}
+.st-fallback-list .st-offer {
+  max-width: 108px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.st-fallback-more {
+  min-height: 46px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--ft-border);
+  color: var(--ft-accent);
+  background: var(--ft-panel);
+  font-weight: 650;
+  margin-top: 10px;
+}
+
+/* Avoid clipping long station names or details on short displays. */
+.ft-app .st-dialog {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.st-dialog .st-dialog-head h2,
+.st-detail-place > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.st-dialog .st-dialog-inner {
+  padding: 14px 16px 16px;
+}
+.st-dialog .st-close-detail {
+  width: 44px;
+  height: 44px;
+}
+.st-dialog .st-detail .ft-foot {
+  margin: 8px 0 0;
+}
+
+@media (min-width: 480px) {
+  .ft-app {
+    --ft-panel-inset: 20px;
+  }
+}
+@media (max-width: 370px) {
+  .ft-app {
+    --ft-panel-inset: 15px;
+    --ft-panel-gap: 12px;
+    --ft-dashboard-inset: 12px;
+  }
+  .ft-content[data-tab="wallet"] .ft-offer {
+    gap: 8px;
+  }
+  .ft-content[data-tab="wallet"] .ft-inline .ft-action {
+    flex: 1 1 auto;
+  }
+  .ft-content[data-tab="cycle"] .fc-period button {
+    width: 36px;
+  }
+  .ft-dial-head {
+    gap: 7px;
+  }
+  .st-stage[data-map-failed="true"] > .st-map-failure {
+    gap: 6px;
+    padding: 9px;
+  }
+  .st-fallback-list .st-row {
+    padding-left: 6px;
+    gap: 7px;
+  }
+  .st-fallback-list .st-row .st-logo {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-height: 535px) {
+  .st-dialog .st-dialog-inner {
+    padding: 10px 12px;
+  }
+  .st-stage[data-map-failed="true"] > .st-map-failure {
+    padding-block: 5px;
+  }
+}

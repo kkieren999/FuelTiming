@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { performancePath } from "../lib/public-deployment";
 import type { Fuel } from "../lib/fuels";
 import "./prediction-performance.css";
@@ -53,7 +54,7 @@ export function PredictionPerformance({grade}:{grade:Fuel}){
    {paired&&p.adaptive.cases>p.pairedAdaptive.cases&&<p className="ft-perf-sample">Adaptive overall: {p.adaptive.cases} station-days, Brier {number(p.adaptive.brier,3)}, mean price error {number(p.adaptive.mae,1)}¢/L.</p>}
    {!paired&&<p className="ft-perf-sample">*Not directly comparable: models were not scored on matching cases.</p>}
    </>}
-   <details className="ft-perf-details"><summary>How performance is measured</summary><p>Eight fixed historically selected stations per grade. Original and adaptive candidate forecasts are saved before the next five daily closes; stockouts and incomplete windows are excluded. Matched comparisons use only station-days scored for both models. Lower Brier and price error are better.</p><p>Fill up/Wait uses the five-close market verdict and compares the pump price at origin with the fifth close. Wins require a strictly better price; net benefit includes losses. Watch is excluded. These are hypothetical timing results, not personal fuel-ups or actual savings. The adaptive candidate can be scored before it is activated.</p><p>{p.incomplete} incomplete sample outcomes in this period. {g.trainingMode==="validated"?"Adaptive grade validation passed.":g.trainingMode==="held"?"Adaptive activation held by its separate validation gate.":"Adaptive model is collecting evidence."} The original historical model abstains when its archive becomes too old.</p></details>
+   <details className="ft-perf-details"><summary>How performance is measured <ChevronDown size={16} aria-hidden /></summary><p>Eight fixed historically selected stations per grade. Original and adaptive candidate forecasts are saved before the next five daily closes; stockouts and incomplete windows are excluded. Matched comparisons use only station-days scored for both models. Lower Brier and price error are better.</p><p>Fill up/Wait uses the five-close market verdict and compares the pump price at origin with the fifth close. Wins require a strictly better price; net benefit includes losses. Watch is excluded. These are hypothetical timing results, not personal fuel-ups or actual savings. The adaptive candidate can be scored before it is activated.</p><p>{p.incomplete} incomplete sample outcomes in this period. {g.trainingMode==="validated"?"Adaptive grade validation passed.":g.trainingMode==="held"?"Adaptive activation held by its separate validation gate.":"Adaptive model is collecting evidence."} The original historical model abstains when its archive becomes too old.</p></details>
   </>}
  </section>;
 }

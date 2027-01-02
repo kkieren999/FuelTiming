@@ -40,6 +40,7 @@ import "./mobile-demo.css";
 import "./cycle-dial.css";
 import "./dashboard-preferences.css";
 import "./settings-layout.css";
+import "./mobile-layout.css";
 
 const tabs = [
   ["dashboard", "Dashboard", LayoutDashboard],

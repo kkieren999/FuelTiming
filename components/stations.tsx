@@ -531,6 +531,7 @@ export function Stations(props: StationProps) {
   const [detailId, setDetailId] = useState(focusStation);
   const [hidden, setHidden] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [fallbackLimit, setFallbackLimit] = useState(20);
   const [change, setChange] = useState<{ previous: Preferences["primary"] }>();
   useEffect(() => {
     if (!change) return;
@@ -549,6 +550,7 @@ export function Stations(props: StationProps) {
   const onFailure = useCallback(() => {
     setPinnedId(undefined);
     setHidden(false);
+    setFallbackLimit(20);
     setFailed(true);
   }, []);
   const pin = useCallback(
@@ -566,6 +568,7 @@ export function Stations(props: StationProps) {
   const detail = sites.find((s) => s.id === detailId);
   function search(value: string) {
     setQuery(value);
+    setFallbackLimit(20);
     setPinnedId(undefined);
     setHidden(false);
   }
@@ -576,12 +579,12 @@ export function Stations(props: StationProps) {
   function results(view?: Viewport, recenter?: () => void) {
     const preview = previewPins(view?.pins ?? [], pinnedId);
     const hasPick = pinnedId && preview[0]?.site.id === pinnedId;
-    const cards = failed ? sites.slice(0, 3).map((site) => ({ site, rank: null })) : preview;
+    const cards = preview;
     return (
       <StationSheet
         hidden={hidden}
         setHidden={setHidden}
-        heading={failed ? "Lowest prices" : "Cheapest in view"}
+        heading="Cheapest in view"
         clearSelection={hasPick ? () => pin(undefined) : undefined}
         feedback={
           change && {
@@ -652,7 +655,7 @@ export function Stations(props: StationProps) {
           </button>
         </div>
       ) : (
-        <div className="st-stage" data-hidden={hidden}>
+        <div className="st-stage" data-hidden={hidden} data-map-failed={failed}>
           {failed ? (
             <>
               <div className="st-empty st-map-failure">
@@ -664,7 +667,39 @@ export function Stations(props: StationProps) {
                   Retry map
                 </button>
               </div>
-              {results()}
+              <section className="st-fallback-results" aria-label="Station prices">
+                <div className="st-fallback-heading">
+                  <div>
+                    <h1>Lowest prices</h1>
+                    <p>Showing {Math.min(fallbackLimit, sites.length)} of {sites.length} matching stations</p>
+                  </div>
+                  {change && (
+                    <div className="st-fallback-feedback" role="status">
+                      <span>{prefs.primary ? "Favourite saved" : "Favourite removed"}</span>
+                      <button type="button" onClick={undoFavourite}>Undo</button>
+                    </div>
+                  )}
+                </div>
+                <div className="st-fallback-scroll">
+                  <div className="st-fallback-list" aria-label="Lowest prices">
+                    {sites.slice(0, fallbackLimit).map(site => (
+                      <StationCard
+                        key={site.id}
+                        site={site}
+                        primary={prefs.primary === site.id}
+                        onOpen={inspect}
+                        onStar={toggleFavourite}
+                      />
+                    ))}
+                  </div>
+                  {sites.length > fallbackLimit && (
+                    <button className="st-fallback-more" type="button"
+                      onClick={() => setFallbackLimit(limit => limit + 20)}>
+                      Show more stations
+                    </button>
+                  )}
+                </div>
+              </section>
             </>
           ) : (
             <StationMap
