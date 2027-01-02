@@ -1,5 +1,6 @@
 // FuelTiming: private Cloudflare staging collector. No licensed data leaves D1.
 // Reference: Queensland Fuel Prices Direct API (OUT) v1.7.
+import { CATALOGUE_REFRESH_INTERVAL, catalogueUsable } from './feed-policy.mjs';
 import { scanAlerts } from './live-push.mjs';
 import { trackPerformance } from './performance.mjs';
 import { trainGrade } from './learning.mjs';
@@ -7,7 +8,6 @@ import {displayCatalogue,displayQuotes,displayWrites,servePublic} from './public
 const HOST = 'https://fppdirectapi-prod.fuelpricesqld.com.au';
 const C = '?countryId=21';
 const Q = C + '&geoRegionLevel=3&geoRegionId=1';
-const DAY = 86_400_000;
 const MAX_BYTES = 4_194_304;
 const CATALOG = [
   ['brands', '/Subscriber/GetCountryBrands' + C, 'Brands'],
@@ -81,7 +81,7 @@ async function getFeed(token, path, key, request = fetch) {
   let response;
   try {
     response = await request(HOST + path, { headers: { Accept: 'application/json', Authorization: 'FPDAPI SubscriberToken=' + token }, redirect: 'error', signal: AbortSignal.timeout(20_000) });
-  } catch { fail('upstream_network'); }
+  } catch (e) { fail(e?.name==='TimeoutError'||e?.name==='AbortError'?'upstream_timeout':'upstream_network'); }
   if (response.status !== 200) fail('http_' + response.status);
   const reader = response.body?.getReader();
   if (!reader) fail('empty_response');
@@ -137,23 +137,47 @@ export async function sync(env, at = Date.now(), request = fetch, initialOnly = 
   try {
     const token = env.QLD_FUEL_TOKEN?.trim();
     if (!token || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) fail('invalid_token_format');
-    const state = await db.prepare('SELECT catalogue_at,catalogue_attempt,price_count,last_success FROM sync_status WHERE id=1').first();
+    const state = await db.prepare('SELECT catalogue_at,catalogue_attempt,catalogue_error_code,station_count,grade_count,price_count,last_success FROM sync_status WHERE id=1').first();
     let catalogue, displayCat, catalogueAt=state.catalogue_at;
-    if (at - state.catalogue_at >= DAY) {
-      if (at - state.catalogue_attempt < DAY) fail('catalogue_retry_wait');
+    const refreshDue=at-state.catalogue_at>=CATALOGUE_REFRESH_INTERVAL;
+    const attemptDue=at-state.catalogue_attempt>=CATALOGUE_REFRESH_INTERVAL;
+    // Never make extra catalogue requests after a failure: the daily request
+    // budget remains separate from rapid price polls.
+    if(refreshDue&&attemptDue){
       await db.prepare('UPDATE sync_status SET catalogue_attempt=? WHERE id=1').bind(at).run();
-      const responses = await Promise.all(CATALOG.map(([, path, key]) => getFeed(token, path, key, request)));
-      catalogue = catalogueIndex(responses[3].rows, responses[2].rows);
-      displayCat=displayCatalogue(responses[0].rows,responses[1].rows,responses[2].rows,responses[3].rows);
-      const checked = Date.now();
-      catalogueAt=checked;
-      const statements = CATALOG.flatMap(([kind], i) => snapshotWrites(db, kind, responses[i].raw, responses[i].rows.length, checked));
-      statements.push(...snapshotWrites(db, 'catalogue-index', JSON.stringify(catalogue), catalogue.sites.length, checked));
-      statements.push(...snapshotWrites(db, 'display-catalogue', JSON.stringify(displayCat), displayCat.sites.length, checked));
-      statements.push(db.prepare('UPDATE sync_status SET catalogue_at=?,station_count=?,grade_count=? WHERE id=1').bind(checked, catalogue.sites.length, catalogue.fuels.length));
-      await db.batch(statements);
-    } else {
-      catalogue = await readSnapshot(db, 'catalogue-index');
+      try {
+        // Inspect all four outcomes; an auth denial must not be hidden by a
+        // faster network error from a different catalogue request.
+        const outcomes=await Promise.allSettled(CATALOG.map(([,path,key])=>getFeed(token,path,key,request)));
+        const failures=outcomes.filter(x=>x.status==='rejected').map(x=>x.reason);
+        if(failures.length)throw failures.find(x=>x instanceof FeedError&&['http_401','http_403'].includes(x.code))||failures.find(x=>x instanceof FeedError&&x.code==='http_429')||failures[0];
+        const responses=outcomes.map(x=>x.value);
+        const nextIndex=catalogueIndex(responses[3].rows,responses[2].rows);
+        const nextDisplay=displayCatalogue(responses[0].rows,responses[1].rows,responses[2].rows,responses[3].rows);
+        if(nextIndex.sites.length<Math.ceil(state.station_count*.9)||nextIndex.fuels.length<Math.ceil(state.grade_count*.9))fail('insufficient_catalogue_coverage');
+        const checked=Date.now();
+        const statements=CATALOG.flatMap(([kind],i)=>snapshotWrites(db,kind,responses[i].raw,responses[i].rows.length,checked));
+        statements.push(...snapshotWrites(db,'catalogue-index',JSON.stringify(nextIndex),nextIndex.sites.length,checked));
+        statements.push(...snapshotWrites(db,'display-catalogue',JSON.stringify(nextDisplay),nextDisplay.sites.length,checked));
+        statements.push(db.prepare('UPDATE sync_status SET catalogue_at=?,station_count=?,grade_count=?,catalogue_error_code=NULL,catalogue_failure_at=0 WHERE id=1').bind(checked,nextIndex.sites.length,nextIndex.fuels.length));
+        await db.batch(statements);
+        catalogue=nextIndex;displayCat=nextDisplay;catalogueAt=checked;
+      } catch(e) {
+        const code=e instanceof FeedError?e.code:'storage_or_runtime_error';
+        await db.prepare('UPDATE sync_status SET catalogue_error_code=?,catalogue_failure_at=? WHERE id=1').bind(code,Date.now()).run();
+        // Respect an explicit auth denial/rate limit. No cached data bypass.
+        if(['http_401','http_403','http_429'].includes(code))throw e;
+        if(!catalogueUsable(catalogueAt,at))throw e;
+        // Do not change catalogue_at. Only successful fresh upstream prices can
+        // move last_success; unknown station/fuel IDs stay excluded.
+      }
+    }
+    if(!catalogue){
+      if(!catalogueUsable(catalogueAt,at))fail(refreshDue&&!attemptDue?'catalogue_expired':'catalogue_missing');
+      if(refreshDue&&!attemptDue&&!state.catalogue_error_code){
+        await db.prepare("UPDATE sync_status SET catalogue_error_code=COALESCE(catalogue_error_code,'previous_refresh_failed'),catalogue_failure_at=CASE WHEN catalogue_failure_at=0 THEN catalogue_attempt ELSE catalogue_failure_at END WHERE id=1").run();
+      }
+      catalogue=await readSnapshot(db,'catalogue-index');
       try{displayCat=await readSnapshot(db,'display-catalogue');}
       catch{
         const raw=await Promise.all(CATALOG.map(([kind])=>readSnapshot(db,kind)));

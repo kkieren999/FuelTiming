@@ -1,3 +1,4 @@
+import { feedValidity, catalogueUsable, CATALOGUE_REFRESH_INTERVAL } from './feed-policy.mjs';
 import { pushApi } from './live-push.mjs';
 import { readPerformance } from './performance.mjs';
 import { learningCapture, readLearning } from './learning.mjs';
@@ -76,8 +77,7 @@ export function displayQuotes(rows, catalogue, checkedAt) {
 }
 
 export function validUntil(checkedAt,catalogueAt,now){
-  if(!Number.isFinite(checkedAt)||!Number.isFinite(catalogueAt)||checkedAt>now||catalogueAt>now)return 0;
-  return Math.max(0,Math.min(checkedAt+30*MINUTE,catalogueAt+DAY)-now);
+  return feedValidity(checkedAt,catalogueAt,now);
 }
 
 function distance(a,b){const rad=Math.PI/180,dy=(b.lat-a.lat)*rad,dx=(b.lng-a.lng)*rad;const h=Math.sin(dy/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dx/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,h)));}
@@ -106,7 +106,7 @@ export function projectBoard(items,filters,checkedAt,catalogueAt,now,notice,hist
   rows.sort((a,b)=>(filters.sort==='price'?(a.tenths??Infinity)-(b.tenths??Infinity):0)||(a.km??0)-(b.km??0)||a.name.localeCompare(b.name));
   prices.sort((a,b)=>a-b);
   const area=prices.length?{count:prices.length,low:prices[0],median:median(prices),high:prices.at(-1)}:null;
-  return {state:'ready',source:'qld',grade:filters.grade,checkedAt,validForMs:remaining,selected,area,matches:rows.length,rows:rows.slice(0,15),...(filters.dashboard?{sites}:{}),...(history?{history}:{}),notice,metadata:{priceUnit:'tenths of a cent per litre',reportZone:'UTC',displayZone:'Australia/Brisbane',catalogueAt,collectionMethod:'Q = Queensland prices collected by the aggregator'}};
+  return {state:'ready',source:'qld',grade:filters.grade,checkedAt,validForMs:remaining,catalogueDelayed:now-catalogueAt>=CATALOGUE_REFRESH_INTERVAL,selected,area,matches:rows.length,rows:rows.slice(0,15),...(filters.dashboard?{sites}:{}),...(history?{history}:{}),notice,metadata:{priceUnit:'tenths of a cent per litre',reportZone:'UTC',displayZone:'Australia/Brisbane',catalogueAt,collectionMethod:'Q = Queensland prices collected by the aggregator'}};
 }
 
 async function readHistory(db,filters,now){
@@ -160,7 +160,7 @@ export function displayWrites(db,display,checkedAt,catalogueAt,previous){
   const writes=[];
   if(previous?.last_success>0){
     const prior=brisbaneDay(previous.last_success),midnight=day*DAY-AEST;
-    if(prior===day-1&&midnight-previous.last_success<30*MINUTE&&midnight-previous.catalogue_at<DAY){
+    if(prior===day-1&&midnight-previous.last_success<30*MINUTE&&catalogueUsable(previous.catalogue_at,midnight)){
       writes.push(db.prepare('INSERT OR IGNORE INTO live_daily(day,grade,market,stations_json) SELECT ?,grade,median,close_json FROM live_display WHERE checked_at=?').bind(prior,previous.last_success));
       writes.push(learningCapture(db,prior,previous.last_success));
     }

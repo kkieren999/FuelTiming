@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
+import { CATALOGUE_MAX_AGE, CATALOGUE_REFRESH_INTERVAL, feedValidity } from './feed-policy.mjs';
 import { readFileSync } from 'node:fs';
 import { catalogueIndex, timestamp, inspectPrices, splitPayload, sync } from './worker.mjs';
 import seed from './learning-seed.mjs';
@@ -95,6 +96,78 @@ test('authentication failure stops automatic upstream calls', async () => {
   assert.equal(calls, 4);
   assert.equal(await sync({ DB: db, QLD_FUEL_TOKEN: TOKEN }, now + 300000, request), 'skipped');
   assert.equal((await db.prepare('SELECT error_code FROM sync_status').first()).error_code, 'http_401');
+});
+
+function testFeed(failCatalogue=null){
+ const paths=[];
+ const request=async(url)=>{
+  const path=new URL(url).pathname;paths.push(path);
+  if(path!=='/Price/GetSitesPrices'&&failCatalogue){const failure=failCatalogue(path);if(failure)throw failure}
+  const payloads={
+    '/Subscriber/GetCountryBrands':{Brands:[{BrandId:1,Name:'Test'}]},
+    '/Subscriber/GetCountryGeographicRegions':{GeographicRegions:[{GeoRegionLevel:1,GeoRegionId:2,Name:'Test'}]},
+    '/Subscriber/GetCountryFuelTypes':{Fuels:[fuel]},
+    '/Subscriber/GetFullSiteDetails':{S:[site]},
+    '/Price/GetSitesPrices':{SitePrices:[quote]},
+  };
+  return Response.json(payloads[path]);
+ };
+ return {paths,request};
+}
+const PRICE_PATH='/Price/GetSitesPrices';
+const TIMEOUT=()=>new DOMException('The operation timed out','TimeoutError');
+async function agedDB(age,attemptAge=age){
+ const db=makeDB(),env={DB:db,QLD_FUEL_TOKEN:TOKEN};
+ assert.equal(await sync(env,now,testFeed().request),'ready');
+ const ageAt=now-age;
+ await db.prepare('UPDATE sync_status SET catalogue_at=?,catalogue_attempt=?,last_attempt=? WHERE id=1').bind(ageAt,now-attemptAge,now-300000).run();
+ // Age the existing metadata without inventing new prices or changing identities.
+ await db.prepare("UPDATE snapshots SET checked_at=? WHERE kind<>'prices'").bind(ageAt).run();
+ return {db,env,ageAt};
+}
+test('catalogue timeout does not interrupt validated live price polls or stamp stale metadata as fresh',async()=>{
+ const {db,env,ageAt}=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000);
+ const {paths,request}=testFeed(TIMEOUT);
+ assert.equal(await sync(env,now,request),'ready');
+ assert.equal(paths.length,5);assert.equal(paths.at(-1),PRICE_PATH);
+ const status=await db.prepare('SELECT * FROM sync_status').first();
+ assert.equal(status.catalogue_at,ageAt);assert.equal(status.catalogue_error_code,'upstream_timeout');assert(status.catalogue_failure_at>0);
+ assert.equal(status.error_code,null);assert(status.last_success>=now);assert.equal(status.price_count,1);
+ const row=await db.prepare("SELECT checked_at,catalogue_at,items FROM live_display WHERE grade='U91'").first();
+ assert.equal(row.catalogue_at,ageAt);assert.equal(JSON.parse(row.items)[0].tenths,quote.Price);
+ const board=projectBoard(JSON.parse(row.items),parseFilters(new URLSearchParams({station:'123',grade:'U91'})),row.checked_at,row.catalogue_at,row.checked_at,'Test notice',null);
+ assert.equal(board.state,'ready');assert.equal(board.catalogueDelayed,true);
+ const next=testFeed(TIMEOUT);
+ assert.equal(await sync(env,now+300000,next.request),'ready');
+ assert.deepEqual(next.paths,[PRICE_PATH]);assert.equal((await db.prepare('SELECT catalogue_error_code FROM sync_status').first()).catalogue_error_code,'upstream_timeout');
+});
+test('prior failed catalogue retry does not prevent price polling, but truly expired metadata fails closed',async()=>{
+ const {db,env,ageAt}=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000,300000);
+ const request=testFeed();
+ assert.equal(await sync(env,now,request.request),'ready');
+ assert.deepEqual(request.paths,[PRICE_PATH]);assert.equal((await db.prepare('SELECT catalogue_at FROM sync_status').first()).catalogue_at,ageAt);
+ await db.prepare('UPDATE sync_status SET catalogue_at=?,last_attempt=? WHERE id=1').bind(now-CATALOGUE_MAX_AGE,now-300000).run();
+ const expired=testFeed();assert.equal(await sync(env,now+300000,expired.request),'feed_error');assert.equal(expired.paths.length,0);
+ assert.equal((await db.prepare('SELECT error_code FROM sync_status').first()).error_code,'catalogue_expired');
+ assert.equal(feedValidity(now,now-CATALOGUE_MAX_AGE,now),0);
+ assert.equal(feedValidity(now-30*60000,now-CATALOGUE_REFRESH_INTERVAL,now),0);
+ assert(feedValidity(now,now-CATALOGUE_REFRESH_INTERVAL-1000,now)>0);
+});
+test('catalogue recovery clears only catalogue error and restores the true timestamp',async()=>{
+ const {db,env,ageAt}=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000);
+ await db.prepare("UPDATE sync_status SET catalogue_error_code='upstream_timeout',catalogue_failure_at=? WHERE id=1").bind(ageAt+5000).run();
+ const good=testFeed();assert.equal(await sync(env,now,good.request),'ready');assert.equal(good.paths.length,5);
+ const status=await db.prepare('SELECT * FROM sync_status').first();
+ assert(status.catalogue_at>ageAt);assert.equal(status.catalogue_error_code,null);assert.equal(status.catalogue_failure_at,0);
+});
+test('auth denial takes precedence over simultaneous catalogue timeout; do not call prices',async()=>{
+ const {db,env}=await agedDB(CATALOGUE_REFRESH_INTERVAL+300000);
+ const f=testFeed(TIMEOUT);
+ const request=async(url,options)=>new URL(url).pathname==='/Subscriber/GetCountryFuelTypes'?new Response('',{status:401}):f.request(url,options);
+ assert.equal(await sync(env,now,request),'auth_error');
+ assert(!f.paths.includes(PRICE_PATH));
+ const status=await db.prepare('SELECT * FROM sync_status').first();assert.equal(status.error_code,'http_401');assert.equal(status.catalogue_error_code,'http_401');
+ assert.equal(await sync(env,now+300000,request),'skipped');
 });
 
 test('only exact supported fuel grades are mapped and live board labels are factual', () => {

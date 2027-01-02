@@ -40,6 +40,8 @@ export type Board = {
   grade: Fuel;
   checkedAt: number;
   validForMs: number;
+  /** Current prices matched to a temporarily older, validated station directory. */
+  catalogueDelayed?: boolean;
   selected: PriceRow | null;
   area: { count: number; low: number; median: number; high: number } | null;
   matches: number;

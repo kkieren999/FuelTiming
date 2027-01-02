@@ -1,3 +1,4 @@
+import { feedValidity } from './feed-policy.mjs';
 // Only opted-in, encrypted Web Push subscriptions; no API token or raw feed in messages.
 import { readLearning } from './learning.mjs';
 import { estimate, marketStats } from './performance-original.mjs';
@@ -69,7 +70,7 @@ export async function sendPush(c,s,payload,now,request=fetch){
  return r.ok?'accepted':r.status===404||r.status===410?'gone':'failed';
  }catch{return 'failed'}
 }
-function fresh(record,now){return record&&record.checked_at<=now&&record.catalogue_at<=now&&now-record.checked_at<30*MIN&&now-record.catalogue_at<DAY}
+function fresh(record,now){return record&&feedValidity(record.checked_at,record.catalogue_at,now)>0}
 function validLive(s,checked){
  return !!s&&s.lat>=-27.6&&s.lat<=-27.35&&s.lng>=152.92&&s.lng<=153.16&&Number.isInteger(s.tenths)&&s.tenths>=500&&s.tenths<=5000&&typeof s.reportedAt==='number'&&s.reportedAt<=checked&&checked-s.reportedAt<=30*DAY;
 }
