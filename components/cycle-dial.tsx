@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import type { Recommendation } from "../lib/personal-timing";
 import type { Cadence } from "../lib/fuel-card";
-import { personalOutlook, type PersonalOutlook } from "../lib/personal-outlook";
-import { ADAPTIVE_MODEL, type LiveVerdict } from "../lib/live-forecast";
+import { refillAdvice, type RefillAdvice } from "../lib/personal-outlook";
+import { ADAPTIVE_MODEL } from "../lib/live-forecast";
 import type { Board } from "../lib/board";
 import { isModelGrade } from "../lib/fuels";
 import { fillQuote, FORECAST_PERIODS, normalizeForecastDays, type ForecastDays, type Preferences } from "../lib/demo-preferences";
@@ -79,30 +79,20 @@ export function CycleDial({ board, prefs, date, now }: { board: Board; prefs?: P
   );
 }
 
-const marketSignals = [
-  { action: "FILL UP", label: "Fill up", Icon: Fuel },
-  { action: "WATCH", label: "Watch", Icon: Eye },
-  { action: "WAIT", label: "Wait", Icon: Clock },
-] as const;
-
-function ForecastSignals({ verdict, personalized }: { verdict: LiveVerdict; personalized?: PersonalOutlook|null }) {
-  const signal=personalized?.verdict??verdict;
-  const title = verdict === "FILL UP" ? "Consider filling up sooner" : verdict === "WAIT" ? "Cheaper fuel may be ahead" : "Keep watching prices";
-  const message = verdict === "FILL UP" ? "There is a risk of paying more if you put off filling up."
-    : verdict === "WAIT" ? "Lower prices are possible. Only wait if you have enough fuel."
-    : "There is no clear advantage to waiting for cheaper petrol.";
+function ForecastRecommendation({ advice }: { advice: RefillAdvice }) {
+  const Icon=advice.action==="WAIT"?CalendarClock:Fuel;
   return <div className="ft-forecast-result" aria-live="polite">
-    <div className="ft-forecast-signals" aria-hidden="true">
-      {marketSignals.map(({ action, label, Icon }) => <div key={action} className="ft-forecast-signal" data-action={action} data-active={action === signal}>
-        <Icon size={23}/><span>{label}</span>
-      </div>)}
+    <div className="ft-forecast-advice" data-action={advice.action} data-forecast={advice.forecastAvailable}>
+      <div className="ft-outlook-verdict-heading">
+        <span className="ft-outlook-verdict-icon"><Icon size={23} aria-hidden="true"/></span>
+        <strong>{advice.title}</strong>
+      </div>
+      <p>{advice.message}</p>
     </div>
-    <strong>{personalized?.title??title}</strong>
-    <p>{personalized?.message??message}</p>
-    {personalized && <div className="ft-forecast-refill">
-      <CalendarClock size={17} aria-hidden="true"/><span>Estimated next refill</span><strong>{personalized.refillLabel}</strong>
+    {advice.routine && <div className="ft-forecast-refill">
+      <CalendarClock size={17} aria-hidden="true"/><span>Estimated next refill</span><strong>{advice.routine.refillLabel}</strong>
     </div>}
-    <p className="ft-forecast-note">{personalized?"Refill routine is an estimate, not your fuel level.":"Price outlook only. Your fuel range comes first."}</p>
+    <p className="ft-forecast-note">{advice.routine?"Refill routine is an estimate, not your fuel level.":"Your fuel range comes first."}</p>
   </div>;
 }
 
@@ -118,14 +108,13 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
   const live=board.source==="qld", prediction=board.livePrediction;
   const selectedDays = normalizeForecastDays(forecastDays);
   const outlook = fillOutlook(board, now, live ? selectedDays : horizon, litres);
-  if (!outlook && !unavailable && !rangeControl && !recommendation) return null;
+  if (!live && !outlook && !unavailable && !rangeControl && !recommendation) return null;
   const adaptive=prediction?.model===ADAPTIVE_MODEL, learning=board.learning;
   const time = outlook ? (live ? (outlook.horizon===1?"daily close":outlook.horizon+" daily closes") : (outlook.horizon === 1 ? "24 hours" : outlook.horizon + " days")) : null;
   const action = recommendation?.action;
   const title = action === "FILL UP" ? "Fill up" : action === "WAIT" ? "Worth waiting" : action === "WATCH" ? "Watch prices" : action === "CHECK RANGE" ? "Check your fuel range" : null;
   const VerdictIcon = action === "FILL UP" ? Fuel : action === "WAIT" ? Clock : action === "WATCH" ? Eye : Gauge;
-  const marketVerdict=outlook&&prediction?.decisions[outlook.horizon-1];
-  const personalized=live&&outlook&&prediction&&!recommendation?personalOutlook(cadence,now,selectedDays,prediction.decisions):null;
+  const advice=live&&!recommendation?refillAdvice(cadence,now,selectedDays,outlook?prediction:null):null;
   const reviewAt = action === "WAIT" ? recommendation?.nextReviewAt : null;
   const reviewLabel = reviewAt && (live
     ? new Intl.DateTimeFormat("en-AU", {timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(reviewAt)) + " AEST"
@@ -163,16 +152,19 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
     <section className="ft-card ft-dial-outlook" aria-label={live?"Fuel outlook":"Today or later?"}>
       <div className="ft-outlook-head"><h2>{live?"Fuel outlook":"Today or later?"}</h2>{outlook && !live && <span>Next {time}</span>}</div>
       {personalFirst && personalBlock}
-      {outlook ? live && marketVerdict ? <>
+      {outlook ? live ? <>
         {onForecastDays && <div className="ft-forecast-period" role="group" aria-label="Forecast period">
           {FORECAST_PERIODS.map(day => <button key={day} type="button" aria-pressed={day===selectedDays} onClick={() => onForecastDays(day)}>{day} {day===1?"day":"days"}</button>)}
         </div>}
-        <ForecastSignals verdict={marketVerdict} personalized={personalized}/>
+        {advice && <ForecastRecommendation advice={advice}/>}
       </> : probabilityPanels : (
-        <div className="ft-outlook-unavailable">
-          <p>{unavailable ?? "No price forecast available right now."}</p>
-          {unavailableAction}
-        </div>
+        <>
+          {advice && <ForecastRecommendation advice={advice}/>}
+          <div className="ft-outlook-unavailable">
+            <p>{unavailable ?? "No price forecast available right now."}</p>
+            {unavailableAction}
+          </div>
+        </>
       )}
       {!personalFirst && personalBlock}
       {(reviewLabel || recommendation || rangeControl) && <div className="ft-outlook-timing">
@@ -190,7 +182,7 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
       {outlook && <details className="ft-dial-details">
         <summary>{live?"Prediction details":"How it's calculated · simulated estimates"} <ChevronDown size={15}/></summary>
         {live && probabilityPanels}
-        {personalized && <p>{personalized.source==="recorded"?"Your estimated refill is based on your recent recorded fuel-up intervals.":personalized.source==="starting"?"Your estimated refill uses your Settings preference and last recorded fuel-up.":"Your estimated refill combines your Settings preference with recent fuel-up intervals."} {personalized.evaluationDays===null?"Your usual refill time is approaching or has passed.":personalized.evaluationDays<selectedDays?"The personal recommendation checks the next "+personalized.evaluationDays+" "+(personalized.evaluationDays===1?"daily close":"daily closes")+", up to your estimated refill; the price figures above cover your selected period.":"The personal recommendation considers the price outlook within the selected period."} It does not establish a safe time to wait.</p>}
+        {advice && <p>{advice.routine ? (advice.routine.source==="recorded"?"Your estimated refill is based on your recent recorded fuel-up intervals.":advice.routine.source==="starting"?"Your estimated refill uses your Settings preference and last recorded fuel-up.":"Your estimated refill combines your Settings preference with recent fuel-up intervals.") : "No reliable refill routine is available yet; the suggestion uses the selected price forecast."} {advice.evaluationDays===null?"The estimated refill window is approaching or has arrived.":advice.evaluationDays<selectedDays?"The recommendation checks the next "+advice.evaluationDays+" "+(advice.evaluationDays===1?"daily close":"daily closes")+", before your usual refill window; the price figures above cover your selected period.":"The recommendation considers the price outlook within the selected period."} A meaningful rise risk favours today; a later day is suggested only when the model indicates a strong chance of a lower price with low rise risk. Timing is an estimate, not a safe waiting limit or a guaranteed price.</p>}
         {live && prediction ? <>
           {adaptive?<p>The adaptive model combines the historical archive with newly matured live station outcomes and market conditions. Trained through {prediction.learning?.trainingThrough}; {prediction.learning?.validationDays} scored live validation days. {prediction.matchedSites} matching live Brisbane stations.</p>:<p>FuelTiming compares today’s price and Brisbane market conditions with {prediction.samples} comparable historical station-days across {prediction.weeks} weeks and blends the results with the station’s broader historical outcomes. Archive through {prediction.archiveThrough}; {prediction.matchedSites} matching live Brisbane stations.</p>}
           {learning&&<p>Automatic learning: {learning.mode==='validated'?(adaptive?'Validated adaptive model active':'Validated for this grade; this station is still using the historical model.'):learning.mode==='held'?'Candidate held back by validation.':'Collecting completed live outcomes.'} {learning.trainingThrough?'Training data through '+learning.trainingThrough+'. ':''}{learning.trainingDays} completed training windows; {learning.validationDays} scored validation days (at least 21 required).</p>}

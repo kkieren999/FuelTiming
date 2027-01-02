@@ -83,15 +83,15 @@ test("flag discounted alternatives within 5 km meeting the per-fill savings thre
   }
 });
 
-test("forecast period defaults to one day and round-trips only valid day choices", () => {
-  assert.equal(loadPreferences(null).forecastDays, 1);
-  assert.equal(loadPreferences(JSON.stringify({ grade: "E10" })).forecastDays, 1);
+test("forecast period defaults to three days and round-trips only valid day choices", () => {
+  assert.equal(loadPreferences(null).forecastDays, 3);
+  assert.equal(loadPreferences(JSON.stringify({ grade: "E10" })).forecastDays, 3);
   for (const forecastDays of [1, 2, 3, 4, 5]) {
     const saved = loadPreferences(JSON.stringify({ ...initialPreferences, forecastDays }));
     assert.equal(saved.forecastDays, forecastDays);
     assert.equal(loadPreferences(JSON.stringify({ ...saved, grade: "U91", primary: null })).forecastDays, forecastDays);
   }
   for (const forecastDays of [0, 6, 2.5, "3", null, false, {}, []]) {
-    assert.equal(loadPreferences(JSON.stringify({ ...initialPreferences, forecastDays })).forecastDays, 1);
+    assert.equal(loadPreferences(JSON.stringify({ ...initialPreferences, forecastDays })).forecastDays, 3);
   }
 });

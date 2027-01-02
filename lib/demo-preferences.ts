@@ -8,7 +8,7 @@ export const demoKey = "fueltiming.demo.v1";
 
 export const FORECAST_PERIODS = [1, 2, 3, 4, 5] as const;
 export type ForecastDays = typeof FORECAST_PERIODS[number];
-export const DEFAULT_FORECAST_DAYS: ForecastDays = 1;
+export const DEFAULT_FORECAST_DAYS: ForecastDays = 3;
 export function normalizeForecastDays(value: unknown): ForecastDays {
   return FORECAST_PERIODS.find(day => day === value) ?? DEFAULT_FORECAST_DAYS;
 }

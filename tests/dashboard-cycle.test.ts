@@ -273,34 +273,37 @@ function liveOutlookBoard(): Board {
   }};
 }
 
-test("live price outlook defaults to one day and changes only the selected market horizon", () => {
+test("live price outlook defaults to three days and shows a concrete refill recommendation", () => {
   const b=liveOutlookBoard();
   const render=(forecastDays?:1|2|3|4|5)=>renderToStaticMarkup(createElement(TodayOrLater,{
     board:b,now,horizon:5,litres:45,forecastDays,onForecastDays:()=>{},
   }));
   const first=render();
   assert.match(first,/Fuel outlook/);
-  assert.match(first,/aria-pressed="true">1 day/);
-  assert.match(first,/data-action="WAIT" data-active="true"/);
-  assert.match(first,/Cheaper fuel may be ahead/);
+  assert.match(first,/aria-pressed="true">3 days/);
+  assert.match(first,/ft-forecast-advice" data-action="FILL UP" data-forecast="true"/);
+  assert.match(first,/Fill up today/);
   assert.match(first,/<summary>Prediction details/);
-  assert.ok(first.includes(htmlProbability(.58)));
-  assert.ok(first.includes(htmlProbability(.10)));
-  const third=render(3);
-  assert.match(third,/aria-pressed="true">3 days/);
-  assert.match(third,/data-action="FILL UP" data-active="true"/);
-  assert.match(third,/Consider filling up sooner/);
-  assert.ok(third.includes(htmlProbability(.40)));
-  assert.equal((third.match(/aria-pressed="true"/g)??[]).length,1);
-  assert.equal((third.match(/data-active="true"/g)??[]).length,1);
+  assert.ok(first.includes(htmlProbability(.66)));
+  assert.ok(first.includes(htmlProbability(.40)));
+  const tomorrow=render(1);
+  assert.match(tomorrow,/aria-pressed="true">1 day/);
+  assert.match(tomorrow,/ft-forecast-advice" data-action="WAIT" data-forecast="true"/);
+  assert.match(tomorrow,/Fill up tomorrow/);
+  assert.match(tomorrow,/Only wait if you have enough fuel/);
+  assert.ok(tomorrow.includes(htmlProbability(.10)));
+  assert.equal((tomorrow.match(/aria-pressed="true"/g)??[]).length,1);
+  assert.doesNotMatch(tomorrow,/Keep watching prices|ft-forecast-signals/);
   const stale=renderToStaticMarkup(createElement(TodayOrLater,{
     board:b,now:now+30*60_000,horizon:5,litres:45,forecastDays:3,onForecastDays:()=>{},unavailable:"No forecast",
   }));
   assert.match(stale,/No forecast/);
-  assert.doesNotMatch(stale,/ft-forecast-signal|ft-forecast-period/);
+  assert.match(stale,/Fill up today if needed/);
+  assert.match(stale,/data-forecast="false"/);
+  assert.doesNotMatch(stale,/ft-forecast-period|Prediction details|Fill up tomorrow/);
 });
 
-test("the live forecast selector never extends a personal fill-now deadline",()=>{
+test("the live forecast selector never extends a confirmed personal fill-now deadline",()=>{
   const b=liveOutlookBoard();
   const at=new Date(now).toISOString();
   const rec=recommend({policy:"personal_soft_zero",fills:[],vehicleId:"car",stationId,grade:"E10",now:at,
@@ -310,10 +313,8 @@ test("the live forecast selector never extends a personal fill-now deadline",()=
     board:b,now,horizon:rec.horizon,litres:45,forecastDays:2,onForecastDays:()=>{},recommendation:rec,
   }));
   assert.match(html,/Personal timing/);
-  assert.match(html,/data-action="WAIT" data-active="true"/);
   assert.match(html,/ft-outlook-recommendation" data-action="FILL UP"/);
-  assert.ok(html.indexOf('ft-outlook-recommendation" data-action="FILL UP"')<html.indexOf('ft-forecast-signals'));
-  assert.match(html,/Only wait if you have enough fuel/);
+  assert.doesNotMatch(html,/ft-forecast-advice|Fill up tomorrow/);
 });
 
 test("live card automatically uses logged routine and keeps the selected forecast figures independent",()=>{
@@ -324,7 +325,8 @@ test("live card automatically uses logged routine and keeps the selected forecas
   }));
   assert.match(html,/aria-pressed="true">5 days/);
   // Personal outlook ends on day 2 while the five-day rise probability remains in details.
-  assert.match(html,/data-action="WATCH" data-active="true"/);
+  assert.match(html,/ft-forecast-advice" data-action="WAIT" data-forecast="true"/);
+  assert.match(html,/Fill up tomorrow/);
   assert.match(html,/Estimated next refill/);
   assert.match(html,/In about 2 days/);
   assert.match(html,/next 2 daily closes/);
@@ -334,12 +336,14 @@ test("live card automatically uses logged routine and keeps the selected forecas
   const dueHTML=renderToStaticMarkup(createElement(TodayOrLater,{
     board:b,now,horizon:null,litres:45,forecastDays:1,onForecastDays:()=>{},cadence:due,
   }));
-  assert.match(dueHTML,/data-action="FILL UP" data-active="true"/);
-  assert.match(dueHTML,/Your usual refill time is here/);
+  assert.match(dueHTML,/ft-forecast-advice" data-action="FILL UP" data-forecast="true"/);
+  assert.match(dueHTML,/Fill up today/);
   assert.match(dueHTML,/Check your fuel gauge/);
   const staleHTML=renderToStaticMarkup(createElement(TodayOrLater,{
     board:b,now:now+30*60_000,horizon:null,litres:45,cadence:due,unavailable:"No forecast",
   }));
   assert.match(staleHTML,/No forecast/);
-  assert.doesNotMatch(staleHTML,/ft-forecast-signal|Estimated next refill/);
+  assert.match(staleHTML,/Fill up today/);
+  assert.match(staleHTML,/data-forecast="false"/);
+  assert.doesNotMatch(staleHTML,/Prediction details|Fill up tomorrow/);
 });

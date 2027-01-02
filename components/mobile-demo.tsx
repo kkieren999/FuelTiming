@@ -91,6 +91,7 @@ function Dashboard({
         <section className="ft-card ft-notice">
           <Star size={28} aria-hidden />
           <h2>Station unavailable</h2>
+          {board.source==="qld" && <p>Fill up today if needed. Choose an available station for a price-based recommendation.</p>}
           <button className="ft-action" onClick={() => go("stations")}>Choose a station</button>
         </section>
       </>
@@ -111,7 +112,7 @@ function Dashboard({
       <TodayOrLater
         board={board} now={personal.clock} horizon={rec.horizon} litres={personal.sample && personal.learning.typicalLitres!==null && personal.learning.typicalLitres>=5 && personal.learning.typicalLitres<=100?Math.round(personal.learning.typicalLitres):prefs.litres}
         forecastDays={prefs.forecastDays} onForecastDays={onForecastDays}
-        cadence={board.source==="qld" && personalEnabled && personal.loaded ? personal.card.cadence : undefined}
+        cadence={board.source==="qld" && vehicleMatch && !personal.sample && personal.loaded ? personal.card.cadence : undefined}
         recommendation={board.source==="demo" && personalEnabled ? rec : undefined}
         rangeControl={personalEnabled && board.source==="demo" ? <RangeControl personal={personal}/> : undefined}
         sample={personalEnabled && personal.sample}
@@ -339,6 +340,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             <Star size={28} aria-hidden />
             <h2>No favourite station</h2>
             <p>Tap a star in Stations to see that station’s price and history here.</p>
+            {publicLive && <p>Fill up today if needed. Select a station to get a price-based recommendation.</p>}
             <button className="ft-action" onClick={() => go("stations")}>
               Choose a station
             </button>
@@ -385,6 +387,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           <section className="ft-card ft-notice" role="status">
             <CircleAlert />
             <p>{messages[body.state]}</p>
+            {publicLive && tab==="dashboard" && <p>Fill up today if needed; there is no reliable price forecast to guide waiting.</p>}
             <button onClick={reload} className="ft-action">
               Try again
             </button>
