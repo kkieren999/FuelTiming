@@ -1,8 +1,17 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  Bookmark,
+  ChevronDown,
   Clock3,
   Eye,
+  Fuel,
+  List,
+  ListFilter,
+  Map as MapIcon,
+  MapPin,
+  Navigation,
+  SlidersHorizontal,
   LocateFixed,
   Maximize,
   Minus,
@@ -14,7 +23,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { Map as StreetMap } from "maplibre-gl";
-import type { Board, MapSite, PriceRow } from "../lib/board";
+import type { Board, MapSite } from "../lib/board";
 import { fuelName } from "../lib/fuels";
 import { offers } from "../lib/discounts";
 import { cost, money } from "../lib/replay";
@@ -29,8 +38,15 @@ import {
 import { displayPins, layoutStations, previewPins } from "../lib/station-viewport";
 import { StationSheet } from "./station-sheet";
 import { Brand } from "./station-brand";
+import { publicLive } from "../lib/public-deployment";
+import { stationSearch } from "../lib/station-search";
+import {
+  compareStop, defaultTrip, meetsLimits, travelCost, valueOrder,
+  type ComparedStop, type TripPreferences,
+} from "../lib/stop-comparison";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./stations.css";
+import "./stop-list.css";
 
 export type StationCamera = {
   center: [number, number];
@@ -44,6 +60,9 @@ type StationProps = {
   prefs: Preferences;
   date: string;
   focusStation?: string;
+  trip?: TripPreferences;
+  onTrip?: (trip: TripPreferences) => void;
+  onFuel?: (stationId: string) => void;
   choose: (id: string) => void;
   setFavourite: (id: string | null) => void;
   geoKey: string;
@@ -64,7 +83,7 @@ function positionMap(
 ) {
   if (!sites.length) return;
   if ((!filtered && focused) || sites.length === 1) {
-    map.easeTo({ center: point(focused ?? sites[0]), zoom: filtered ? 14 : 11.45, duration: 350 });
+    map.easeTo({ center: point(filtered ? sites[0] : focused ?? sites[0]), zoom: filtered ? 14 : 11.45, duration: 350 });
     return;
   }
   const lngs = sites.map((s) => s.lng);
@@ -253,7 +272,7 @@ function StationMap({
         }
         onPin(undefined);
       }
-      setViewport({ ...next, pins: displayPins(next.pins) });
+      setViewport(next);
     };
     const remember = () => {
       camera.current = { center: map.getCenter().toArray(), zoom: map.getZoom(), filter, grade };
@@ -303,7 +322,7 @@ function StationMap({
       >
         <div className="st-map-host" ref={host} />
         {map && viewport && (
-          <PricePins pins={viewport.pins} map={map} pinnedId={pinnedId} onPin={onPin} />
+          <PricePins pins={displayPins(viewport.pins)} map={map} pinnedId={pinnedId} onPin={onPin} />
         )}
         {!loaded && (
           <span className="st-loader" role="status">
@@ -414,6 +433,7 @@ function StationDialog({
   close: () => void;
   children: React.ReactNode;
 }) {
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -422,7 +442,7 @@ function StationDialog({
     <dialog
       className="st-dialog"
       ref={dialog}
-      aria-labelledby="st-dialog-title"
+      aria-labelledby={titleId}
       onClose={close}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
@@ -430,7 +450,7 @@ function StationDialog({
     >
       <div className="st-dialog-inner">
         <div className="st-dialog-head">
-          <h2 id="st-dialog-title">{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button
             type="button"
             className="st-close-detail"
@@ -526,6 +546,10 @@ function StationDetails({
 }
 
 export function Stations(props: StationProps) {
+  return publicLive || props.onTrip ? <StationFinder {...props} /> : <StationPreview {...props} />;
+}
+
+function StationPreview(props: StationProps) {
   const { board, prefs, choose, geoKey, date, focusStation, query, setQuery } = props;
   const [pinnedId, setPinnedId] = useState<string>();
   const [detailId, setDetailId] = useState(focusStation);
@@ -730,6 +754,456 @@ export function Stations(props: StationProps) {
           />
         </StationDialog>
       )}
+    </div>
+  );
+}
+
+type TripControls = {
+  trip: TripPreferences;
+  onTrip: (trip: TripPreferences) => void;
+};
+
+function numberField(form: FormData, key: string) {
+  const raw = form.get(key);
+  return raw === null || raw === "" ? null : Number(raw);
+}
+
+export function TripDialog({ trip, onTrip, close, minimum = 0 }: TripControls & {
+  close: () => void;
+  minimum?: number;
+}) {
+  return (
+    <StationDialog title="Detour limits" close={close}>
+      <form className="sl-form" onSubmit={event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        onTrip({
+          ...trip,
+          minimum: numberField(form, "minimum"),
+          maxMinutes: numberField(form, "maxMinutes"),
+          consumption: numberField(form, "consumption"),
+        });
+        close();
+      }}>
+        <p>Choose when a different stop is worth the drive. Add extra kilometres and minutes in each station’s details.</p>
+        <label>Minimum saving ($)
+          <input type="number" name="minimum" min="0" max="100" step="0.01" inputMode="decimal"
+            placeholder={minimum.toFixed(2)} defaultValue={trip.minimum ?? ""} />
+        </label>
+        <label>Maximum extra minutes
+          <input type="number" name="maxMinutes" min="0" max="1440" inputMode="numeric"
+            placeholder="No limit" defaultValue={trip.maxMinutes ?? ""} />
+        </label>
+        <label>Fuel use (L/100 km)
+          <input type="number" name="consumption" min="0.1" max="100" step="0.1" inputMode="decimal"
+            placeholder="Optional" defaultValue={trip.consumption ?? ""} />
+        </label>
+        <p>Leave these blank for a {money(minimum)} minimum and no time limit. A time limit requires a travel time for each alternative. Fuel use is needed to price extra kilometres.</p>
+        <button className="st-primary" type="submit">Save limits</button>
+      </form>
+    </StationDialog>
+  );
+}
+
+type SortBy = "value" | "price" | "distance";
+const sortNames = { value: "Best value", price: "Lowest price", distance: "Distance" };
+const brisbaneTime = new Intl.DateTimeFormat("en-AU", {
+  timeZone: "Australia/Brisbane", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+});
+type StopRow = { site: StationCardData; stop: ComparedStop | null };
+type FinderActions = {
+  open: (id: string) => void;
+  follow: (id: string) => void;
+  limits: () => void;
+};
+
+function RowButton({ row, usual, followed, pinned, open, follow }: {
+  row: StopRow;
+  usual: boolean;
+  followed: boolean;
+  pinned: boolean;
+} & Pick<FinderActions, "open" | "follow">) {
+  const { site, stop } = row;
+  const { name, location } = stationTitle(site);
+  return (
+    <div className="sl-row" data-pinned={pinned || undefined}>
+      <button type="button" className="sl-inspect" aria-haspopup="dialog" onClick={() => open(site.id)}>
+        <Brand site={site} />
+        <span className="sl-name">
+          <strong>{name}</strong>
+          <small>{location}{usual ? " · Usual stop" : site.fromPrimary != null
+            ? " · " + site.fromPrimary.toFixed(1) + " km" : ""}</small>
+          {site.deal?.offer && <small className="sl-discount">{offerName(site.deal.offer)} · {site.deal.discount}¢ off/L</small>}
+        </span>
+        <span className="sl-amount">
+          {stop ? (
+            <>
+              <strong>{stop.price.toFixed(1)}<span>¢</span></strong>
+              <small>{money(stop.total)} fill</small>
+            </>
+          ) : <small>{cardPrice(site)}</small>}
+        </span>
+      </button>
+      <button type="button" className="sl-bookmark" aria-label={(followed ? "Unfollow " : "Follow ") + site.name}
+        aria-pressed={followed} onClick={() => follow(site.id)}>
+        <Bookmark size={19} fill={followed ? "currentColor" : "none"} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+function StopResults({ rows, base, trip, sort, follow, open, limits, pinned, count, more,
+  map, local, showAll, recenter, prefs, clear, footer }: FinderActions & {
+  rows: StopRow[];
+  base: StationCardData | null;
+  trip: TripPreferences;
+  sort: SortBy;
+  pinned?: string;
+  count: number;
+  more: () => void;
+  map: boolean;
+  local: boolean;
+  showAll: () => void;
+  recenter?: () => void;
+  prefs: Preferences;
+  clear: () => void;
+  footer: React.ReactNode;
+}) {
+  const selected = pinned ? rows.find(row => row.site.id === pinned) : null;
+  const visible = selected ? [selected, ...rows.filter(row => row !== selected)] : rows;
+  const n = rows.length;
+  const caption = sort === "value"
+    ? "Best value uses your limits and any extra fuel you’ve entered."
+    : sort === "distance" ? "Closest stations first." : "Lowest price per litre after offers.";
+  return (
+    <section className="sl-results" aria-label="Station prices">
+      <div className="sl-heading">
+        <h2>{n.toLocaleString("en-AU")} {n === 1 ? "station" : "stations"}{map && " in view"}</h2>
+        <button type="button" onClick={limits} aria-haspopup="dialog">
+          <SlidersHorizontal size={16} /> Detour limits
+        </button>
+      </div>
+      <p className="sl-hint">
+        {caption} {prefs.litres} L fills shown before travel.
+        {base ? <> Straight-line distances from {base.name}.</> : " Set a usual stop with this fuel to compare savings and distances."}
+      </p>
+      {local && (
+        <button className="sl-area" type="button" onClick={showAll}>Within 5 km · Show all Queensland</button>
+      )}
+      <div className="sl-rows" key={sort + (pinned ?? "")}>
+        {visible.slice(0, count).map(row => (
+          <RowButton key={row.site.id} row={row}
+            followed={trip.following.includes(row.site.id)}
+            usual={row.site.id === prefs.primary} pinned={pinned === row.site.id}
+            open={open} follow={follow} />
+        ))}
+        {!n && (
+          <div className="st-empty" role="status">
+            <p>{map ? "No matching stations in this area." : "No matching stations."}</p>
+            <button type="button" onClick={recenter ?? clear}>{recenter ? "Return to stations" : "Show all stations"}</button>
+          </div>
+        )}
+        {n > count && <button className="sl-more" type="button" onClick={more}>Show more stations</button>}
+      </div>
+      <p className="sl-legend"><Bookmark size={15} /> Follow stations here. This won’t change your usual stop or alerts.</p>
+      {footer}
+    </section>
+  );
+}
+
+function DetourForm({ site, base, trip, onTrip, cancel }: TripControls & {
+  site: StationCardData; base: StationCardData; cancel: () => void;
+}) {
+  const key = base.id + ":" + site.id;
+  const saved = trip.detours[key];
+  return (
+    <form className="sl-form" onSubmit={event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const extraKm = numberField(data, "km");
+      const extraMinutes = numberField(data, "minutes");
+      const detours = { ...trip.detours };
+      if (extraKm === null && extraMinutes === null) delete detours[key];
+      else detours[key] = { extraKm, extraMinutes };
+      onTrip({ ...trip, detours, consumption: numberField(data, "consumption") });
+      cancel();
+    }}>
+      <p>Enter the extra travel for the whole trip compared with stopping at {base.name}. Leave unknowns blank.</p>
+      <label>Extra kilometres
+        <input type="number" name="km" min="0" max="1000" step="0.1" inputMode="decimal"
+          placeholder="Optional" defaultValue={saved?.extraKm ?? ""} />
+      </label>
+      <label>Extra minutes
+        <input type="number" name="minutes" min="0" max="1440" inputMode="numeric"
+          placeholder="Optional" defaultValue={saved?.extraMinutes ?? ""} />
+      </label>
+      <label>Fuel use (L/100 km)
+        <input type="number" name="consumption" min="0.1" max="100" step="0.1" inputMode="decimal"
+          placeholder="Optional" defaultValue={trip.consumption ?? ""} />
+      </label>
+      <p>Fuel use applies to all stops. Clear both travel fields to remove this detour.</p>
+      <div className="sl-actions">
+        <button type="button" className="sl-soft" onClick={cancel}>Cancel</button>
+        <button type="submit" className="st-primary">Save detour</button>
+      </div>
+    </form>
+  );
+}
+
+function StopDetail({ row, base, trip, onTrip, follow, limits, prefs, footer, setFavourite, onFuel, close }: TripControls &
+  Pick<StationProps, "prefs" | "footer" | "setFavourite" | "onFuel"> &
+  Pick<FinderActions, "follow" | "limits"> & {
+    row: StopRow; base: StationCardData | null; close: () => void;
+  }) {
+  const [edit, setEdit] = useState(false);
+  const { site, stop } = row;
+  const { deal } = site;
+  const extra = stop && travelCost(stop, trip);
+  const usual = site.id === prefs.primary;
+  const followed = trip.following.includes(site.id);
+  const saving = stop?.saving;
+  const comparison = saving == null ? "" : saving > 0 ? "Save " + money(saving)
+    : saving < 0 ? money(-saving) + " more" : "Same cost";
+  const limit = stop && (trip.maxMinutes !== null && stop.extraMinutes === null
+    ? "Add minutes to check your time limit."
+    : trip.maxMinutes !== null && stop.extraMinutes !== null && stop.extraMinutes > trip.maxMinutes
+      ? "Above your time limit."
+      : stop.extraKm && extra === null ? "Add fuel use to include the detour."
+      : meetsLimits(stop, trip, prefs) ? "Meets your limits." : "No saving above your minimum.");
+  return (
+    <StationDialog title={edit ? "Your extra travel" : site.name} close={close}>
+      {edit && base ? (
+        <DetourForm site={site} base={base} trip={trip} onTrip={onTrip} cancel={() => setEdit(false)} />
+      ) : (
+        <div className="sl-details">
+          <div className="sl-location">
+            <Brand site={site} />
+            <p>{site.address || site.suburb}</p>
+            <button type="button" aria-pressed={followed} onClick={() => follow(site.id)} className="sl-follow">
+              <Bookmark size={16} fill={followed ? "currentColor" : "none"} /> {followed ? "Following" : "Follow"}
+            </button>
+          </div>
+          {stop && deal ? (
+            <>
+              <div className="sl-total">
+                <span>{fuelName[prefs.grade]} · {prefs.litres} L</span>
+                <b>{money(stop.total + (extra ?? 0))}</b>
+                <span>{extra !== null && base?.id !== site.id ? "Fill plus extra fuel" : "Fill before travel"}</span>
+              </div>
+              <dl className="sl-costs">
+                <dt>Pump price</dt><dd>{(site.tenths! / 10).toFixed(1)}¢/L</dd>
+                {deal.offer && <>
+                  <dt>{deal.offer}</dt><dd>−{deal.discount}¢/L</dd>
+                  <dt>Your price</dt><dd>{cardPrice(site)}/L</dd>
+                </>}
+                <dt>Fill cost</dt><dd>{money(stop.total)}</dd>
+                {site.id !== base?.id && <>
+                  {stop.extraKm !== null && <><dt>Extra distance</dt><dd>{stop.extraKm} km</dd></>}
+                  {stop.extraMinutes !== null && <><dt>Extra time</dt><dd>{stop.extraMinutes} min</dd></>}
+                  {extra !== null && <><dt>Extra fuel</dt><dd>{money(extra)}</dd></>}
+                </>}
+              </dl>
+              {deal.offer && <p className="sl-small">{deal.isLock
+                ? "Use your active Fuel Lock in the 7-Eleven app."
+                : deal.offer === "Origin + Woolworths"
+                  ? "Use your Origin offer and eligible Woolworths fuel voucher."
+                  : offers.find(item => item.name === deal.offer)?.description}</p>}
+              {base && site.id !== base.id && (
+                <>
+                  <div className="sl-compare" role="status">
+                    {saving !== null ? (
+                      <><strong>{comparison} {extra === null ? "before travel" : "after extra fuel"}</strong> vs {base.name}. {limit}</>
+                    ) : <>No price for this fuel at {base.name}.</>}
+                    {extra !== null && <p>Extra fuel uses this station’s price after offers. Excludes tolls and the cost of your time.</p>}
+                  </div>
+                  <div className="sl-actions">
+                    <button className="sl-soft" type="button" onClick={() => setEdit(true)}>
+                      {stop.extraKm === null && stop.extraMinutes === null ? "Add detour" : "Edit detour"}
+                    </button>
+                    <button className="sl-soft" type="button" onClick={limits}>Detour limits</button>
+                  </div>
+                </>
+              )}
+              {usual && <p className="sl-small">This is your usual stop for comparing prices.</p>}
+              {!prefs.primary && <p className="sl-small">Choose a usual stop to compare savings and extra travel.</p>}
+            </>
+          ) : <p className="sl-compare">{fuelName[prefs.grade]} · {cardPrice(site)}</p>}
+          {site.reportedAt !== null && <p className="sl-small">Reported {brisbaneTime.format(site.reportedAt)} AEST. Check the pump before filling.</p>}
+          <div className="sl-actions">
+          {onFuel && stop && <button type="button" className="st-primary" onClick={() => {
+            close();
+            onFuel(site.id);
+          }}><Fuel size={16} /> Log a fill here</button>}
+          <a className="sl-directions" href={"https://www.google.com/maps/dir/?api=1&destination=" + site.lat + "," + site.lng}
+            target="_blank" rel="noopener noreferrer"><Navigation size={16} /> Directions</a>
+          </div>
+          <button type="button" className="sl-soft" aria-pressed={usual} onClick={() => {
+            setFavourite(usual ? null : site.id);
+            close();
+          }}>
+            <Star size={17} fill={usual ? "currentColor" : "none"} />
+            {usual ? "Remove favourite" : "Set as my usual stop"}
+          </button>
+          {footer}
+        </div>
+      )}
+    </StationDialog>
+  );
+}
+
+function StationFinder(props: StationProps) {
+  const { board, prefs, date, focusStation, query, setQuery } = props;
+  const [localTrip, setLocalTrip] = useState(props.trip ?? defaultTrip);
+  const [detail, setDetail] = useState(focusStation);
+  const [pinned, setPinned] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  const [listOnly, setListOnly] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [sort, setSort] = useState<SortBy>("value");
+  const [count, setCount] = useState(20);
+  const [showLimits, setShowLimits] = useState(false);
+  const [undo, setUndo] = useState<{ id: string | null }>();
+  const trip = props.onTrip ? props.trip ?? defaultTrip : localTrip;
+  const onTrip = props.onTrip ?? setLocalTrip;
+  const onFailure = useCallback(() => { setPinned(undefined); setFailed(true); }, []);
+  const onPin = useCallback((id?: string) => setPinned(prev => prev === id ? undefined : id), []);
+  useEffect(() => {
+    if (focusStation) setDetail(focusStation);
+  }, [focusStation]);
+  useEffect(() => {
+    if (!undo) return;
+    const timer = setTimeout(() => setUndo(undefined), 6000);
+    return () => clearTimeout(timer);
+  }, [undo]);
+  const cards = useMemo(() => stationCards(board.sites ?? [], prefs, date), [board.sites, prefs, date]);
+  const base = cards.find(site => site.id === prefs.primary) ?? null;
+  const sites = useMemo(() => {
+    const matches = stationSearch(query);
+    return cards.filter(site => (!following || trip.following.includes(site.id)) && matches(site));
+  }, [cards, query, following, trip.following]);
+  const entries = useMemo(() => {
+    const results = new Map<string, StopRow>();
+    for (const site of cards) results.set(site.id, { site, stop: compareStop(site, base, prefs, date, trip) });
+    return results;
+  }, [cards, base, prefs, date, trip]);
+  const ordered = useMemo(() => {
+    const rows = sites.map(site => entries.get(site.id)!);
+    if (!base) return rows;
+    if (sort === "distance") rows.sort((a, b) => (a.site.fromPrimary ?? Infinity) - (b.site.fromPrimary ?? Infinity));
+    if (sort === "value") rows.sort((a, b) => a.stop && b.stop
+      ? valueOrder(a.stop, b.stop, base.id, trip, prefs)
+      : Number(!!b.stop) - Number(!!a.stop));
+    return rows;
+  }, [sites, sort, entries, base, trip, prefs]);
+  const rankedSites = useMemo(() => ordered.map(row => row.site), [ordered]);
+
+  function reset() {
+    setPinned(undefined);
+    setCount(20);
+    setWide(false);
+  }
+  function search(text: string) {
+    setQuery(text);
+    reset();
+  }
+  function clear() {
+    search("");
+    setFollowing(false);
+  }
+  function follow(id: string) {
+    onTrip({ ...trip, following: trip.following.includes(id)
+      ? trip.following.filter(i => i !== id) : [...trip.following, id] });
+  }
+  const actions = { open: setDetail, follow, limits: () => setShowLimits(true) };
+  const selected = detail && entries.get(detail);
+  const isMap = !failed && !listOnly;
+  function results(view?: Viewport, recenter?: () => void) {
+    const ids = view && new Set(view.pins.map(pin => pin.site.id));
+    const local = !!base && !ids && !wide && !following && !query.trim();
+    const rows = ids ? ordered.filter(row => ids.has(row.site.id)) :
+      local ? ordered.filter(row => (row.site.fromPrimary ?? Infinity) <= 5) : ordered;
+    return (
+      <StopResults {...actions} rows={rows} base={base} trip={trip} sort={base ? sort : "price"} count={count}
+        more={() => setCount(n => n + 20)} pinned={pinned} prefs={prefs}
+        map={!!view} local={local} showAll={() => setWide(true)} recenter={recenter} clear={clear}
+        footer={!selected ? props.footer : null} />
+    );
+  }
+  return (
+    <div className="st-finder">
+      <div className="sl-tools">
+        <div className="sl-lookup">
+        <div className="st-query">
+          <Search size={18} aria-hidden />
+          <input type="search" placeholder="Station or suburb" aria-label="Search for a station"
+            value={query} maxLength={80} onChange={e => search(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === "Enter" && sites.length === 1) {
+                setDetail(sites[0].id);
+                e.currentTarget.blur();
+              }
+            }} />
+          {query && <button type="button" aria-label="Clear search" onClick={() => search("")}><X size={17}/></button>}
+        </div>
+        {props.gradePicker}
+        </div>
+        <div role="group" aria-label="Station filter" className="sl-segment">
+          <button type="button" aria-pressed={!following} onClick={() => { setFollowing(false); reset(); }}>All</button>
+          <button type="button" aria-pressed={following} onClick={() => { setFollowing(true); reset(); }}>Following</button>
+        </div>
+        <label className="sl-sort">
+          <ListFilter size={17} />
+          <span>{sortNames[base ? sort : "price"]}</span>
+          <ChevronDown size={15} />
+          <select aria-label="Sort stations" value={base ? sort : "price"} onChange={e => {
+            setSort(e.target.value as SortBy);
+            setPinned(undefined);
+            setCount(20);
+          }}>
+            <option value="value" disabled={!base}>Best value</option>
+            <option value="price">Lowest price</option>
+            <option value="distance" disabled={!base}>Distance</option>
+          </select>
+        </label>
+        <button className="sl-switch" type="button" onClick={() => {
+          setFailed(false);
+          setListOnly(isMap);
+          reset();
+        }}>
+          {isMap ? <><List size={17} /> List</> : <><MapIcon size={17} /> Map</>}
+        </button>
+      </div>
+      {undo && <div className="sl-status" role="status">
+        <span>{prefs.primary ? "Usual stop saved" : "Favourite removed"}</span>
+        <button type="button" onClick={() => { props.setFavourite(undo.id); setUndo(undefined); }}>Undo</button>
+      </div>}
+      {failed && <div className="sl-status" role="status">
+        <span>Map unavailable. {props.geoKey && "Check your Geoapify key in Settings. "}Showing the station list.</span>
+        <button type="button" onClick={() => setFailed(false)}>Retry map</button>
+      </div>}
+      {!sites.length ? (
+        <div className="st-empty sl-none" role="status">
+          <MapPin size={24} />
+          <p>{following && !trip.following.length ? "Select the bookmark on a station to follow it here." :
+            "No matching stations for " + fuelName[board.grade] + "."}</p>
+          <button type="button" onClick={clear}>Show all stations</button>
+        </div>
+      ) : isMap ? (
+        <div className="sl-layout">
+          <StationMap key={props.geoKey ? "geo" : "open"} camera={props.camera} sites={rankedSites}
+            grade={board.grade} filter={(following ? "following:" : "") + query.trim()}
+            selected={sites.find(s => s.id === (base?.id ?? board.selected?.id))} pinnedId={pinned}
+            onPin={onPin} geoKey={props.geoKey} onFailure={onFailure}>
+            {results}
+          </StationMap>
+        </div>
+      ) : results()}
+      {selected && <StopDetail key={selected.site.id} row={selected} trip={trip} onTrip={onTrip} base={base}
+        follow={follow} limits={actions.limits} prefs={prefs} footer={props.footer} onFuel={props.onFuel}
+        setFavourite={id => { setUndo({ id: prefs.primary }); props.setFavourite(id); }}
+        close={() => setDetail(undefined)} />}
+      {showLimits && <TripDialog trip={trip} onTrip={onTrip} minimum={prefs.minimum} close={() => setShowLimits(false)} />}
     </div>
   );
 }

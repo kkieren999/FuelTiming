@@ -98,7 +98,8 @@ function ForecastRecommendation({ advice }: { advice: RefillAdvice }) {
 
 /** Live advice automatically incorporates the vehicle's estimated refill
  * routine; simulated timing sessions retain their original explicit checks. */
-export function TodayOrLater({ board, now, horizon, litres, recommendation, rangeControl, sample, unavailable, unavailableAction, forecastDays, onForecastDays, cadence }: {
+export function TodayOrLater({ board, now, horizon, litres, recommendation, rangeControl, sample, unavailable, unavailableAction, forecastDays, onForecastDays, cadence, summary }: {
+  summary?: Pick<RefillAdvice, "title" | "message">;
   board: Board; now: number; horizon: number | null; litres: number;
   recommendation?: Recommendation; rangeControl?: ReactNode; sample?: boolean;
   unavailable?: string; unavailableAction?: ReactNode;
@@ -114,7 +115,8 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
   const action = recommendation?.action;
   const title = action === "FILL UP" ? "Fill up" : action === "WAIT" ? "Worth waiting" : action === "WATCH" ? "Watch prices" : action === "CHECK RANGE" ? "Check your fuel range" : null;
   const VerdictIcon = action === "FILL UP" ? Fuel : action === "WAIT" ? Clock : action === "WATCH" ? Eye : Gauge;
-  const advice=live&&!recommendation?refillAdvice(cadence,now,selectedDays,outlook?prediction:null):null;
+  const calculated=live&&!recommendation?refillAdvice(cadence,now,selectedDays,outlook?prediction:null):null;
+  const advice=calculated && summary ? {...calculated, ...summary} : calculated;
   const reviewAt = action === "WAIT" ? recommendation?.nextReviewAt : null;
   const reviewLabel = reviewAt && (live
     ? new Intl.DateTimeFormat("en-AU", {timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(reviewAt)) + " AEST"

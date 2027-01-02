@@ -1,5 +1,16 @@
 # FuelTiming
 
+[**Open FuelTiming on GitHub Pages**](https://kkieren999.github.io/FuelTiming/)
+
+- **Today** gives a one-to-five-day outlook for supported Brisbane E10 and U91 stations. Open **Why this advice?** to change the forecast period and inspect the estimates. The dial compares the current pump price with recorded closes.
+- **Stations** compares prices after discounts. Enter extra kilometres, fuel use and time to account for detours. Bookmarks are local to this browser. Use the bell separately to set a price rise alert for one station.
+- **My Fuel** starts in semi-automatic mode. One tap logs a visit without guessing litres or spend. Switch to passive for price tracking alone or detailed to record receipts and odometer readings. Vehicle and visit history stay on this device.
+- **Wallet** compares offers and any existing 7-Eleven Fuel Lock you enter. It does not purchase or redeem offers.
+
+To check the public site with Node 24, run `npm ci`, `npm run check`, `npm test`, `node --test cloudflare-live/worker.test.mjs` and `node public-live/build.mjs`. The Pages workflow deploys `dist/public-pages` on a successful push to `main`.
+
+## Private demo and historical replay
+
 [**Open the private phone demo**](https://fueltiming-brisbane.racingelm2048.chatgpt.site) · [Cycle](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=cycle) · [Stations](https://fueltiming-brisbane.racingelm2048.chatgpt.site/prices?tab=stations) · [Phone testing guide](HOSTED.md)
 
 **Should I fill up at my usual servo or wait?** Compare fuel prices across Queensland and check your usual station’s price history. The demo includes 1,825 reporting sites and nine fuel types from the [Queensland catalogue](DATA.md). Forecasts and the historical backtest remain specific to E10 and U91 in the Brisbane study area.

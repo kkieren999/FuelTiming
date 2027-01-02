@@ -4,6 +4,10 @@ import { publicLive, uiPath, pricesPath } from "../lib/public-deployment";
 
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
+  CarFront,
+  Fuel as FuelIcon,
+  Settings,
   ChartNoAxesCombined,
   CircleAlert,
   LayoutDashboard,
@@ -35,6 +39,7 @@ import { DashboardToolbar } from "./dashboard-preferences";
 import { dashboardStation, dashboardFilters, dashboardPreferencePatch, stationIdentity, type DashboardStation } from "../lib/dashboard-preferences";
 import { Cycle } from "./cycle";
 import { CycleDial, TodayOrLater } from "./cycle-dial";
+import { Wallet } from "./wallet";
 import { DemoSettings, DemoWallet } from "./demo-settings";
 import { FuelCard, RangeControl, usePersonalFuel, type PersonalFuel } from "./personal-fuel";
 import "./mobile-demo.css";
@@ -42,6 +47,19 @@ import "./cycle-dial.css";
 import "./dashboard-preferences.css";
 import "./settings-layout.css";
 import "./mobile-layout.css";
+import { Today } from "./today";
+import { MyFuel, RefillCard, type TrackingMode } from "./refill-card";
+import { defaultTrip, loadTrip, type TripPreferences } from "../lib/stop-comparison";
+import "./today.css";
+
+const liveTabs = [
+  ["dashboard", "Today", LayoutDashboard],
+  ["stations", "Stations", MapPin],
+  ["fuel", "My Fuel", FuelIcon],
+  ["wallet", "Wallet", WalletCards],
+] as const;
+const tripKey = "fueltiming.trip.v1";
+const modeKey = "fueltiming.tracking.v1";
 
 const tabs = [
   ["dashboard", "Dashboard", LayoutDashboard],
@@ -50,9 +68,10 @@ const tabs = [
   ["wallet", "Wallet", WalletCards],
   ["settings", "Settings", Settings2],
 ] as const;
-type Tab = (typeof tabs)[number][0];
+type Tab = (typeof tabs)[number][0] | "fuel";
 const descriptions = {
   dashboard: "",
+  fuel: "Your vehicle and fill history",
   cycle: "Queensland fuel market",
   stations: "Lowest price first · ¢/L",
   wallet: "Compare discounts on your usual fill.",
@@ -128,6 +147,20 @@ function Dashboard({
 }
 
 export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
+  const [trip, setTrip] = useState(defaultTrip);
+  const [mode, setMode] = useState<TrackingMode>("quick");
+  const [localError, setLocalError] = useState(false);
+  function saveLocal(key: string, value: string) {
+    try { localStorage.setItem(key, value) } catch { setLocalError(true) }
+  }
+  function onMode(value: TrackingMode) {
+    setMode(value);
+    saveLocal(modeKey, value);
+  }
+  function onTrip(value: TripPreferences) {
+    setTrip(value);
+    saveLocal(tripKey, JSON.stringify(value));
+  }
   const [prefs, setPrefs] = useState(initialPreferences);
   const [garage,setGarage]=useState(()=>loadGarage(null,null,initialPreferences));
   const [garageLoaded,setGarageLoaded]=useState(false),[garageStorageFailed,setGarageStorageFailed]=useState(false);
@@ -139,6 +172,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const [search, setSearch] = useState("");
   // A grade change reloads the board. Keep the same map area for comparison.
   const stationCamera = useRef<StationCamera | null>(null);
+  const [logStation, setLogStation] = useState<string | null>(null);
   const [focusStation, setFocusStation] = useState<string>();
   const [geoKey, setGeoKey] = useState("");
   const [storageFailed, setStorageFailed] = useState(false);
@@ -147,7 +181,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
 
   useEffect(() => {
     const query = new URLSearchParams(location.search);
-    const start = tabs.find(([id]) => id === query.get("tab"))?.[0] ?? "dashboard";
+    if (publicLive) {
+      try {
+        const saved = localStorage.getItem(modeKey);
+        if (saved === "passive" || saved === "full") setMode(saved);
+        setTrip(loadTrip(localStorage.getItem(tripKey)));
+      } catch { setLocalError(true) }
+    }
+    const start = publicLive && query.get("tab") === "fuel" ? "fuel" : tabs.find(([id]) => id === query.get("tab"))?.[0] ?? "dashboard";
     let p = initialPreferences;
     try {
       p = loadPreferences(localStorage.getItem(demoKey));
@@ -199,6 +240,8 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   }
   function update(changes: Partial<Preferences>) {
     const next={...prefs,...changes};
+    // Editing the default in Settings also clears any comparison-only override.
+    if (publicLive && changes.minimum !== undefined && trip.minimum !== null) onTrip({ ...trip, minimum: null });
     if(garageLoaded&&(changes.grade!==undefined||changes.litres!==undefined)){
       const g=patchGaragePreferences(garage,changes),v=activeVehicle(g);
       next.grade=v.grade;next.litres=v.usualLitres;if(g!==garage)persistGarage(g);
@@ -231,13 +274,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   }
   function go(next: Tab, id?: string, suburb = "") {
     stationCamera.current = null;
+    setLogStation(next === "fuel" && id ? id : null);
     setLinkedDashboard(false);
     setSearch(
       next === "stations" && id ? (board?.sites?.find((s) => s.id === id)?.name ?? "") : suburb,
     );
     setFocusStation(next === "stations" ? id : undefined);
     if (id) choose(id);
-    else if (prefs.primary && (next === "dashboard" || next === "wallet" || next === "settings"))
+    else if (prefs.primary && (next === "dashboard" || next === "wallet" || next === "settings" || next === "fuel"))
       choose(prefs.primary);
     setTab(next);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -274,10 +318,25 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
   const personal = usePersonalFuel(ready, grade, displayedStationId??"",garage,garageLoaded,switchVehicle);
   const gradePicker = <FuelPicker compact value={grade} change={changeGrade} />;
   const day = board?.history?.day ?? board?.timing?.day;
-  const date = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
+  const date = new Date(personal.clock + 10 * 3600000).toISOString().slice(0, 10);
+  const refillProps = {
+    personal, board: emptyDashboard ? null : ready, grade, favourite: prefs.primary,
+    usualLitres: active.litres, onUseLitres: (litres: number) => update({ litres }),
+    mode, onMode, openSettings: () => go("settings"), openHistory: () => go("fuel"),
+    openAlerts: () => go("settings"),
+  };
+  const WalletView = publicLive ? Wallet : DemoWallet;
+  const liveTitle = liveTabs.find(([id]) => id === tab)?.[1] ?? (tab === "cycle" ? "Price cycle" : "Settings");
+  const liveSubtitle = tab === "dashboard"
+    ? new Intl.DateTimeFormat("en-AU", { weekday:"long", day:"numeric", month:"long", timeZone:"Australia/Brisbane" }).format(personal.clock)
+    : tab === "stations" ? "Queensland fuel prices" : descriptions[tab];
+  const toolbar = <DashboardToolbar station={toolbarStation} stationId={displayedStationId} primary={prefs.primary}
+    grade={grade} loaded={!!filters} onApply={applyDashboardPreferences} onBrowse={fuel=>{
+      applyDashboardPreferences(fuel);go("stations");
+    }}/>;
   const footer = (
     <div className="ft-foot">
-      <span>{publicLive ? (board?.source === "qld" ? "Feed checked " + new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(board.checkedAt) + " AEST" : "Live feed · checking") : <>{day != null && <>Simulated day {day + 1} · </>}Test prices only</>}</span>
+      <span>{publicLive ? (board?.source === "qld" ? "Feed checked " + new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(board.checkedAt) + " AEST" : busy ? "Checking prices…" : "Live prices unavailable") : <>{day != null && <>Simulated day {day + 1} · </>}Test prices only</>}</span>
       <button onClick={reload} disabled={busy} aria-label="Refresh prices">
         <RefreshCw size={14} />
         Refresh
@@ -285,30 +344,46 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
     </div>
   );
   return (
-    <div className="ft-app">
+    <div className={publicLive ? "ft-app ft-redesign" : "ft-app"}>
       <header className="ft-top" data-dashboard={tab==="dashboard"}>
         <button
           className="ft-brand"
           onClick={() => go("dashboard")}
-          aria-label="FuelTiming dashboard"
+          aria-label={publicLive ? "FuelTiming home" : "FuelTiming dashboard"}
         >
           <span className="ft-brand-mark">
             <TrendingUp size={21} />
           </span>
-          {tab==="dashboard"?<span className="ft-brand-wordmark">Fuel<b>Timing</b><small>{publicLive ? (ready ? "Live · QLD" : "Live feed") : "Simulated"}</small></span>:<>Fuel<b>Timing</b></>}
+          {publicLive ? <span>Fuel<b>Timing</b></span> : tab === "dashboard" ? <span className="ft-brand-wordmark">Fuel<b>Timing</b><small>Simulated</small></span> : <>Fuel<b>Timing</b></>}
         </button>
+        {publicLive && <nav className="ft-main-nav" aria-label="FuelTiming">
+          {liveTabs.map(([id, label, Icon]) => <button key={id} aria-current={tab === id || (tab === "cycle" && id === "dashboard") ? "page" : undefined} onClick={() => go(id)}>
+            <Icon size={20} aria-hidden/>{label}
+          </button>)}
+        </nav>}
         <div className="ft-status">
-          {tab==="dashboard"
-            ?<DashboardToolbar station={toolbarStation} stationId={displayedStationId} primary={prefs.primary}
-              grade={grade} loaded={!!filters} onApply={applyDashboardPreferences} onBrowse={fuel=>{
-                applyDashboardPreferences(fuel);go("stations");
-              }}/>
-            :<span>{publicLive ? (ready ? "Live · QLD" : "Live feed") : "Simulated"}</span>}
-          {publicLive ? (tab!=="settings"&&<LivePushAlerts board={emptyDashboard ? null : ready}/>) : <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} personal={personal} />}
+          {publicLive ? <>
+            {tab !== "settings" && <LivePushAlerts board={emptyDashboard ? null : ready}/>}
+            <button className="ft-gear" onClick={() => go(tab === "settings" ? "dashboard" : "settings")} aria-label={tab === "settings" ? "Back to Today" : "Settings"}>
+              {tab === "settings" ? <ArrowLeft size={20}/> : <Settings size={21}/>}
+            </button>
+          </> : <>
+            {tab==="dashboard" ? toolbar : <span>Simulated</span>}
+            <PushAlerts board={emptyDashboard ? null : ready} hostedDemo={hostedDemo} personal={personal} />
+          </>}
         </div>
       </header>
       <main className="ft-content" data-tab={tab} aria-busy={busy}>
-        {tab !== "dashboard" && (tab !== "stations" || !board) && (
+        {publicLive ? <div className="ft-heading">
+          <div>
+            {(tab === "cycle") && <button className="ft-back" onClick={() => go("dashboard")}><ArrowLeft size={16}/> Today</button>}
+            <h1>{liveTitle}</h1><p>{liveSubtitle}</p>
+          </div>
+          {tab === "dashboard" ? <div className="ft-context">
+            <button className="ft-litres" onClick={() => go("settings")} aria-label="Vehicle and usual fill settings"><CarFront size={18}/>{prefs.litres} L</button>
+            {toolbar}
+          </div> : tab === "wallet" || tab === "cycle" || (tab === "stations" && !board) ? gradePicker : null}
+        </div> : tab !== "dashboard" && (tab !== "stations" || !board) && (
           <div className="ft-heading">
             <div>
               <h1>{tabs.find(([id]) => id === tab)?.[1]}</h1>
@@ -317,13 +392,16 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
             {tab !== "settings" && gradePicker}
           </div>
         )}
-        {(storageFailed||garageStorageFailed) && (
+        {(storageFailed||garageStorageFailed||localError) && (
           <p className="ft-note" role="status">
             Your browser blocked saving. Changes last until you close or refresh this page.
           </p>
         )}
-        {tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade} usualLitres={prefs.litres} onUseLitres={litres=>update({litres})}/>}
-        {tab === "settings" ? (
+        {publicLive && tab === "dashboard" && (emptyDashboard || !board) && !!body && <RefillCard {...refillProps}/>}
+        {!publicLive && tab === "dashboard" && (emptyDashboard || !board) && <FuelCard personal={personal} board={null} grade={grade} usualLitres={prefs.litres} onUseLitres={litres=>update({litres})}/>}
+        {publicLive && tab === "fuel" ? (
+          <><MyFuel {...refillProps} logStation={logStation} onLogOpened={() => setLogStation(null)}/>{footer}</>
+        ) : tab === "settings" ? (
           <>
             <div className="ft-options ft-settings-stack">
               {publicLive&&<LivePushAlerts board={ready} variant="settings"/>}
@@ -339,15 +417,20 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           <section className="ft-card ft-notice">
             <Star size={28} aria-hidden />
             <h2>No favourite station</h2>
-            <p>Tap a star in Stations to see that station’s price and history here.</p>
-            {publicLive && <p>Fill up today if needed. Select a station to get a price-based recommendation.</p>}
+            <p>{publicLive ? "Open a station and choose “Set as my usual stop” to see its prices and outlook here." : "Tap a star in Stations to see that station’s price and history here."}</p>
             <button className="ft-action" onClick={() => go("stations")}>
               Choose a station
             </button>
           </section>
         ) : board ? (
           <>
-            {tab === "dashboard" && (
+            {tab === "dashboard" && (publicLive ? (
+              <Today board={board} prefs={active} date={date} personal={personal} mode={mode}
+                trip={trip} onTrip={onTrip} onDays={forecastDays=>update({forecastDays})}
+                openStation={id=>go("stations",id)} openCycle={()=>go("cycle")}>
+                <RefillCard {...refillProps}/>
+              </Today>
+            ) : (
               <Dashboard
                 board={board}
                 prefs={active}
@@ -357,10 +440,13 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 onUseLitres={litres=>update({litres})}
                 onForecastDays={forecastDays=>update({forecastDays})}
               />
-            )}
+            ))}
             {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} viewStation={id => go("stations", id)} litres={active.litres} now={personal.clock} />}
             {tab === "stations" && (
               <Stations
+                trip={publicLive ? trip : undefined}
+                onTrip={publicLive ? onTrip : undefined}
+                onFuel={publicLive ? id => go("fuel", id) : undefined}
                 footer={footer}
                 camera={stationCamera}
                 gradePicker={gradePicker}
@@ -379,7 +465,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
               />
             )}
             {tab === "wallet" && (
-              <DemoWallet board={board} prefs={active} date={date} update={update} viewStation={id => go("stations",id)} />
+              <WalletView board={board} prefs={active} date={date} update={update} viewStation={id => go("stations",id)} />
             )}
             {tab !== "stations" && tab !== "dashboard" && footer}
           </>
@@ -387,7 +473,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
           <section className="ft-card ft-notice" role="status">
             <CircleAlert />
             <p>{messages[body.state]}</p>
-            {publicLive && tab==="dashboard" && <p>Fill up today if needed; there is no reliable price forecast to guide waiting.</p>}
+            {publicLive && tab==="dashboard" && <p>Check your fuel gauge. We can’t recommend waiting without a current forecast.</p>}
             <button onClick={reload} className="ft-action">
               Try again
             </button>
@@ -400,14 +486,14 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
         )}
         {publicLive && tab === "dashboard" && ready && footer}
       </main>
-      <nav className="ft-tabs" aria-label="FuelTiming">
+      {!publicLive && <nav className="ft-tabs" aria-label="FuelTiming">
         {tabs.map(([id, title, Icon]) => (
           <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => go(id)}>
             <Icon size={22} />
             {title}
           </button>
         ))}
-      </nav>
+      </nav>}
     </div>
   );
 }

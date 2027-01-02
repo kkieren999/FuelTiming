@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, CheckCircle2, ChevronDown, Circle, CarFront, Droplets, Fuel as FuelIcon, Gauge, Pencil, Trash2, WalletCards, X } from "lucide-react";
 import type { Board } from "../lib/board";
 import { FUEL_CARD_KEY, SAMPLE_VEHICLE, exampleCard, loadGarageFuelCard, loadSampleCard, currentForecast, fuelCardMonths } from "../lib/dashboard-personal";
@@ -95,11 +95,24 @@ export function usePersonalFuel(board:Board|null, grade:Fuel, requestedStationId
     setClock(ms);
     setConfirmation({stationId,grade,value:{vehicleId,confirmedAt:new Date(ms).toISOString(),maxSafeWaitDays:days}});
   }
-  function add(details:{context:FuelUpContext;tank:"full"|"partial";litres:string;fullLitres?:string;price:string;odometer?:string;atStation:boolean;vehicleId?:string}){
+  function newVisit(){
     if(!loaded)throw Error("Finish loading your fuel card first.");
-    if(details.vehicleId!==undefined&&details.vehicleId!==vehicleId)throw Error("Vehicle changed. Reopen the fuel-up form.");
     const ms=Date.now();
     const id=typeof crypto!=="undefined"&&typeof crypto.randomUUID==="function"?crypto.randomUUID():String(ms)+"-"+Math.random().toString(36).slice(2);
+    return {id,vehicleId,now:ms};
+  }
+  function addVisit(selected?:Board["selected"]){
+    // A tap records the visit. Only a receipt can establish quantities, cost
+    // and fill type. In particular a quick visit is never a full-tank reading.
+    const {id,now}=newVisit();
+    const at=new Date(now).toISOString();
+    const matchingStation=selected && board?.grade===vehicle.grade && board.selected?.id===selected.id;
+    update(recordFill(fills,{id,vehicleId,at,grade:vehicle.grade,stationId:matchingStation?selected.id:undefined},at));
+    return id;
+  }
+  function add(details:{context:FuelUpContext;tank:"full"|"partial";litres:string;fullLitres?:string;price:string;odometer?:string;atStation:boolean;vehicleId?:string}){
+    if(details.vehicleId!==undefined&&details.vehicleId!==vehicleId)throw Error("Vehicle changed. Reopen the fuel-up form.");
+    const {id,now:ms}=newVisit();
     const f=makeFuelUp({...details, sample:!!sample,id,vehicleId,now:ms});
     const rows=recordFill(fills,f,new Date(ms).toISOString());
     if(sample){
@@ -119,7 +132,7 @@ export function usePersonalFuel(board:Board|null, grade:Fuel, requestedStationId
   function edit(id:string,litres:string,paid:string,odometer?:string,tank?:"full"|"partial"|"unknown"){update(editReceipt(fills,id,litres,paid,new Date().toISOString(),odometer,tank))}
   function endSample(){setSample(null);invalidate()}
   function clear(){update([])}
-  return {result,card,learning,vehicle,vehicleId,garage,actualVehicleFills,onSelectVehicle,evidence:sample?.evidence??{},loaded,storageFailed,quote,clock,fills,sample:!!sample,activeConfirmation,activeSession,confirm,add,remove,edit,useSample,endSample,clear,invalidate};
+  return {result,card,learning,vehicle,vehicleId,garage,actualVehicleFills,onSelectVehicle,evidence:sample?.evidence??{},loaded,storageFailed,quote,clock,fills,sample:!!sample,activeConfirmation,activeSession,confirm,add,addVisit,remove,edit,useSample,endSample,clear,invalidate};
 }
 export type PersonalFuel=ReturnType<typeof usePersonalFuel>;
 const formatDay=(s:string)=>new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",year:"numeric",timeZone:"Australia/Brisbane"}).format(new Date(s));
@@ -167,7 +180,17 @@ export function RangeControl({personal,live=false}:{personal:PersonalFuel;live?:
 
 const aud=(cents:number)=>new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD"}).format(Math.abs(cents)/100);
 const comparisonLabel=(cents:number)=>cents>0?aud(cents)+" saved":cents<0?aud(cents)+" extra":"$0.00 difference";
-export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres}:{personal:PersonalFuel;board:Board|null;grade:Fuel;favourite?:string|null;usualLitres?:number;onUseLitres?:(n:number)=>void}) {
+export type FuelCardControls = {
+  openLog:()=>void;
+  openSelectedLog:()=>void;
+  openEdit:(fill:Fill)=>void;
+  openPerformance:()=>void;
+  months:ReturnType<typeof fuelCardMonths>;
+  monthly:ReturnType<typeof fuelPerformance>;
+  notice:string;
+};
+
+export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres,renderCard,passive}:{personal:PersonalFuel;board:Board|null;grade:Fuel;favourite?:string|null;usualLitres?:number;onUseLitres?:(n:number)=>void;renderCard?:(controls:FuelCardControls)=>ReactNode;passive?:boolean}) {
   const dlg=useRef<HTMLDialogElement>(null),hist=useRef<HTMLDialogElement>(null);
   const receipt=useRef<HTMLDialogElement>(null);
   const [editing,setEditing]=useState<Fill|null>(null),[editLitres,setEditLitres]=useState(""),[editPrice,setEditPrice]=useState(""),[editOdometer,setEditOdometer]=useState(""),[editTank,setEditTank]=useState<"full"|"partial"|"unknown">("unknown"),[editError,setEditError]=useState("");
@@ -196,16 +219,20 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
     setEditing(f);setEditLitres(f.litres?.toString()??"");setEditPrice(f.paidCpl?.toString()??"");setEditOdometer(f.odometerKm?.toString()??"");setEditTank(f.fullTank===true?"full":f.fullTank===false?"partial":"unknown");setEditError("");receipt.current?.showModal();
   }
   const title=personal.sample?"Sample Fuel Card":"My Fuel Card";
-  function openLog(){
-    const next=fuelUpContext(board,personal.sample?grade:personal.vehicle.grade,Date.now(),personal.sample);
+  function startLog(fuel:Fuel){
+    const next=fuelUpContext(board,fuel,Date.now(),personal.sample);
     setContext(next);setLogVehicleId(personal.vehicleId);setOdometer("");setLitres("");setFullLitres("");setShowFullLitres(false);setPrice(next.suggestedPaidCpl?.toFixed(1)??"");setTank("full");setAtStation(!!next.stationId);setError("");dlg.current?.showModal();
   }
+  function openLog(){startLog(personal.sample?grade:personal.vehicle.grade)}
   function clearAll(){
     if(window.confirm(personal.sample?"Clear the sample visits?":"Delete all fuel-up history for "+displayVehicle(personal.vehicle)+" on this device? Other vehicles are unchanged.")){
       personal.clear();setNotice("This vehicle’s fuel-up history cleared.");
     }
   }
-  return <section className="ft-card ft-fuel-card" aria-label="My Fuel Card">
+  const openPerformance=()=>{setPeriod("all");hist.current?.showModal()};
+  return <>
+    {renderCard ? renderCard({openLog,openSelectedLog:()=>startLog(board?.grade??grade),openEdit,openPerformance,months,monthly,notice}) :
+    <section className="ft-card ft-fuel-card" aria-label="My Fuel Card">
     <div className="ft-fuel-wallet">
       <div className="ft-fuel-top">
         <span><WalletCards size={19} aria-hidden="true"/>{title}</span>
@@ -233,12 +260,13 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
       {personal.storageFailed&&<p className="ft-fuel-notice" role="status">Your browser blocked saving; entries are only in this session.</p>}
       {notice&&<p className="ft-fuel-notice" role="status">{notice}</p>}
     </div>
+    </section>}
     <dialog ref={dlg} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)dlg.current?.close()}}>
       <div className="ft-person-inner">
         <div className="ft-person-head"><h2>{personal.sample?"Log a sample fill":"Log a fuel-up"}</h2><button aria-label="Close" onClick={()=>dlg.current?.close()}><X size={21}/></button></div>
         {context && <form className="ft-log-form" onSubmit={e=>{
           e.preventDefault();
-          try{personal.add({context,litres,fullLitres:showFullLitres?fullLitres:undefined,price,tank,atStation,odometer,vehicleId:logVehicleId});dlg.current?.close();setNotice("Fuel-up recorded. Confirm your range again before waiting.")}
+          try{personal.add({context,litres,fullLitres:showFullLitres?fullLitres:undefined,price,tank,atStation,odometer,vehicleId:logVehicleId});dlg.current?.close();setNotice(renderCard?"Fuel-up recorded.":"Fuel-up recorded. Confirm your range again before waiting.")}
           catch(err){setError(err instanceof Error?err.message:"Could not save this visit.")}
         }}>
           <div className="ft-log-station">
@@ -277,7 +305,9 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
           <label className="ft-person-label">Odometer (km, optional)<input inputMode="numeric" type="number" min="0" max="9999999" step="1" placeholder="Current dashboard reading" value={odometer} onChange={e=>setOdometer(e.target.value)}/></label>
           <small>Record exact litres and odometer at full tanks to learn fuel consumption. Log any partial refuels too.</small>
           {error&&<p className="ft-fuel-error" role="alert">{error}</p>}
-          <button className="ft-action ft-person-primary" type="submit" disabled={tank==="partial"&&!(Number(litres)>0&&Number(litres)<=1000)}><Check size={18}/> Add stamp</button>
+          {renderCard&&Number(price)>0&&Number(tank==="partial"?litres:fullLitres)>0&&
+            <strong>Fill cost {aud(Math.round(Number(price)*Number(tank==="partial"?litres:fullLitres)))}</strong>}
+          <button className="ft-action ft-person-primary" type="submit" disabled={tank==="partial"&&!(Number(litres)>0&&Number(litres)<=1000)}><Check size={18}/> {renderCard?"Save fuel-up":"Add stamp"}</button>
           {personal.sample && <small>Sample visit only. Your real fuel card is unchanged.</small>}
         </form>}
       </div>
@@ -291,16 +321,16 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
           <button type="button" aria-pressed={period==="all"} onClick={()=>setPeriod("all")}>All time</button>
         </div>
         <div className="ft-performance-grid">
-          <div className="ft-performance-score"><small>Fuel timing score</small><strong>{selected.timingScore===null?"—":selected.timingScore+"%"}</strong><span>{selected.scored?selected.nearBest+" of "+selected.scored+" scored near best":personal.sample?"No comparable prices":"Awaiting live history"}</span></div>
+          {(!renderCard||personal.sample)&&<div className="ft-performance-score"><small>Fuel timing score</small><strong>{selected.timingScore===null?"—":selected.timingScore+"%"}</strong><span>{selected.scored?selected.nearBest+" of "+selected.scored+" scored near best":personal.sample?"No comparable prices":"Awaiting live history"}</span></div>}
           <div><small>Recorded spend</small><strong>{selected.spendCents===null?"—":aud(selected.spendCents)}</strong><span>{selected.spendRecords} of {selected.stamps} with price + litres</span></div>
-          <div><small>{personal.sample?"Timing vs weekly avg.":"Timing savings"}</small><strong>{selected.comparisonCents===null?"—":comparisonLabel(selected.comparisonCents)}</strong><span>{personal.sample?selected.compared+" of "+selected.stamps+" comparable fills":"Awaiting live history"}</span></div>
+          {(!renderCard||personal.sample)&&<div><small>{personal.sample?"Timing vs weekly avg.":"Timing savings"}</small><strong>{selected.comparisonCents===null?"—":comparisonLabel(selected.comparisonCents)}</strong><span>{personal.sample?selected.compared+" of "+selected.stamps+" comparable fills":"Awaiting live history"}</span></div>}
           <div><small>Recorded volume</small><strong>{selected.litres===null?"—":selected.litres.toLocaleString("en-AU")+" L"}</strong><span>{selected.litreRecords} of {selected.stamps} with litres</span></div>
         </div>
-        <details className="ft-performance-help"><summary>How timing &amp; savings are measured</summary>
+        {(!renderCard||personal.sample)&&<details className="ft-performance-help"><summary>How timing &amp; savings are measured</summary>
           <p>In the sample, a fill scores near best when its pump price is within 2¢/L of the lowest of seven observed daily closes, including the purchase day, at that same station and fuel type. Score is the percentage of comparable fills that meet this rule. It does not predict future prices or prove the cycle bottom.</p>
           <p>Timing savings compare that fill’s undiscounted pump price with the average of those same seven closes, multiplied by the recorded litres. Higher-priced fills count as extra spend. Discounts affect recorded spend, not timing savings. Missing price evidence or volume is excluded, never guessed. Simulated results are not real-world savings.</p>
-        </details>
-        <div className="ft-intelligence">
+        </details>}
+        {!passive&&<div className="ft-intelligence">
           <h3>Your refill routine</h3>
           <div className="ft-intelligence-grid">
             <div><small>Usually refill</small><strong>{c.medianDays===null?"Learning":c.consistency==="regular"||c.source?"Every "+Number(c.medianDays.toFixed(1))+" days":"Varies"}</strong></div>
@@ -311,7 +341,7 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
           <small className="ft-intelligence-note">{c.medianDays===null?Math.max(0,5-card.stamps)+" more visits to learn refill timing. ":c.source==="starting"?"Starting estimate from your Settings preference, not tank range. ":c.source==="blending"?"Learning from "+c.intervals+" of 4 refill intervals, not tank range. ":"Based on your recent visit intervals, not tank range. "}{typical===null?Math.max(0,3-personal.learning.volumeRecords)+" more measured fills to learn volume.":"Typical fill uses the median of "+personal.learning.volumeRecords+" measured fills."}</small>
           {!personal.sample&&usualLitres!==undefined&&<small className="ft-intelligence-note">Outlook estimates use {usualLitres} L.</small>}
           {!personal.sample&&suggested!==null&&suggested>=5&&suggested<=Math.min(100,personal.vehicle.tankLitres??100)&&onUseLitres&&usualLitres!==suggested&&<button type="button" className="ft-person-text" onClick={()=>onUseLitres(suggested)}>Use {suggested} L for future estimates</button>}
-        </div>
+        </div>}
         <div className="ft-intelligence ft-efficiency"><h3>Vehicle intelligence</h3><div className="ft-intelligence-grid">
           <div><small>Fuel consumption</small><strong>{efficiency.rate===null?"Learning":efficiency.rate.toFixed(1)+" L/100km"}</strong><small>{efficiency.source==="logged"?efficiency.segments+" complete intervals":efficiency.source==="manual"?"Manual estimate":"2 complete intervals needed"}</small></div>
           <div><small>Full-tank distance estimate</small><strong>{efficiency.fullTankKm===null?"—":efficiency.fullTankKm+" km"}</strong></div>
@@ -336,7 +366,7 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
         <div className="ft-fuel-actions">
           {personal.sample
             ?<button type="button" onClick={()=>{personal.endSample();setNotice("");hist.current?.close()}}>Exit sample</button>
-            :<button type="button" disabled={!personal.loaded} onClick={()=>{personal.useSample();setNotice("");hist.current?.close()}}>Try sample performance</button>}
+            :!renderCard&&<button type="button" disabled={!personal.loaded} onClick={()=>{personal.useSample();setNotice("");hist.current?.close()}}>Try sample performance</button>}
           {personal.sample
             ?<button type="button" onClick={()=>{if(window.confirm("Replace sample visits with a fresh simulated history?"))personal.useSample(true)}}>Reset sample</button>
             :personal.fills.length>0&&<button type="button" className="ft-person-text ft-fuel-error" onClick={clearAll}>Clear this vehicle’s history</button>}
@@ -356,8 +386,12 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
           <label className="ft-person-label">Odometer (km)<input type="number" inputMode="numeric" min="0" max="9999999" step="1" value={editOdometer} onChange={e=>setEditOdometer(e.target.value)} placeholder="Optional"/></label>
           {editError&&<p className="ft-fuel-error" role="alert">{editError}</p>}
           <button type="submit" className="ft-action ft-person-primary">Save receipt</button>
+          {renderCard&&<button type="button" className="ft-person-text ft-fuel-error" onClick={()=>{
+            if(editing.vehicleId!==personal.vehicleId)return;
+            if(window.confirm("Delete this fuel-up?")){personal.remove(editing.id);receipt.current?.close()}
+          }}><Trash2 size={17}/>Delete fuel-up</button>}
         </form>}
       </div>
     </dialog>
-  </section>;
+  </>;
 }
