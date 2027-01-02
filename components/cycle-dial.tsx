@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { Recommendation } from "../lib/personal-timing";
-import { ADAPTIVE_MODEL } from "../lib/live-forecast";
+import { ADAPTIVE_MODEL, type LiveVerdict } from "../lib/live-forecast";
 import type { Board } from "../lib/board";
 import { isModelGrade } from "../lib/fuels";
-import { fillQuote, type Preferences } from "../lib/demo-preferences";
+import { fillQuote, FORECAST_PERIODS, normalizeForecastDays, type ForecastDays, type Preferences } from "../lib/demo-preferences";
 import { recentPriceRange, fillOutlook, probabilityLabel, SAVING_THRESHOLD_CPL, RISE_THRESHOLD_CPL } from "../lib/dashboard-cycle";
 import { money } from "../lib/replay";
 import { ChevronDown, Clock, Eye, Fuel, Gauge, TrendingDown, TrendingUp } from "lucide-react";
@@ -77,15 +77,41 @@ export function CycleDial({ board, prefs, date, now }: { board: Board; prefs?: P
   );
 }
 
-/** Price-event probabilities and the unchanged Phase 6/7 timing decision in one card. */
-export function TodayOrLater({ board, now, horizon, litres, recommendation, rangeControl, sample, unavailable, unavailableAction }: {
+const marketSignals = [
+  { action: "FILL UP", label: "Fill up", Icon: Fuel },
+  { action: "WATCH", label: "Watch", Icon: Eye },
+  { action: "WAIT", label: "Wait", Icon: Clock },
+] as const;
+
+function ForecastSignals({ verdict }: { verdict: LiveVerdict }) {
+  const title = verdict === "FILL UP" ? "Consider filling up sooner" : verdict === "WAIT" ? "Cheaper fuel may be ahead" : "Keep watching prices";
+  const message = verdict === "FILL UP" ? "There is a risk of paying more if you put off filling up."
+    : verdict === "WAIT" ? "Lower prices are possible. Only wait if you have enough fuel."
+    : "There is no clear advantage to waiting for cheaper petrol.";
+  return <div className="ft-forecast-result" aria-live="polite">
+    <div className="ft-forecast-signals" aria-hidden="true">
+      {marketSignals.map(({ action, label, Icon }) => <div key={action} className="ft-forecast-signal" data-action={action} data-active={action === verdict}>
+        <Icon size={23}/><span>{label}</span>
+      </div>)}
+    </div>
+    <strong>{title}</strong>
+    <p>{message}</p>
+    <p className="ft-forecast-note">Price outlook only. Your fuel range comes first.</p>
+  </div>;
+}
+
+/** The live outlook period is a display preference. Personal timing still uses
+ * its own confirmed horizon and next-review deadline; replay stays unchanged. */
+export function TodayOrLater({ board, now, horizon, litres, recommendation, rangeControl, sample, unavailable, unavailableAction, forecastDays, onForecastDays }: {
   board: Board; now: number; horizon: number | null; litres: number;
   recommendation?: Recommendation; rangeControl?: ReactNode; sample?: boolean;
   unavailable?: string; unavailableAction?: ReactNode;
+  forecastDays?: ForecastDays; onForecastDays?: (days: ForecastDays) => void;
 }) {
-  const outlook = fillOutlook(board, now, horizon, litres);
-  if (!outlook && !unavailable && !rangeControl && !recommendation) return null;
   const live=board.source==="qld", prediction=board.livePrediction;
+  const selectedDays = normalizeForecastDays(forecastDays);
+  const outlook = fillOutlook(board, now, live ? selectedDays : horizon, litres);
+  if (!outlook && !unavailable && !rangeControl && !recommendation) return null;
   const adaptive=prediction?.model===ADAPTIVE_MODEL, learning=board.learning;
   const time = outlook ? (live ? (outlook.horizon===1?"daily close":outlook.horizon+" daily closes") : (outlook.horizon === 1 ? "24 hours" : outlook.horizon + " days")) : null;
   const action = recommendation?.action;
@@ -96,11 +122,10 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
   const reviewLabel = reviewAt && (live
     ? new Intl.DateTimeFormat("en-AU", {timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(reviewAt)) + " AEST"
     : "Next simulated update");
-  const informational = horizon === null || horizon === 0;
-  return (
-    <section className="ft-card ft-dial-outlook" aria-label="Today or later?">
-      <div className="ft-outlook-head"><h2>Today or later?</h2>{outlook && <span>Next {time}</span>}</div>
-      {recommendation && <div aria-live="polite">
+  const informational = live || horizon === null || horizon === 0;
+  const personalFirst = !live || action === "FILL UP";
+  const personalBlock = (recommendation && <div aria-live="polite">
+        {live && <p className="ft-personal-timing-label">Personal timing</p>}
         <div className="ft-outlook-recommendation" data-action={action}>
           <div className="ft-outlook-verdict-heading">
             <span className="ft-outlook-verdict-icon"><VerdictIcon size={23} aria-hidden="true"/></span>
@@ -108,9 +133,9 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
           </div>
           <p>{recommendation.message}</p>
         </div>
-      </div>}
-      {outlook ? <>
-        <p className="ft-outlook-context">{live?"Provisional estimates, compared with the current reported pump price.":"Compared with today’s pump price."}{informational && " Informational only."}</p>
+      </div>);
+  const probabilityPanels = outlook && <>
+        <p className="ft-outlook-context">{live?`Estimates for the next ${time}, compared with the current reported pump price.`:"Compared with today’s pump price."}{informational && " Informational only."}</p>
         <div className="ft-outlook-panels">
           <div className="ft-outlook-panel" data-tone="saving">
             <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.saving)}</strong><TrendingDown size={20} aria-hidden="true"/></div>
@@ -125,13 +150,23 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
         </div>
         <p className="ft-outlook-fill">Based on your usual {outlook.litres} L fill · Before discounts</p>
         <p className="ft-outlook-event-note">Both price events can occur within this period.</p>
-        {live && marketVerdict && (!recommendation || action==="CHECK RANGE") && <p className="ft-range-note">Price outlook: <strong>{marketVerdict==="FILL UP"?"Rise risk — consider filling":marketVerdict==="WAIT"?"Lower prices possible":"Watch prices"}</strong>{recommendation?" · Confirm your waiting limit for personal timing.":""}</p>}
-      </> : (
+  </>;
+  return (
+    <section className="ft-card ft-dial-outlook" aria-label={live?"Fuel outlook":"Today or later?"}>
+      <div className="ft-outlook-head"><h2>{live?"Fuel outlook":"Today or later?"}</h2>{outlook && !live && <span>Next {time}</span>}</div>
+      {personalFirst && personalBlock}
+      {outlook ? live && marketVerdict ? <>
+        {onForecastDays && <div className="ft-forecast-period" role="group" aria-label="Forecast period">
+          {FORECAST_PERIODS.map(day => <button key={day} type="button" aria-pressed={day===selectedDays} onClick={() => onForecastDays(day)}>{day} {day===1?"day":"days"}</button>)}
+        </div>}
+        <ForecastSignals verdict={marketVerdict}/>
+      </> : probabilityPanels : (
         <div className="ft-outlook-unavailable">
           <p>{unavailable ?? "No price forecast available right now."}</p>
           {unavailableAction}
         </div>
       )}
+      {!personalFirst && personalBlock}
       {(reviewLabel || recommendation || rangeControl) && <div className="ft-outlook-timing">
         {reviewLabel && <div className="ft-outlook-review">
           <Clock size={17} aria-hidden="true"/>
@@ -142,7 +177,8 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
         {sample && <p className="ft-range-note">Sample routine · Your own visits are unchanged.</p>}
       </div>}
       {outlook && <details className="ft-dial-details">
-        <summary>How it's calculated · {live?"historical estimate":"simulated estimates"} <ChevronDown size={15}/></summary>
+        <summary>{live?"Prediction details":"How it's calculated · simulated estimates"} <ChevronDown size={15}/></summary>
+        {live && probabilityPanels}
         {live && prediction ? <>
           {adaptive?<p>The adaptive model combines the historical archive with newly matured live station outcomes and market conditions. Trained through {prediction.learning?.trainingThrough}; {prediction.learning?.validationDays} scored live validation days. {prediction.matchedSites} matching live Brisbane stations.</p>:<p>FuelTiming compares today’s price and Brisbane market conditions with {prediction.samples} comparable historical station-days across {prediction.weeks} weeks and blends the results with the station’s broader historical outcomes. Archive through {prediction.archiveThrough}; {prediction.matchedSites} matching live Brisbane stations.</p>}
           {learning&&<p>Automatic learning: {learning.mode==='validated'?(adaptive?'Validated adaptive model active':'Validated for this grade; this station is still using the historical model.'):learning.mode==='held'?'Candidate held back by validation.':'Collecting completed live outcomes.'} {learning.trainingThrough?'Training data through '+learning.trainingThrough+'. ':''}{learning.trainingDays} completed training windows; {learning.validationDays} scored validation days (at least 21 required).</p>}

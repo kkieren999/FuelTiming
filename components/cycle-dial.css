@@ -299,3 +299,64 @@
 }
 
 .ft-dial-foot {margin: 9px 0 0;text-align:center;color:var(--ft-muted);font-size:11px;line-height:1.4;}
+
+/* Live fuel outlook: independent, on-device forecast preference. */
+.ft-forecast-period {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 5px;
+  margin: 0 0 12px;
+}
+.ft-forecast-period button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 1px solid var(--ft-border);
+  border-radius: 999px;
+  background: #f2f6f4;
+  color: var(--ft-muted);
+  font: 680 clamp(11px,3.3vw,13px)/1.15 var(--display);
+  text-align: center;
+  white-space: nowrap;
+}
+.ft-forecast-period button[aria-pressed="true"] {
+  border-color: var(--ft-accent);
+  background: var(--ft-accent);
+  color: white;
+}
+.ft-forecast-period button:focus-visible { outline: 2px solid var(--ft-accent); outline-offset: 2px; }
+.ft-forecast-signals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.ft-forecast-signal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 74px;
+  padding: 9px 4px;
+  border: 1px solid var(--ft-border);
+  border-radius: 13px;
+  background: #f2f6f4;
+  color: var(--ft-muted);
+}
+.ft-forecast-signal span {
+  text-transform: uppercase;
+  font: 720 clamp(11px,3.3vw,13px)/1.2 var(--display);
+  white-space: nowrap;
+}
+.ft-forecast-signal[data-active=true][data-action="FILL UP"] { background: #e6f4eb; border-color: #b9daca; color: #176447; }
+.ft-forecast-signal[data-active=true][data-action="WATCH"] { background: #fff3df; border-color: #ebd2a7; color: #845116; }
+.ft-forecast-signal[data-active=true][data-action="WAIT"] { background: #edf3fc; border-color: #c6d8ef; color: #355d8a; }
+.ft-forecast-result { margin-bottom: 14px; }
+.ft-forecast-result > strong { display: block; font: 760 18px/1.25 var(--display); margin-top: 12px; letter-spacing: -.3px; }
+.ft-forecast-result > p { font-size: 13px; color: var(--ft-muted); line-height: 1.45; margin: 5px 0 0; }
+.ft-forecast-result > .ft-forecast-note { font-size: 12px; }
+.ft-personal-timing-label { font-size: 12px; color: var(--ft-muted); font-weight: 650; margin: 0 0 6px; }
+@media (max-width: 370px) {
+  .ft-forecast-period { gap: 4px; }
+  .ft-forecast-signals { gap: 6px; }
+}

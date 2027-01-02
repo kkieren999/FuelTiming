@@ -20,6 +20,7 @@ import {
   initialPreferences,
   loadPreferences,
   type Preferences,
+  type ForecastDays,
 } from "../lib/demo-preferences";
 import { fuelName, isFuel, type Fuel } from "../lib/fuels";
 import { VEHICLE_PROFILE_KEY } from "../lib/vehicle-profile";
@@ -72,6 +73,7 @@ function Dashboard({
   go,
   personal,
   onUseLitres,
+  onForecastDays,
 }: {
   board: Board;
   prefs: Preferences;
@@ -79,6 +81,7 @@ function Dashboard({
   go: (tab: Tab, id?: string) => void;
   personal: PersonalFuel;
   onUseLitres:(n:number)=>void;
+  onForecastDays:(days:ForecastDays)=>void;
 }) {
   const site = board.selected;
   if (!site)
@@ -107,6 +110,7 @@ function Dashboard({
       <CycleDial board={board} prefs={prefs} date={date} now={personal.clock} />
       <TodayOrLater
         board={board} now={personal.clock} horizon={rec.horizon} litres={personal.sample && personal.learning.typicalLitres!==null && personal.learning.typicalLitres>=5 && personal.learning.typicalLitres<=100?Math.round(personal.learning.typicalLitres):prefs.litres}
+        forecastDays={prefs.forecastDays} onForecastDays={onForecastDays}
         recommendation={personalEnabled ? rec : undefined}
         rangeControl={personalEnabled ? <RangeControl personal={personal} live={board.source==="qld"}/> : undefined}
         sample={personalEnabled && personal.sample}
@@ -348,6 +352,7 @@ export function MobileDemo({ hostedDemo }: { hostedDemo: boolean }) {
                 go={go}
                 personal={personal}
                 onUseLitres={litres=>update({litres})}
+                onForecastDays={forecastDays=>update({forecastDays})}
               />
             )}
             {tab === "cycle" && <Cycle board={board} primary={prefs.primary} choose={choose} viewStation={id => go("stations", id)} litres={active.litres} now={personal.clock} />}

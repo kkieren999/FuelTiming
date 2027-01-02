@@ -6,6 +6,13 @@ import { isFuel, type Fuel } from "./fuels";
 // The demo and historical replay have independent choices and clocks.
 export const demoKey = "fueltiming.demo.v1";
 
+export const FORECAST_PERIODS = [1, 2, 3, 4, 5] as const;
+export type ForecastDays = typeof FORECAST_PERIODS[number];
+export const DEFAULT_FORECAST_DAYS: ForecastDays = 1;
+export function normalizeForecastDays(value: unknown): ForecastDays {
+  return FORECAST_PERIODS.find(day => day === value) ?? DEFAULT_FORECAST_DAYS;
+}
+
 export type Preferences = {
   // null means the user explicitly cleared their dashboard favourite.
   primary: string | null;
@@ -16,6 +23,8 @@ export type Preferences = {
   lock: FuelLock | null;
   home: string;
   work: string;
+  // Display preference only; never a confirmed safe waiting limit.
+  forecastDays?: ForecastDays;
 };
 
 export const initialPreferences: Preferences = {
@@ -27,6 +36,7 @@ export const initialPreferences: Preferences = {
   lock: null,
   home: "",
   work: "",
+  forecastDays: DEFAULT_FORECAST_DAYS,
 };
 
 export function loadPreferences(raw: string | null): Preferences {
@@ -54,6 +64,7 @@ export function loadPreferences(raw: string | null): Preferences {
           : null,
       home: suburb(p.home),
       work: suburb(p.work),
+      forecastDays: normalizeForecastDays(p.forecastDays),
     };
   } catch {
     return fallback;

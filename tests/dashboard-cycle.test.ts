@@ -8,7 +8,8 @@ import { CycleDial, TodayOrLater } from "../components/cycle-dial";
 import { phase6At } from "../lib/phase6";
 import { loadPhase6Replay } from "../server/phase6-replay";
 import { cyclePrice } from "../server/cycle";
-import { frozenForecast } from "../lib/dashboard-personal";
+import { LIVE_MODEL } from "../lib/live-forecast";
+import { frozenForecast, liveForecast } from "../lib/dashboard-personal";
 import { recommend } from "../lib/personal-timing";
 import { initialPreferences } from "../lib/demo-preferences";
 
@@ -259,4 +260,57 @@ test("live gauge compares a current quote with real observed closes across the a
  assert.equal(recentPriceRange(live,checkedAt+1800000),null);
  assert.equal(recentPriceRange({...live,selected:{...live.selected!,reportedAt:checkedAt-31*86400000}},checkedAt),null);
  assert.equal(recentPriceRange({...live,combinedHistory:{day,station:[...Array(29).fill(2000),...Array(61).fill(null)],market:Array(90).fill(null)}},checkedAt),null);
+});
+
+function liveOutlookBoard(): Board {
+  const b=board(Array(80).fill(1799));
+  return {...b,source:"qld",timing:undefined,history:undefined,livePrediction:{
+    model:LIVE_MODEL,stationId,grade:"E10",checkedAt:now,tenths:1799,archiveThrough:"2026-12-01",
+    matchedSites:80,day:Math.floor((now+36_000_000)/86_400_000),samples:40,weeks:12,
+    riseProbability:[.10,.13,.40,.54,.70],savingProbability:[.58,.60,.66,.70,.75],
+    meanDeltaCpl:[-3,-3,3,5,8],decisions:["WAIT","WAIT","FILL UP","FILL UP","FILL UP"],
+  }};
+}
+
+test("live price outlook defaults to one day and changes only the selected market horizon", () => {
+  const b=liveOutlookBoard();
+  const render=(forecastDays?:1|2|3|4|5)=>renderToStaticMarkup(createElement(TodayOrLater,{
+    board:b,now,horizon:5,litres:45,forecastDays,onForecastDays:()=>{},
+  }));
+  const first=render();
+  assert.match(first,/Fuel outlook/);
+  assert.match(first,/aria-pressed="true">1 day/);
+  assert.match(first,/data-action="WAIT" data-active="true"/);
+  assert.match(first,/Cheaper fuel may be ahead/);
+  assert.match(first,/<summary>Prediction details/);
+  assert.ok(first.includes(htmlProbability(.58)));
+  assert.ok(first.includes(htmlProbability(.10)));
+  const third=render(3);
+  assert.match(third,/aria-pressed="true">3 days/);
+  assert.match(third,/data-action="FILL UP" data-active="true"/);
+  assert.match(third,/Consider filling up sooner/);
+  assert.ok(third.includes(htmlProbability(.40)));
+  assert.equal((third.match(/aria-pressed="true"/g)??[]).length,1);
+  assert.equal((third.match(/data-active="true"/g)??[]).length,1);
+  const stale=renderToStaticMarkup(createElement(TodayOrLater,{
+    board:b,now:now+30*60_000,horizon:5,litres:45,forecastDays:3,onForecastDays:()=>{},unavailable:"No forecast",
+  }));
+  assert.match(stale,/No forecast/);
+  assert.doesNotMatch(stale,/ft-forecast-signal|ft-forecast-period/);
+});
+
+test("the live forecast selector never extends a personal fill-now deadline",()=>{
+  const b=liveOutlookBoard();
+  const at=new Date(now).toISOString();
+  const rec=recommend({policy:"personal_soft_zero",fills:[],vehicleId:"car",stationId,grade:"E10",now:at,
+    confirmation:{vehicleId:"car",confirmedAt:at,maxSafeWaitDays:0},quote:liveForecast(b,now)});
+  assert.equal(rec.action,"FILL UP");
+  const html=renderToStaticMarkup(createElement(TodayOrLater,{
+    board:b,now,horizon:rec.horizon,litres:45,forecastDays:2,onForecastDays:()=>{},recommendation:rec,
+  }));
+  assert.match(html,/Personal timing/);
+  assert.match(html,/data-action="WAIT" data-active="true"/);
+  assert.match(html,/ft-outlook-recommendation" data-action="FILL UP"/);
+  assert.ok(html.indexOf('ft-outlook-recommendation" data-action="FILL UP"')<html.indexOf('ft-forecast-signals'));
+  assert.match(html,/Only wait if you have enough fuel/);
 });
