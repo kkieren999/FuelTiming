@@ -1,11 +1,11 @@
 // Phase 15. Device-local garage; immutable IDs preserve legacy fill association.
 import {isFuel,type Fuel} from "./fuels";
 import {cleanVehicleDetails,emptyVehicleDetails,loadVehicleProfile,normalisePlate,validPlate,validState,type RegoState,type VehicleDetails} from "./vehicle-profile";
-import type {Fill} from "./fuel-card";
+import {normalizeRefillInterval,type Fill,type RefillInterval} from "./fuel-card";
 export const GARAGE_KEY="fueltiming.garage.v1";
 export const LEGACY_VEHICLE_ID="my-car";
 export const MAX_VEHICLES=30;
-export type Vehicle = {id:string;name:string;plate:string;state:RegoState;details:VehicleDetails;source:"manual"|"lookup";grade:Fuel;usualLitres:number;tankLitres:number|null;manualConsumption:number|null;archived:boolean};
+export type Vehicle = {id:string;name:string;plate:string;state:RegoState;details:VehicleDetails;source:"manual"|"lookup";grade:Fuel;usualLitres:number;tankLitres:number|null;manualConsumption:number|null;refillDays?:RefillInterval|null;archived:boolean};
 export type Garage={activeId:string;vehicles:Vehicle[]};
 type Defaults={grade:Fuel;litres:number};
 const validNum=(n:unknown,min:number,max:number):n is number=>typeof n==="number"&&Number.isFinite(n)&&n>=min&&n<=max;
@@ -13,7 +13,7 @@ export const realVehicleId=(v:unknown):v is string=>v===LEGACY_VEHICLE_ID||typeo
 const cleanName=(s:unknown)=>typeof s==="string"?s.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,40):"";
 export function newVehicle(id:string,defaults:Defaults):Vehicle{
  if(!realVehicleId(id))throw Error("Invalid vehicle ID.");
- return {id,name:"My car",plate:"",state:"QLD",details:emptyVehicleDetails(),source:"manual",grade:defaults.grade,usualLitres:defaults.litres,tankLitres:null,manualConsumption:null,archived:false};
+ return {id,name:"My car",plate:"",state:"QLD",details:emptyVehicleDetails(),source:"manual",grade:defaults.grade,usualLitres:defaults.litres,tankLitres:null,manualConsumption:null,refillDays:null,archived:false};
 }
 export function displayVehicle(v:Vehicle):string {return v.name||[v.details.make,v.details.model].filter(Boolean).join(" ")||"My car"}
 function cleanVehicle(x:unknown,d:Defaults):Vehicle|null{
@@ -27,7 +27,7 @@ function cleanVehicle(x:unknown,d:Defaults):Vehicle|null{
   source:plate&&v.source==="lookup"?"lookup":"manual",grade:isFuel(v.grade)?v.grade:d.grade,
   usualLitres:tankLitres===null?usual:Math.min(usual,Math.floor(tankLitres)),
   tankLitres,
-  manualConsumption:validNum(v.manualConsumption,1,100)?v.manualConsumption:null,archived:v.archived===true};
+  manualConsumption:validNum(v.manualConsumption,1,100)?v.manualConsumption:null,refillDays:normalizeRefillInterval(v.refillDays),archived:v.archived===true};
 }
 export function loadGarage(raw:string|null,legacy:string|null,defaults:Defaults):Garage{
  try{

@@ -1,7 +1,7 @@
 // Phase 7 policy with Phase 9 deadline reliability. Canonical client decision contract; no network,
 // no live-model promotion, no implied vehicle range from the stamp history.
 import { estimateCadence, timingHorizon, timingResult, scorecard } from "./fuel-card"
-import type { Fill, Confirmation, Cadence, TimingBenchmark } from "./fuel-card"
+import type { Fill, Confirmation, Cadence, TimingBenchmark, RefillInterval } from "./fuel-card"
 export type Policy = "buy_now"|"phase4"|"phase6"|"phase6_hard_routine"|
   "uniform_cautious_0"|"uniform_cautious_half"|"personal_soft_zero"|"personal_soft_half"|
   "personal_median_buffer"|"personal_early_buffer"|"personal_hybrid"
@@ -62,7 +62,7 @@ export type Recommendation={
 const iso=(t:number)=>new Date(t).toISOString()
 export function recommend(input:{
   policy:Policy;fills:readonly Fill[];vehicleId:string;stationId:string;grade:string;now:string;
-  confirmation:Confirmation|null;quote:QuoteForecast|null;session?:Session|null
+  confirmation:Confirmation|null;quote:QuoteForecast|null;session?:Session|null;starter?:RefillInterval|null
 }):Recommendation{
   const {policy,vehicleId,stationId,grade,now,confirmation,quote,session}=input
   const empty:Recommendation={action:"CHECK RANGE",message:"Confirm how long you can safely wait.",cadence:null,routine:null,
@@ -70,7 +70,7 @@ export function recommend(input:{
   if(!validTime(now))return {...empty,message:"A current timestamp is required."}
   const n=Date.parse(now)
   let cadence:Cadence
-  try{cadence=estimateCadence(input.fills,vehicleId,now)}catch{return {...empty,message:"Check your saved fuel-up dates."}}
+  try{cadence=estimateCadence(input.fills,vehicleId,now,input.starter)}catch{return {...empty,message:"Check your saved fuel-up dates."}}
   const routine=relativeRoutine(cadence,now),base={...empty,cadence,routine}
   if(!confirmation||confirmation.vehicleId!==vehicleId||!validTime(confirmation.confirmedAt)||
     !Number.isInteger(confirmation.maxSafeWaitDays)||confirmation.maxSafeWaitDays<0||confirmation.maxSafeWaitDays>5)

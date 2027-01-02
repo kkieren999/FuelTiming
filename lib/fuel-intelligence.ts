@@ -4,7 +4,7 @@
 import { parseOdometer } from "./vehicle-intelligence";
 import type { FuelUpContext } from "./fuel-up-entry";
 import type { Board } from "./board";
-import { recordFill, deleteFill, estimateCadence, type Fill } from "./fuel-card";
+import { recordFill, deleteFill, estimateCadence, type Fill, type RefillInterval } from "./fuel-card";
 
 export type DemoWindow = {stationId:string;grade:string;day:number;tenths:number[]};
 export type DemoEvidence = Record<string,DemoWindow>;
@@ -85,13 +85,13 @@ export function fuelPerformance(fills:readonly Fill[],vehicleId:string,now:strin
     litreRecords,litres:litreRecords?Math.round(litres*100)/100:null};
 }
 
-export function learnedRoutine(fills:readonly Fill[],vehicleId:string,now:string) {
+export function learnedRoutine(fills:readonly Fill[],vehicleId:string,now:string,starter?:RefillInterval|null) {
   // Typical purchase is a measurement of receipt volumes, not tank capacity.
   const known=fills.filter(f=>f.vehicleId===vehicleId&&Date.parse(f.at)<=Date.parse(now)&&validAmount(f.litres))
     .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,8).map(f=>f.litres!).sort((a,b)=>a-b);
   const n=known.length;
   const typicalLitres=n<3?null:Math.round((known[Math.floor((n-1)/2)]+known[Math.ceil((n-1)/2)])/2*10)/10;
-  return {cadence:estimateCadence(fills,vehicleId,now),volumeRecords:n,typicalLitres};
+  return {cadence:estimateCadence(fills,vehicleId,now,starter),volumeRecords:n,typicalLitres};
 }
 
 export function editReceipt(fills:readonly Fill[],id:string,litres:string,paid:string,now:string,odometer?:string,tank?:"full"|"partial"|"unknown"):Fill[] {

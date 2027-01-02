@@ -83,3 +83,8 @@
 .ft-receipt-more{text-align:left}
 @media(max-width:360px){.ft-performance-grid>div{padding:9px}.ft-performance-grid strong{font-size:18px}.ft-history-row button{min-width:40px}.ft-fuel-overview .ft-fuel-score strong{font-size:20px}}
 .ft-fuel-vehicle{display:flex;align-items:center;gap:6px;margin:4px 0 1px;color:#d6e9df;font-size:12px;min-width:0}.ft-fuel-vehicle>svg{flex:none}.ft-fuel-vehicle>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ft-fuel-vehicle label{position:relative;display:flex;align-items:center;min-width:0}.ft-fuel-vehicle select{appearance:none;border:0;background:#ffffff12;color:#fff;max-width:230px;min-height:34px;border-radius:7px;padding:4px 24px 4px 8px;font-size:13px;font-weight:650}.ft-fuel-vehicle select option{background:white;color:#17372b}.ft-fuel-vehicle label svg{position:absolute;pointer-events:none;right:6px}.ft-efficiency .ft-intelligence-grid>div{min-width:0}.ft-efficiency .ft-intelligence-grid strong{overflow-wrap:anywhere}
+
+.ft-fuel-wallet .ft-fuel-plan { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 7px 11px; margin: 4px 0 7px; background: #ffffff1a; border: 1px solid #ffffff30; border-radius: 12px; color: white; font-size: 13px; font-weight: 650; text-align: left; }
+.ft-fuel-plan > span { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.ft-fuel-plan > span:last-child { flex: none; }
+.ft-fuel-wallet .ft-person-dialog small { color: var(--ft-muted); }

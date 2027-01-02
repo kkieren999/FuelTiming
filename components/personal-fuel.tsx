@@ -33,6 +33,7 @@ export function usePersonalFuel(board:Board|null, grade:Fuel, requestedStationId
   const vehicleId=vehicle.id;
   const actualVehicleFills=useMemo(()=>actual.filter(f=>f.vehicleId===selectedVehicle.id),[actual,selectedVehicle.id]);
   const fills=sample?.fills??actualVehicleFills;
+  const starter=sample?null:selectedVehicle.refillDays??null;
   useEffect(()=>{
     try{setActual(loadGarageFuelCard(localStorage.getItem(FUEL_CARD_KEY),new Date().toISOString()));}
     catch{setStorageFailed(true)}
@@ -55,7 +56,7 @@ export function usePersonalFuel(board:Board|null, grade:Fuel, requestedStationId
   // A board change or stale feed cannot reuse another station's prediction.
   const quote=useMemo(()=>(board?.source==="qld"?(!sample&&grade===selectedVehicle.grade):sample||grade===selectedVehicle.grade)?currentForecast(board,clock):null,[board,clock,grade,selectedVehicle.grade,sample]);
   const result=useMemo(()=>recommend({policy:"personal_soft_zero",fills,vehicleId,stationId,grade,now,
-    confirmation:activeConfirmation,quote,session:activeSession}),[fills,vehicleId,stationId,grade,now,activeConfirmation,quote,activeSession]);
+    confirmation:activeConfirmation,quote,session:activeSession,starter}),[fills,vehicleId,stationId,grade,now,activeConfirmation,quote,activeSession,starter]);
   useEffect(()=>{
     if(result.session&&(result.action==="WAIT"||activeSession)&&
       JSON.stringify(result.session)!==JSON.stringify(activeSession))setSession(result.session);
@@ -70,8 +71,8 @@ export function usePersonalFuel(board:Board|null, grade:Fuel, requestedStationId
     const id=window.setTimeout(()=>setClock(Date.now()),Math.max(1,Math.min(...limits)-Date.now()));
     return()=>window.clearTimeout(id);
   },[result.nextReviewAt,result.deadlineAt,activeConfirmation,clock]);
-  const card=useMemo(()=>scorecard(fills,vehicleId,now),[fills,vehicleId,now]);
-  const learning=useMemo(()=>learnedRoutine(fills,vehicleId,now),[fills,vehicleId,now]);
+  const card=useMemo(()=>scorecard(fills,vehicleId,now,starter),[fills,vehicleId,now,starter]);
+  const learning=useMemo(()=>learnedRoutine(fills,vehicleId,now,starter),[fills,vehicleId,now,starter]);
   function invalidate(){setConfirmation(null);setSession(null);setClock(Date.now())}
   function persist(rows:Fill[]){
     setActual(rows);
@@ -126,24 +127,24 @@ const dayCount=(v:number)=>v===1?"1 day":v+" days";
 const routineLabel=(p:PersonalFuel)=>{
   const c=p.card.cadence;
   if(c.medianDays===null)return "Learning";
-  if(c.consistency!=="regular")return "Variable";
+  if(c.consistency!=="regular"&&!c.source)return "Variable";
   const r=p.result.routine?.median;
-  if(r==null)return "Learning";
+  if(r==null)return "Log a fuel-up";
   return r<=0?"Around now":"In "+dayCount(Math.ceil(r));
 };
 
-export function RangeControl({personal,live=false}:{personal:PersonalFuel;live?:boolean}) {
+export function RangeControl({personal,live=false,compact=false}:{personal:PersonalFuel;live?:boolean;compact?:boolean}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [days,setDays]=useState("");
   const result=personal.result;
-  const label=result.action==="CHECK RANGE"?"Set waiting limit":personal.activeConfirmation?"Update waiting limit":"Confirm waiting limit";
+  const label=compact?personal.activeConfirmation?"Manage refill plan":"Plan a refill":result.action==="CHECK RANGE"?"Set waiting limit":personal.activeConfirmation?"Update waiting limit":"Confirm waiting limit";
   const chosen=personal.activeConfirmation?.maxSafeWaitDays;
   const value=result.action==="CHECK RANGE"?(chosen===undefined?"Set time":"Reconfirm"):chosen===0?"Today":chosen===undefined?"Set time":dayCount(chosen);
   return <>
-    <button className="ft-dial-range" aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
-      <span><Gauge size={18} aria-hidden="true"/>{result.action==="CHECK RANGE"?"When do you need fuel?":"Confirmed waiting limit"}</span><span>{value}<ChevronDown size={16} aria-hidden="true"/></span>
+    <button className={compact?"ft-fuel-plan":"ft-dial-range"} aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
+      <span><Gauge size={18} aria-hidden="true"/>{compact?label:result.action==="CHECK RANGE"?"When do you need fuel?":"Confirmed waiting limit"}</span><span>{compact&&!personal.activeConfirmation?null:value}<ChevronDown size={16} aria-hidden="true"/></span>
     </button>
-    {chosen!==undefined && chosen>0 && result.action!=="CHECK RANGE" && result.deadlineAt &&
+    {!compact && chosen!==undefined && chosen>0 && result.action!=="CHECK RANGE" && result.deadlineAt &&
       <small className="ft-range-note">{result.remainingMs===0?"Your waiting limit has arrived.":"Waiting limit: "+new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Australia/Brisbane"}).format(new Date(result.deadlineAt))}</small>}
     <dialog ref={dialog} className="ft-person-dialog" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
       <div className="ft-person-inner">
@@ -225,9 +226,10 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
         {monthly.comparisonCents!==null&&<span><small>Compared with weekly avg.</small><b>{comparisonLabel(monthly.comparisonCents)}</b></span>}
       </div>}
       <div className="ft-fuel-compact-footer">
-        <small>{c.medianDays===null?"Learning your routine":c.consistency==="regular"?"Usual refill every "+Number(c.medianDays.toFixed(1))+" days":"Your refill intervals vary"}</small>
+        <small>{c.medianDays===null?"Learning your routine":c.source?(c.lastFillAt?"Estimated next refill: "+routineLabel(personal).toLowerCase():"Starting routine: every "+Number(c.medianDays.toFixed(1))+" days"):c.consistency==="regular"?"Usual refill every "+Number(c.medianDays.toFixed(1))+" days":"Your refill intervals vary"}</small>
         <button type="button" onClick={()=>{setPeriod("all");hist.current?.showModal()}}>View history</button>
       </div>
+      {board?.source==="qld"&&!personal.sample&&(personal.quote||personal.activeConfirmation)&&<RangeControl personal={personal} live compact/>}
       {personal.sample&&<button type="button" className="ft-sample-exit" onClick={()=>{personal.endSample();setNotice("")}}>Exit simulated history</button>}
       {personal.storageFailed&&<p className="ft-fuel-notice" role="status">Your browser blocked saving; entries are only in this session.</p>}
       {notice&&<p className="ft-fuel-notice" role="status">{notice}</p>}
@@ -302,12 +304,12 @@ export function FuelCard({personal,board,grade,favourite,usualLitres,onUseLitres
         <div className="ft-intelligence">
           <h3>Your refill routine</h3>
           <div className="ft-intelligence-grid">
-            <div><small>Usually refill</small><strong>{c.medianDays===null?"Learning":c.consistency==="regular"?"Every "+Number(c.medianDays.toFixed(1))+" days":"Varies"}</strong></div>
-            <div><small>Likely next fill</small><strong>{routineLabel(personal)}</strong></div>
+            <div><small>Usually refill</small><strong>{c.medianDays===null?"Learning":c.consistency==="regular"||c.source?"Every "+Number(c.medianDays.toFixed(1))+" days":"Varies"}</strong></div>
+            <div><small>Estimated next fill</small><strong>{routineLabel(personal)}</strong></div>
             <div><small>Typical fill</small><strong>{typical===null?"Learning":typical+" L"}</strong></div>
             <div><small>Last fuel-up</small><strong>{c.lastFillAt?formatDay(c.lastFillAt):"—"}</strong></div>
           </div>
-          <small className="ft-intelligence-note">{c.medianDays===null?Math.max(0,5-card.stamps)+" more visits to learn refill timing. ":"Based on your recent visit intervals, not tank range. "}{typical===null?Math.max(0,3-personal.learning.volumeRecords)+" more measured fills to learn volume.":"Typical fill uses the median of "+personal.learning.volumeRecords+" measured fills."}</small>
+          <small className="ft-intelligence-note">{c.medianDays===null?Math.max(0,5-card.stamps)+" more visits to learn refill timing. ":c.source==="starting"?"Starting estimate from your Settings preference, not tank range. ":c.source==="blending"?"Learning from "+c.intervals+" of 4 refill intervals, not tank range. ":"Based on your recent visit intervals, not tank range. "}{typical===null?Math.max(0,3-personal.learning.volumeRecords)+" more measured fills to learn volume.":"Typical fill uses the median of "+personal.learning.volumeRecords+" measured fills."}</small>
           {!personal.sample&&usualLitres!==undefined&&<small className="ft-intelligence-note">Outlook estimates use {usualLitres} L.</small>}
           {!personal.sample&&suggested!==null&&suggested>=5&&suggested<=Math.min(100,personal.vehicle.tankLitres??100)&&onUseLitres&&usualLitres!==suggested&&<button type="button" className="ft-person-text" onClick={()=>onUseLitres(suggested)}>Use {suggested} L for future estimates</button>}
         </div>

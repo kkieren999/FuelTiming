@@ -8,7 +8,7 @@ import {activeVehicle,displayVehicle,MAX_VEHICLES,newVehicle,type Garage,type Ve
 import {fuelShort,fuels,fuelName,type Fuel} from "../lib/fuels";
 import {learnedRoutine} from "../lib/fuel-intelligence";
 import {vehicleConsumption,vehicleSpend} from "../lib/vehicle-intelligence";
-import type {Fill} from "../lib/fuel-card";
+import {REFILL_INTERVAL_OPTIONS,normalizeRefillInterval,type Fill,type RefillInterval} from "../lib/fuel-card";
 import "./vehicle-settings.css";
 const aud=(cents:number)=>new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD"}).format(cents/100);
 const asNumber=(s:string)=>s.trim()?Number(s):null;
@@ -20,7 +20,7 @@ export function VehicleSettings({garage,loaded,fills,now,onSelect,onSave,onArchi
  const [tank,setTank]=useState(""),[manual,setManual]=useState(""),[usual,setUsual]=useState("");
  const [available,setAvailable]=useState(false),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[notice,setNotice]=useState("");
  const dialog=useRef<HTMLDialogElement>(null),pending=useRef<AbortController|null>(null);
- const efficiency=vehicleConsumption(fills,selected,now),routine=learnedRoutine(fills,selected.id,new Date(now).toISOString()),spend=vehicleSpend(fills,selected.id,now);
+ const efficiency=vehicleConsumption(fills,selected,now),routine=learnedRoutine(fills,selected.id,new Date(now).toISOString(),selected.refillDays),spend=vehicleSpend(fills,selected.id,now);
  useEffect(()=>{
   if (publicLive) return;
   const controller=new AbortController();fetch("/api/vehicle",{signal:controller.signal,cache:"no-store"}).then(r=>r.ok?r.json():null).then(r=>setAvailable(r?.available===true)).catch(()=>{});
@@ -58,6 +58,11 @@ export function VehicleSettings({garage,loaded,fills,now,onSelect,onSave,onArchi
    setNotice(isNew?"Vehicle added. The fuel card and fill estimate are now set to this vehicle.":"Vehicle updated.");close();
   }catch(e){setMessage(e instanceof Error?e.message:"Could not save vehicle.")}
  }
+ function chooseRefillDays(refillDays:RefillInterval|null){
+  try{onSave({...selected,refillDays});setNotice("");}catch(e){setNotice(e instanceof Error?e.message:"Could not save refill frequency.")}
+ }
+ const refillDays=normalizeRefillInterval(selected.refillDays);
+ const cadence=routine.cadence;
  const description=[selected.details.make,selected.details.model,selected.details.yearRange].filter(Boolean).join(" ");
  const change=(id:string)=>{try{onSelect(id);setNotice("Vehicle switched. Confirm range again before waiting.")}catch(e){setNotice(e instanceof Error?e.message:"Could not switch vehicle.")}};
  const arch=()=>{if(!window.confirm("Archive this vehicle? Its fuel-ups will be kept. You can restore it here anytime."))return;try{onArchive(selected.id);setNotice("Vehicle archived. Its fuel-up history has been retained.");close()}catch(e){setMessage(e instanceof Error?e.message:"Could not archive vehicle.")}};
@@ -71,11 +76,20 @@ export function VehicleSettings({garage,loaded,fills,now,onSelect,onSave,onArchi
    <div><strong>{displayVehicle(selected)}</strong><small>{[description&&description!==displayVehicle(selected)?description:null,fuelShort[selected.grade],selected.plate?selected.plate+" · "+selected.state:null].filter(Boolean).join(" · ")}</small></div>
    <button className="ft-garage-edit" type="button" disabled={!loaded} onClick={()=>open(false)}>Edit</button>
   </div>
+  <fieldset className="ft-refill-frequency">
+   <legend>How often do you usually need fuel?</legend>
+   <p>Choose your usual refill interval. FuelTiming learns from your logged fuel-ups over time.</p>
+   <div className="ft-refill-options" role="group" aria-label="Usual refill frequency">
+    {REFILL_INTERVAL_OPTIONS.map(days=><button type="button" key={days} disabled={!loaded} aria-pressed={refillDays===days} onClick={()=>chooseRefillDays(days)}>{days===1?"Daily":days===7?"Weekly":days===14?"Fortnightly":days===30?"Monthly":days+" days"}</button>)}
+    <button type="button" disabled={!loaded} aria-pressed={refillDays===null} onClick={()=>chooseRefillDays(null)}>Not sure</button>
+   </div>
+   <small aria-live="polite">{cadence.source==="starting"?"Starting estimate: every "+cadence.medianDays+" days. "+(cadence.lastFillAt?"Based on your preference and last fuel-up.":"Log a fuel-up to estimate the next visit."):cadence.source==="blending"?"Learning your routine from "+cadence.intervals+" of 4 refill intervals.":cadence.medianDays!==null?"Using your recorded refill history.": "Log 5 fuel-ups to learn your routine."}</small>
+  </fieldset>
   <div className="ft-garage-grid">
    <div><small>Tank capacity</small><strong>{selected.tankLitres===null?"Not set":selected.tankLitres+" L"}</strong></div>
    <div><small>Fuel consumption</small><strong>{efficiency.rate===null?"Learning":efficiency.rate.toFixed(1)+" L/100km"}</strong><span>{efficiency.source==="logged"?"From "+efficiency.segments+" full-to-full intervals":efficiency.source==="manual"?"Manual estimate":"Record full tanks + odometer"}</span></div>
    <div><small>{routine.typicalLitres===null?"Fill estimate":"Typical purchase"}</small><strong>{(routine.typicalLitres??selected.usualLitres)+" L"}</strong><span>{routine.typicalLitres===null?"Your preference":routine.volumeRecords+" measured purchases"}</span></div>
-   <div><small>Refill frequency</small><strong>{routine.cadence.medianDays===null?"Learning":routine.cadence.consistency==="regular"?Number(routine.cadence.medianDays.toFixed(1))+" days":"Variable"}</strong><span>{routine.cadence.medianDays===null?"Log 5 fuel-ups":routine.cadence.intervals+" recent intervals"}</span></div>
+   <div><small>Refill frequency</small><strong>{routine.cadence.medianDays===null?"Learning":routine.cadence.consistency==="regular"||routine.cadence.source?Number(routine.cadence.medianDays.toFixed(1))+" days":"Variable"}</strong><span>{routine.cadence.medianDays===null?"Log 5 fuel-ups":routine.cadence.source==="starting"?"Your preference":routine.cadence.source==="blending"?"Learning from your visits":routine.cadence.intervals+" recent intervals"}</span></div>
   </div>
   <details className="ft-vehicle-more">
    <summary>Fuel costs &amp; vehicle estimates <ChevronDown size={16}/></summary>

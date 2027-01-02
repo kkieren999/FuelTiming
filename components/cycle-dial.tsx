@@ -173,6 +173,9 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
           <span>{live ? "Recheck by" : "Recheck at"}</span>
           <strong>{live && reviewAt ? <time dateTime={reviewAt}>{reviewLabel}</time> : reviewLabel}</strong>
         </div>}
+        {live && recommendation?.deadlineAt && action!=="CHECK RANGE" && <div className="ft-outlook-review">
+          <Gauge size={17} aria-hidden="true"/><span>Waiting limit</span><strong><time dateTime={recommendation.deadlineAt}>{new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(recommendation.deadlineAt))} AEST</time></strong>
+        </div>}
         {rangeControl}
         {sample && <p className="ft-range-note">Sample routine · Your own visits are unchanged.</p>}
       </div>}
