@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, CheckCircle2, ChevronDown, Circle, CarFront, Droplets, Fuel as FuelIcon, Pencil, Trash2, WalletCards, X } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Circle, CarFront, Droplets, Fuel as FuelIcon, Gauge, Pencil, Trash2, WalletCards, X } from "lucide-react";
 import type { Board } from "../lib/board";
 import { FUEL_CARD_KEY, SAMPLE_VEHICLE, exampleCard, loadGarageFuelCard, loadSampleCard, currentForecast, fuelCardMonths } from "../lib/dashboard-personal";
 import { deleteFill, recordFill, scorecard, type Confirmation, type Fill } from "../lib/fuel-card";
@@ -141,7 +141,7 @@ export function RangeControl({personal,live=false}:{personal:PersonalFuel;live?:
   const value=result.action==="CHECK RANGE"?(chosen===undefined?"Set time":"Reconfirm"):chosen===0?"Today":chosen===undefined?"Set time":dayCount(chosen);
   return <>
     <button className="ft-dial-range" aria-label={label} onClick={()=>{setDays(personal.activeConfirmation?String(personal.activeConfirmation.maxSafeWaitDays):"");dialog.current?.showModal()}}>
-      <span>When do you need fuel?</span><span>{value}<ChevronDown size={16}/></span>
+      <span><Gauge size={18} aria-hidden="true"/>{result.action==="CHECK RANGE"?"When do you need fuel?":"Confirmed waiting limit"}</span><span>{value}<ChevronDown size={16} aria-hidden="true"/></span>
     </button>
     {chosen!==undefined && chosen>0 && result.action!=="CHECK RANGE" && result.deadlineAt &&
       <small className="ft-range-note">{result.remainingMs===0?"Your waiting limit has arrived.":"Waiting limit: "+new Intl.DateTimeFormat("en-AU",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Australia/Brisbane"}).format(new Date(result.deadlineAt))}</small>}

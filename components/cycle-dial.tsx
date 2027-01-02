@@ -6,7 +6,7 @@ import { isModelGrade } from "../lib/fuels";
 import { fillQuote, type Preferences } from "../lib/demo-preferences";
 import { recentPriceRange, fillOutlook, probabilityLabel, SAVING_THRESHOLD_CPL, RISE_THRESHOLD_CPL } from "../lib/dashboard-cycle";
 import { money } from "../lib/replay";
-import { ChevronDown, TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronDown, Clock, Eye, Fuel, Gauge, TrendingDown, TrendingUp } from "lucide-react";
 
 const cents = (tenths: number) => (tenths / 10).toFixed(1);
 const arc = "M 23 137 A 127 127 0 0 1 277 137";
@@ -89,46 +89,55 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
   const adaptive=prediction?.model===ADAPTIVE_MODEL, learning=board.learning;
   const time = outlook ? (live ? (outlook.horizon===1?"daily close":outlook.horizon+" daily closes") : (outlook.horizon === 1 ? "24 hours" : outlook.horizon + " days")) : null;
   const action = recommendation?.action;
-  const title = action === "FILL UP" ? "Fill up" : action === "WAIT" ? "Worth waiting" : action === "WATCH" ? "Watch prices" : null;
-  const message = recommendation?.message;
+  const title = action === "FILL UP" ? "Fill up" : action === "WAIT" ? "Worth waiting" : action === "WATCH" ? "Watch prices" : action === "CHECK RANGE" ? "Check your fuel range" : null;
+  const VerdictIcon = action === "FILL UP" ? Fuel : action === "WAIT" ? Clock : action === "WATCH" ? Eye : Gauge;
   const marketVerdict=outlook&&prediction?.decisions[outlook.horizon-1];
+  const reviewAt = action === "WAIT" ? recommendation?.nextReviewAt : null;
+  const reviewLabel = reviewAt && (live
+    ? new Intl.DateTimeFormat("en-AU", {timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(reviewAt)) + " AEST"
+    : "Next simulated update");
+  const informational = horizon === null || horizon === 0;
   return (
     <section className="ft-card ft-dial-outlook" aria-label="Today or later?">
       <div className="ft-outlook-head"><h2>Today or later?</h2>{outlook && <span>Next {time}</span>}</div>
+      {recommendation && <div aria-live="polite">
+        <div className="ft-outlook-recommendation" data-action={action}>
+          <div className="ft-outlook-verdict-heading">
+            <span className="ft-outlook-verdict-icon"><VerdictIcon size={23} aria-hidden="true"/></span>
+            <strong>{title}</strong>
+          </div>
+          <p>{recommendation.message}</p>
+        </div>
+      </div>}
       {outlook ? <>
-      <p className="ft-outlook-context">{live?"Provisional fuel price estimates, compared with the current reported pump price.":"Compared with today’s pump price."}</p>
-      <div className="ft-outlook-panels">
-        <div className="ft-outlook-panel" data-tone="saving">
-          <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.saving)}</strong><TrendingDown size={19} aria-hidden="true"/></div>
-          <span className="ft-outlook-label">{live?"Est. chance of saving":"Chance of saving"}</span>
-          <strong className="ft-outlook-amount" aria-label={money(outlook.minimumSavingCents / 100) + " or more"}>{money(outlook.minimumSavingCents / 100)}+</strong>
+        <p className="ft-outlook-context">{live?"Provisional estimates, compared with the current reported pump price.":"Compared with today’s pump price."}{informational && " Informational only."}</p>
+        <div className="ft-outlook-panels">
+          <div className="ft-outlook-panel" data-tone="saving">
+            <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.saving)}</strong><TrendingDown size={20} aria-hidden="true"/></div>
+            <span className="ft-outlook-label">{live?"Est. chance of saving":"Chance of saving"}</span>
+            <strong className="ft-outlook-amount">{money(outlook.minimumSavingCents / 100)}<span> or more</span></strong>
+          </div>
+          <div className="ft-outlook-panel" data-tone="rise">
+            <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.rise)}</strong><TrendingUp size={20} aria-hidden="true"/></div>
+            <span className="ft-outlook-label">{live?"Est. chance of paying extra":"Chance of paying extra"}</span>
+            <strong className="ft-outlook-amount">{money(outlook.minimumExtraCostCents / 100)}<span> or more</span></strong>
+          </div>
         </div>
-        <div className="ft-outlook-panel" data-tone="rise">
-          <div className="ft-outlook-stat"><strong className="ft-outlook-probability">{probabilityLabel(outlook.rise)}</strong><TrendingUp size={19} aria-hidden="true"/></div>
-          <span className="ft-outlook-label">{live?"Est. chance of paying extra":"Chance of paying extra"}</span>
-          <strong className="ft-outlook-amount" aria-label={money(outlook.minimumExtraCostCents / 100) + " or more"}>{money(outlook.minimumExtraCostCents / 100)}+</strong>
-        </div>
-      </div>
-      <p className="ft-outlook-fill">Based on your usual {outlook.litres} L fill</p>
-      {live && marketVerdict && (!recommendation || action==="CHECK RANGE") && <p className="ft-range-note">Price outlook: <strong>{marketVerdict==="FILL UP"?"Rise risk — consider filling":marketVerdict==="WAIT"?"Lower prices possible":"Watch prices"}</strong>{recommendation?" · Confirm your waiting limit for personal timing.":""}</p>}
+        <p className="ft-outlook-fill">Based on your usual {outlook.litres} L fill · Before discounts</p>
+        <p className="ft-outlook-event-note">Both price events can occur within this period.</p>
+        {live && marketVerdict && (!recommendation || action==="CHECK RANGE") && <p className="ft-range-note">Price outlook: <strong>{marketVerdict==="FILL UP"?"Rise risk — consider filling":marketVerdict==="WAIT"?"Lower prices possible":"Watch prices"}</strong>{recommendation?" · Confirm your waiting limit for personal timing.":""}</p>}
       </> : (
         <div className="ft-outlook-unavailable">
           <p>{unavailable ?? "No price forecast available right now."}</p>
           {unavailableAction}
         </div>
       )}
-      {(recommendation || rangeControl) && <div className="ft-outlook-timing">
-        <div aria-live="polite">
-          {title && (
-            <div className="ft-outlook-recommendation" data-action={action}>
-              <strong>{title}</strong>
-              <p>{message}</p>
-              {live&&action==="WAIT"&&recommendation?.nextReviewAt&&<p>Recheck by {new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(recommendation.nextReviewAt))} AEST.</p>}
-            </div>
-          )}
-          {action === "CHECK RANGE" && message !== "Confirm how long you can safely wait." &&
-            <p className="ft-range-note">{message}</p>}
-        </div>
+      {(reviewLabel || recommendation || rangeControl) && <div className="ft-outlook-timing">
+        {reviewLabel && <div className="ft-outlook-review">
+          <Clock size={17} aria-hidden="true"/>
+          <span>{live ? "Recheck by" : "Recheck at"}</span>
+          <strong>{live && reviewAt ? <time dateTime={reviewAt}>{reviewLabel}</time> : reviewLabel}</strong>
+        </div>}
         {rangeControl}
         {sample && <p className="ft-range-note">Sample routine · Your own visits are unchanged.</p>}
       </div>}
@@ -140,7 +149,7 @@ export function TodayOrLater({ board, now, horizon, litres, recommendation, rang
           <p>Estimates cover a drop of {SAVING_THRESHOLD_CPL}¢/L or more or rise of {RISE_THRESHOLD_CPL}¢/L or more at any of the next daily closes. Both can occur. Amounts use your displayed fill size before discounts. Live prices are intraday observations; historical estimates are based on daily closes, not precise hour-by-hour forecasts.</p>
           <p>The gap between the archive and live observations is not filled with invented prices. {adaptive?"The adaptive candidate passed a forward-looking live validation gate against a frozen historical benchmark, but future accuracy is not guaranteed.":"These estimates have been checked against historical data; this forecast is still provisional."} Do not rely on them to delay filling when fuel is needed.</p>
         </> : <>
-        <p>Phase 6 estimates the chance of a drop of {SAVING_THRESHOLD_CPL}¢/L or more, or a rise of {RISE_THRESHOLD_CPL}¢/L or more, at this station within the displayed period. The amounts use the displayed fill size and compare pump prices before discounts; + means at least this amount, not a predicted or guaranteed saving. Both events could occur within the same period.</p>
+        <p>Phase 6 estimates the chance of a drop of {SAVING_THRESHOLD_CPL}¢/L or more, or a rise of {RISE_THRESHOLD_CPL}¢/L or more, at this station within the displayed period. The amounts use the displayed fill size and compare pump prices before discounts; these are minimum price changes, not predicted or guaranteed savings. Both events could occur within the same period.</p>
         <p>{horizon===null||horizon===0?"The 24-hour outlook is informational only. ":""}The displayed period is a daily-close forecast, not a countdown of safe fuel range. Your waiting limit and next price check are enforced separately; the probabilities alone do not advise you to wait. {outlook.consistentlyCheap ? "Station meets the consistently-cheap cohort rule; continued waiting uses the Phase 4 rule." : "This station is outside the consistently-cheap cohort, so its timing decision uses the Phase 4 rule."} Prices and forecasts are simulated, not live advice.</p>
         </>}
       </details>}

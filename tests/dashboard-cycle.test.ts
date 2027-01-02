@@ -101,8 +101,8 @@ test("risk card uses the exact frozen station quote probabilities and effective 
   assert.match(html, /Chance of paying extra/);
   assert.ok(html.includes(htmlProbability(f.savingProbability[1])));
   assert.ok(html.includes(htmlProbability(f.riseProbability[1])));
-  assert.match(html, /\$1\.35\+/);
-  assert.match(html, /\$4\.50\+/);
+  assert.match(html, /\$1\.35<span> or more/);
+  assert.match(html, /\$4\.50<span> or more/);
   assert.equal(priceRadar({ ...b, phase6: undefined }, now, 2), null);
   assert.equal(priceRadar({ ...b, phase6: { ...f, stationId: "other" } }, now, 2), null);
   assert.equal(priceRadar({ ...b, phase6: { ...f, riseProbability: [0, 1, 0, 1, 1] } }, now, 2), null);
@@ -136,8 +136,8 @@ test("Today or later uses unchanged price-event thresholds and real frozen proba
   const render=(litres:number,horizon:number|null)=>renderToStaticMarkup(createElement(TodayOrLater,{board:b,now,horizon,litres}));
   const at60=render(60,2);
   assert.match(at60,/Based on your usual 60 L fill/);
-  assert.match(at60,/\$1\.80\+/);
-  assert.match(at60,/\$6\.00\+/);
+  assert.match(at60,/\$1\.80<span> or more/);
+  assert.match(at60,/\$6\.00<span> or more/);
   // Updating the user's volume changes money, never the forecast probability.
   assert.ok(at60.includes(htmlProbability(f.savingProbability[1])));
   assert.ok(at60.includes(htmlProbability(f.riseProbability[1])));
@@ -168,7 +168,10 @@ test("combined timing card defaults to informational 24 hours, with no verdict b
   assert.match(html,/informational only/);
   assert.match(html,/When do you need fuel\?/);
   assert.equal((html.match(/<h2>/g)??[]).length,1);
-  assert.doesNotMatch(html,/Check your range|ft-outlook-recommendation|Worth waiting/);
+  assert.match(html,/data-action="CHECK RANGE"/);
+  assert.match(html,/Check your fuel range/);
+  assert.ok(html.indexOf('data-action="CHECK RANGE"') < html.indexOf('ft-outlook-panels'));
+  assert.doesNotMatch(html,/>Worth waiting<\/strong>|>Fill up<\/strong>|class="ft-outlook-review"/);
 });
 
 test("the combined card reflects confirmed decisions and preserves forecast abstention", () => {
@@ -196,6 +199,14 @@ test("the combined card reflects confirmed decisions and preserves forecast abst
   assert.match(waiting,/>Worth waiting<\/strong>/);
   assert.match(waiting,/next simulated update/);
   assert.match(waiting,/Recheck the price and your fuel range/);
+  assert.match(waiting,/Recheck at<\/span><strong>Next simulated update/);
+  assert.match(waiting,/Before discounts/);
+  assert.match(waiting,/Both price events can occur/);
+  assert.ok(waiting.indexOf('data-action="WAIT"') < waiting.indexOf('ft-outlook-panels'));
+  assert.ok(waiting.indexOf('ft-outlook-panels') < waiting.indexOf('ft-outlook-review'));
+  assert.ok(waiting.indexOf('ft-outlook-review') < waiting.indexOf('When do you need fuel?'));
+  assert.doesNotMatch(waiting,/<time /);
+  assert.doesNotMatch(render(b,fill),/class="ft-outlook-review"/);
   const missing={...b,phase6:undefined};
   const watch=rec(2,frozenForecast(missing,now));
   assert.equal(watch.action,"WATCH");
@@ -203,7 +214,7 @@ test("the combined card reflects confirmed decisions and preserves forecast abst
   assert.match(withoutForecast,/No price forecast available right now/);
   assert.match(withoutForecast,/When do you need fuel\?/);
   assert.match(withoutForecast,/>Watch prices<\/strong>/);
-  assert.doesNotMatch(withoutForecast,/Chance of saving|Chance of paying extra|Worth waiting/);
+  assert.doesNotMatch(withoutForecast,/Chance of saving|Chance of paying extra|Worth waiting|class="ft-outlook-review"/);
 });
 
 test("dial shows only the eligible discounted headline price; cycle position stays on pump prices", () => {

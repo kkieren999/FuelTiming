@@ -87,27 +87,134 @@
   color: var(--ft-muted);
   line-height: 1.5;
 }
-.ft-outlook-timing {
-  margin-top: 8px;
-  padding-top: 3px;
-  border-top: 1px solid var(--ft-border);
+.ft-dial-outlook {
+  padding: 14px 14px 4px;
+  border-radius: 18px;
+  margin: 0;
 }
+.ft-outlook-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  margin: 0 0 11px;
+}
+.ft-outlook-head > span { color: var(--ft-muted); font-size: 12px; }
 .ft-outlook-recommendation {
-  color: #126148;
-  padding: 4px 0 5px;
+  --verdict-ink: #176447;
+  --verdict-bg: #e8f5ec;
+  --verdict-icon: #d0ead9;
+  padding: 13px 14px;
+  border-radius: 15px;
+  background: var(--verdict-bg);
+  color: var(--verdict-ink);
+  margin-bottom: 11px;
 }
-.ft-outlook-recommendation[data-action="FILL UP"],
-.ft-outlook-recommendation[data-action="WATCH"] { color: #905019; }
-.ft-outlook-recommendation > strong {
-  font: 750 19px/1.25 var(--display);
-  letter-spacing: -.3px;
+.ft-outlook-recommendation[data-action="FILL UP"] {
+  --verdict-ink: #963a31;
+  --verdict-bg: #fbeae7;
+  --verdict-icon: #f5d8d3;
 }
-.ft-outlook-recommendation > p {
-  margin: 4px 0 0;
+.ft-outlook-recommendation[data-action="WATCH"] {
+  --verdict-ink: #845116;
+  --verdict-bg: #fff3df;
+  --verdict-icon: #f9e6c6;
+}
+.ft-outlook-recommendation[data-action="CHECK RANGE"] {
+  --verdict-ink: #415d53;
+  --verdict-bg: #f0f4f2;
+  --verdict-icon: #e1eae5;
+}
+.ft-outlook-verdict-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ft-outlook-verdict-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: var(--verdict-icon);
+}
+.ft-outlook-verdict-heading strong {
+  font: 780 clamp(21px, 5.5vw, 25px)/1.15 var(--display);
+  letter-spacing: -.6px;
+  overflow-wrap: anywhere;
+}
+.ft-outlook-recommendation p {
+  margin: 7px 0 0;
   color: var(--ft-ink);
   font-size: 13px;
   line-height: 1.45;
 }
+.ft-outlook-context { color: var(--ft-muted); font-size: 12px; line-height: 1.4; margin: 0 0 8px; }
+.ft-outlook-panels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.ft-outlook-panel {
+  --ft-outlook-tone: #176447;
+  --ft-outlook-bg: #f3f8f4;
+  --ft-outlook-border: #dcebe1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 11px 11px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--ft-outlook-border);
+  background: var(--ft-outlook-bg);
+  color: var(--ft-outlook-tone);
+}
+.ft-outlook-panel[data-tone=rise] {
+  --ft-outlook-tone: #92551d;
+  --ft-outlook-bg: #fcf6ed;
+  --ft-outlook-border: #f0e3d1;
+}
+.ft-outlook-stat { display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; }
+.ft-outlook-stat svg { flex: none; }
+.ft-outlook-probability {
+  font: 780 clamp(25px, 7.5vw, 32px)/1.1 var(--display);
+  letter-spacing: -.7px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ft-outlook-label { font-size: 13px; font-weight: 570; line-height: 1.25; }
+.ft-outlook-amount {
+  margin-top: auto;
+  padding-top: 3px;
+  font: 760 17px/1.25 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.2px;
+}
+.ft-outlook-amount span { font: 570 12px/1.25 var(--display); letter-spacing: 0; }
+.ft-outlook-fill, .ft-outlook-event-note {
+  color: var(--ft-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 9px 0 0;
+  text-align: center;
+}
+.ft-outlook-event-note { margin-top: 3px; font-size: 11px; }
+.ft-outlook-timing {
+  margin-top: 10px;
+  padding-top: 2px;
+  border-top: 1px solid var(--ft-border);
+}
+.ft-outlook-review {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 8px 1px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--ft-border);
+}
+.ft-outlook-review > svg { color: var(--ft-muted); }
+.ft-outlook-review > span { flex: 1; min-width: 0; }
+.ft-outlook-review > strong { text-align: right; color: var(--ft-ink); font-weight: 680; }
 .ft-outlook-timing .ft-dial-range {
   display: flex;
   align-items: center;
@@ -115,13 +222,18 @@
   gap: 8px;
   text-align: left;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
+  padding: 4px 1px;
 }
 .ft-dial-range > span:first-child {
   color: var(--ft-ink);
   font-size: 13px;
   font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+.ft-dial-range > span:first-child svg { color: var(--ft-muted); }
 .ft-dial-range > span:last-child {
   background: #f1f6f3;
   border: 1px solid var(--ft-border);
@@ -136,58 +248,16 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.ft-dial-range:hover > span:last-child { background: #e4f1e9; }
 .ft-dial-outlook .ft-range-note { margin: 4px 0 6px; }
 .ft-outlook-unavailable { color: var(--ft-muted); font-size: 13px; line-height: 1.45; padding: 7px 0 5px; }
-.ft-dial-outlook {
-  padding: 12px 14px 4px;
-  border-radius: 18px;
-  margin: 0;
-}
-.ft-outlook-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  margin: 0 0 5px;
-}
-.ft-outlook-head > span { color: var(--ft-muted); font-size: 13px; white-space: nowrap; }
-.ft-outlook-context { color: var(--ft-muted); font-size: 13px; line-height: 1.4; margin: 0 0 8px; }
-.ft-outlook-panels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.ft-outlook-panel {
-  --ft-outlook-tone: #176447;
-  --ft-outlook-bg: #e7f3eb;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-start;
-  min-width: 0;
-  padding: 9px 11px;
-  border-radius: 15px;
-  background: var(--ft-outlook-bg);
-  color: var(--ft-outlook-tone);
-}
-.ft-outlook-panel[data-tone=rise] {
-  --ft-outlook-tone: #8b561f;
-  --ft-outlook-bg: #fbf0e4;
-}
-.ft-outlook-stat { display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; }
-.ft-outlook-stat svg { flex: none; }
-.ft-outlook-probability, .ft-outlook-amount {
-  font: 780 clamp(24px, 6.5vw, 30px)/1.1 var(--display);
-  letter-spacing: -.7px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ft-outlook-label { font-size: 13px; font-weight: 570; line-height: 1.25; }
-.ft-outlook-amount { font-size: clamp(20px, 5.5vw, 25px); margin-top: auto; padding-top: 2px; }
-.ft-outlook-fill { color: var(--ft-muted); font-size: 13px; line-height: 1.4; margin: 7px 0 0; text-align: center; }
 .ft-dial-details summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 7px;
   cursor: pointer;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--ft-muted);
   font-size: 12px;
   font-weight: 560;
@@ -213,7 +283,9 @@
   .ft-dial-card { padding: 11px 12px 10px; }
   .ft-dial-outlook { padding: 10px 12px 4px; }
   .ft-outlook-panels { gap: 8px; }
-  .ft-outlook-panel { padding: 9px 9px; }
+  .ft-outlook-panel { padding: 9px; }
+  .ft-outlook-recommendation { padding: 11px; }
+  .ft-outlook-stat svg { width: 17px; }
   .ft-outlook-label { font-size: 13px; }
   .ft-dial-center > span { font-size: 11px; }
   .ft-dial-center > strong { font-size: 19px; }

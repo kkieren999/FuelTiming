@@ -1,4 +1,7 @@
 import { test } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { TodayOrLater } from "../components/cycle-dial";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -61,14 +64,22 @@ test("live forecast cannot be reused for another fuel, site, changed quote or st
   assert.equal(priceRadar(b,checkedAt+1800000,1),null);
 });
 test("live decisions use their own rule and expire at the next freshness limit",()=>{
-  const q=currentForecast(board(),checkedAt+1000)!;
-  const quote={...q,liveDecisions:["WAIT","WAIT","WAIT","WAIT","WAIT"] as const};
+  const liveBoard=board();
+  liveBoard.livePrediction={...liveBoard.livePrediction!,decisions:["WAIT","WAIT","WAIT","WAIT","WAIT"]};
+  const quote=currentForecast(liveBoard,checkedAt+1000)!;
   assert.equal(forecastVerdict(quote,1,1,true),"WAIT");
   const base={policy:"phase6" as const,fills:[],vehicleId:"car",stationId:id,grade:"E10",quote,
     confirmation:{vehicleId:"car",confirmedAt:new Date(checkedAt+1000).toISOString(),maxSafeWaitDays:2}};
   const result=recommend({...base,now:new Date(checkedAt+2000).toISOString()});
   assert.equal(result.action,"WAIT");
   assert.equal(Date.parse(result.nextReviewAt!),checkedAt+1800000);
+  const markup=renderToStaticMarkup(createElement(TodayOrLater,{board:liveBoard,now:checkedAt+2000,horizon:result.horizon,litres:45,recommendation:result,rangeControl:createElement("button",null,"Waiting limit")}));
+  const review=new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(result.nextReviewAt!));
+  assert.ok(markup.includes('<time dateTime="'+result.nextReviewAt+'">'+review+' AEST</time>'));
+  assert.match(markup,/Next 2 daily closes/);
+  assert.match(markup,/Est. chance of saving/);
+  assert.ok(markup.indexOf('data-action="WAIT"')<markup.indexOf('ft-outlook-panels'));
+  assert.ok(markup.indexOf('ft-outlook-review')<markup.indexOf('Waiting limit'));
   const later=recommend({...base,session:result.session,now:new Date(checkedAt+1800000).toISOString()});
   assert.equal(later.action,"WATCH");
 });
