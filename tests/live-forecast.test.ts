@@ -73,12 +73,15 @@ test("live decisions use their own rule and expire at the next freshness limit",
   const result=recommend({...base,now:new Date(checkedAt+2000).toISOString()});
   assert.equal(result.action,"WAIT");
   assert.equal(Date.parse(result.nextReviewAt!),checkedAt+1800000);
-  const markup=renderToStaticMarkup(createElement(TodayOrLater,{board:liveBoard,now:checkedAt+2000,horizon:result.horizon,litres:45,recommendation:result,rangeControl:createElement("button",null,"Waiting limit")}));
+  const markup=renderToStaticMarkup(createElement(TodayOrLater,{board:liveBoard,now:checkedAt+2000,horizon:result.horizon,forecastDays:3,onForecastDays:()=>{},litres:45,recommendation:result,rangeControl:createElement("button",null,"Waiting limit")}));
   const review=new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Brisbane",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(result.nextReviewAt!));
   assert.ok(markup.includes('<time dateTime="'+result.nextReviewAt+'">'+review+' AEST</time>'));
-  assert.match(markup,/Next 2 daily closes/);
+  assert.match(markup,/aria-pressed="true">3 days/);
+  assert.match(markup,/Estimates for the next 3 daily closes/);
+  assert.equal(result.horizon,2);
   assert.match(markup,/Est. chance of saving/);
-  assert.ok(markup.indexOf('data-action="WAIT"')<markup.indexOf('ft-outlook-panels'));
+  assert.ok(markup.indexOf('ft-outlook-recommendation" data-action="WAIT"')<markup.indexOf('ft-outlook-panels'));
+  assert.match(markup,/ft-outlook-recommendation" data-action="WAIT"/);
   assert.ok(markup.indexOf('ft-outlook-review')<markup.indexOf('Waiting limit'));
   const later=recommend({...base,session:result.session,now:new Date(checkedAt+1800000).toISOString()});
   assert.equal(later.action,"WATCH");
